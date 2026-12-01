@@ -63,10 +63,20 @@
             </dl>
           </div>
 
-          <div v-if="description" class="ld-desc">
-            <h2>{{ c("detail.aboutTitle") }}</h2>
-            <!-- 纯文字输出，换行靠样式保留 -->
-            <p>{{ description }}</p>
+          <!-- 介绍（左）+ 联系方式（右），与楼盘页一致；联系方式是临时示例，见 app/utils/contactInfo.ts -->
+          <div class="bd-about-row">
+            <div v-if="description" class="ld-desc">
+              <h2>{{ c("detail.aboutTitle") }}</h2>
+              <!-- 纯文字输出，换行靠样式保留 -->
+              <p>{{ description }}</p>
+            </div>
+            <aside class="bd-contact-side">
+              <h3>{{ c("building.contact") }}</h3>
+              <ContactQr />
+              <h3>{{ c("building.tour") }}</h3>
+              <p><small>{{ tx("Phone") }}</small><a :href="`tel:${CONTACT_PHONE.replace(/[^+\d]/g, '')}`">{{ CONTACT_PHONE }}</a></p>
+              <p><small>{{ tx("Email") }}</small><a :href="`mailto:${CONTACT_EMAIL}`">{{ CONTACT_EMAIL }}</a></p>
+            </aside>
           </div>
 
           <p class="ls-note">{{ c("disclaimer") }}</p>

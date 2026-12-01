@@ -79,8 +79,15 @@
 .pg.pg-listings .ls-dev-grid {
   margin-top: 18px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(20px, 2.4vw, 36px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+
+/* 平板宽度一行三个太挤，先放两个 */
+@media (max-width: 1000px) {
+  .pg.pg-listings .ls-dev-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .pg.pg-listings .ls-dev-card {
@@ -601,369 +608,389 @@
   }
 }
 
-/* 筛选：桌面是城市标签，手机（≤600px）改成一个按钮，点开在原位展开面板（城市、价格区间、房间、设施，参考 Airbnb）；下面的规则只在手机宽度生效 */
+/* 筛选：城市标签 + 街区分段切换 + 一个「Filters」按钮（桌面和手机都有），点开筛选面板（城市、街区、价格区间、房间、设施，参考 Airbnb）。
+   手机（≤600px）上城市标签和街区分段切换收进面板，页面上只剩这个按钮 */
+.pg.pg-listings .ls-citybar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.pg.pg-listings .ls-citybar .ls-filters {
+  margin: 0;
+}
 .pg.pg-listings .ls-mfilter {
+  display: block;
+  flex: none;
+}
+.pg.pg-listings .ls-fl-m {
   display: none;
 }
 @media (max-width: 600px) {
   .pg.pg-listings .ls-filters {
     display: none;
   }
-  .pg.pg-listings .ls-mfilter {
-    display: block;
+  .pg.pg-listings .ls-citybar {
     margin-top: 22px;
   }
-  .pg.pg-listings .ls-filter-open {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 11px 20px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: #fff;
-    color: var(--ink);
-    font: 600 0.9rem "Inter", sans-serif;
-    cursor: pointer;
+  .pg.pg-listings .ls-fl-m {
+    display: inline;
   }
-  .pg.pg-listings .ls-filter-open svg {
-    width: 18px;
-    height: 18px;
+  .pg.pg-listings .ls-fl-d {
+    display: none;
   }
-  .pg.pg-listings .ls-filter-count {
-    min-width: 20px;
-    height: 20px;
-    padding: 0 6px;
-    border-radius: 10px;
-    background: var(--black);
-    color: #fff;
-    font-size: 0.72rem;
-    line-height: 20px;
-    text-align: center;
-  }
-  /* 筛选弹窗：居中的卡片，背后半透明遮罩 */
-  .pg.pg-listings .ls-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 2000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px 16px;
-    background: rgba(0, 0, 0, 0.45);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.2s ease, visibility 0.2s;
-  }
-  .pg.pg-listings .ls-modal.open {
-    opacity: 1;
-    visibility: visible;
-  }
-  .pg.pg-listings .ls-fpanel {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 440px;
-    max-height: min(86vh, 760px);
-    border-radius: 20px;
-    background: #fff;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    overflow: hidden;
-    transform: scale(0.97);
-    transition: transform 0.2s ease;
-  }
-  .pg.pg-listings .ls-modal.open .ls-fpanel {
-    transform: none;
-  }
-  .pg.pg-listings .ls-fhead {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--line);
-    font: 600 1rem "Poppins", sans-serif;
-    flex: none;
-  }
-  .pg.pg-listings .ls-fx {
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 36px;
-    height: 36px;
-    border: 0;
-    background: none;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--ink);
-    cursor: pointer;
-  }
-  .pg.pg-listings .ls-fx svg {
-    width: 20px;
-    height: 20px;
-  }
-  .pg.pg-listings .ls-fbody {
-    overflow-y: auto;
-    padding: 0 20px;
-    flex: 1;
-  }
-  /* 每一块之间一条细线，小标题加粗（Airbnb 的做法） */
-  .pg.pg-listings .ls-fsec {
-    padding: 22px 0;
-  }
-  .pg.pg-listings .ls-fsec {
-    border-top: 1px solid var(--line);
-  }
-  .pg.pg-listings .ls-flabel {
-    margin: 0 0 12px;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--ink);
-  }
-  .pg.pg-listings .ls-fbody > .ls-flabel {
-    padding: 20px 0 0;
-  }
-  .pg.pg-listings .ls-fhint {
-    margin: -6px 0 18px;
-    font-size: 0.84rem;
-    color: var(--ink-soft);
-  }
-  .pg.pg-listings .ls-fgrid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    padding-bottom: 22px;
-  }
-  .pg.pg-listings .ls-fopt {
-    padding: 11px 8px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #fff;
-    color: var(--ink-soft);
-    font: 500 0.86rem "Inter", sans-serif;
-    line-height: 1.3;
-    text-align: center;
-    text-wrap: balance;
-    text-decoration: none;
-    cursor: pointer;
-    /* 同一行的按钮被拉成一样高时，文字上下居中 */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .pg.pg-listings .ls-fopt.on {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: #fff;
-    font-weight: 600;
-  }
-  .pg.pg-listings .ls-fgrid > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
+}
+.pg.pg-listings .ls-filter-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: 600 0.9rem "Inter", sans-serif;
+  cursor: pointer;
+}
+.pg.pg-listings .ls-filter-open svg {
+  width: 18px;
+  height: 18px;
+}
+.pg.pg-listings .ls-filter-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--black);
+  color: #fff;
+  font-size: 0.72rem;
+  line-height: 20px;
+  text-align: center;
+}
+/* 筛选弹窗：居中的卡片，背后半透明遮罩 */
+.pg.pg-listings .ls-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s;
+}
+.pg.pg-listings .ls-modal.open {
+  opacity: 1;
+  visibility: visible;
+}
+.pg.pg-listings .ls-fpanel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 440px;
+  max-height: min(86vh, 760px);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  transform: scale(0.97);
+  transition: transform 0.2s ease;
+}
+.pg.pg-listings .ls-modal.open .ls-fpanel {
+  transform: none;
+}
+.pg.pg-listings .ls-fhead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  font: 600 1rem "Poppins", sans-serif;
+  flex: none;
+}
+.pg.pg-listings .ls-fx {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pg.pg-listings .ls-fx svg {
+  width: 20px;
+  height: 20px;
+}
+.pg.pg-listings .ls-fbody {
+  overflow-y: auto;
+  padding: 0 20px;
+  flex: 1;
+}
+/* 每一块之间一条细线，小标题加粗（Airbnb 的做法） */
+.pg.pg-listings .ls-fsec {
+  padding: 22px 0;
+}
+.pg.pg-listings .ls-fsec {
+  border-top: 1px solid var(--line);
+}
+.pg.pg-listings .ls-flabel {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.pg.pg-listings .ls-fbody > .ls-flabel {
+  padding: 20px 0 0;
+}
+.pg.pg-listings .ls-fhint {
+  margin: -6px 0 18px;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+.pg.pg-listings .ls-fgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-bottom: 22px;
+}
+.pg.pg-listings .ls-fopt {
+  padding: 11px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink-soft);
+  font: 500 0.86rem "Inter", sans-serif;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: none;
+  cursor: pointer;
+  /* 同一行的按钮被拉成一样高时，文字上下居中 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pg.pg-listings .ls-fopt.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+.pg.pg-listings .ls-fgrid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 
-  /* 价格柱状图 + 双滑块 */
-  .pg.pg-listings .ls-hist {
-    display: flex;
-    align-items: flex-end;
-    gap: 2px;
-    height: 72px;
-    padding: 0 14px;
-  }
-  .pg.pg-listings .ls-hist span {
-    flex: 1;
-    border-radius: 2px 2px 0 0;
-    background: var(--ink);
-  }
-  .pg.pg-listings .ls-hist span.out {
-    background: var(--line);
-  }
-  .pg.pg-listings .ls-slider {
-    position: relative;
-    height: 28px;
-    margin-top: -1px;
-  }
-  .pg.pg-listings .ls-slider::before {
-    content: "";
-    position: absolute;
-    left: 14px;
-    right: 14px;
-    top: 13px;
-    height: 2px;
-    background: var(--line);
-  }
-  .pg.pg-listings .ls-slider-fill {
-    position: absolute;
-    top: 13px;
-    height: 2px;
-    background: var(--ink);
-    margin: 0 14px;
-  }
-  .pg.pg-listings .ls-slider input[type="range"] {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 28px;
-    margin: 0;
-    background: none;
-    pointer-events: none;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  .pg.pg-listings .ls-slider input[type="range"]::-webkit-slider-runnable-track {
-    height: 28px;
-    background: none;
-  }
-  .pg.pg-listings .ls-slider input[type="range"]::-moz-range-track {
-    height: 28px;
-    background: none;
-  }
-  .pg.pg-listings .ls-slider input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 28px;
-    height: 28px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-    pointer-events: auto;
-    cursor: grab;
-  }
-  .pg.pg-listings .ls-slider input[type="range"]::-moz-range-thumb {
-    width: 26px;
-    height: 26px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-    pointer-events: auto;
-    cursor: grab;
-  }
-  .pg.pg-listings .ls-pricebox {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 16px;
-  }
-  .pg.pg-listings .ls-pricebox label {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 0.82rem;
-    color: var(--ink-soft);
-  }
-  .pg.pg-listings .ls-pricebox label:last-child {
-    align-items: flex-end;
-  }
-  .pg.pg-listings .ls-pricebox input {
-    width: 104px;
-    height: 46px;
-    padding: 0 12px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: #fff;
-    color: var(--ink);
-    font: 600 0.95rem "Inter", sans-serif;
-    text-align: center;
-  }
+/* 价格柱状图 + 双滑块 */
+.pg.pg-listings .ls-hist {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 72px;
+  padding: 0 14px;
+}
+.pg.pg-listings .ls-hist span {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  background: var(--ink);
+}
+.pg.pg-listings .ls-hist span.out {
+  background: var(--line);
+}
+.pg.pg-listings .ls-slider {
+  position: relative;
+  height: 28px;
+  margin-top: -1px;
+}
+.pg.pg-listings .ls-slider::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 13px;
+  height: 2px;
+  background: var(--line);
+}
+.pg.pg-listings .ls-slider-fill {
+  position: absolute;
+  top: 13px;
+  height: 2px;
+  background: var(--ink);
+  margin: 0 14px;
+}
+.pg.pg-listings .ls-slider input[type="range"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.pg.pg-listings .ls-slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 28px;
+  background: none;
+}
+.pg.pg-listings .ls-slider input[type="range"]::-moz-range-track {
+  height: 28px;
+  background: none;
+}
+.pg.pg-listings .ls-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  pointer-events: auto;
+  cursor: grab;
+}
+.pg.pg-listings .ls-slider input[type="range"]::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  pointer-events: auto;
+  cursor: grab;
+}
+.pg.pg-listings .ls-pricebox {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.pg.pg-listings .ls-pricebox label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.pg.pg-listings .ls-pricebox label:last-child {
+  align-items: flex-end;
+}
+.pg.pg-listings .ls-pricebox input {
+  width: 104px;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: 600 0.95rem "Inter", sans-serif;
+  text-align: center;
+}
 
-  /* 房间步进器 */
-  .pg.pg-listings .ls-step {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 0;
-    font-size: 0.95rem;
-    color: var(--ink);
-  }
-  .pg.pg-listings .ls-step-ctl {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-  .pg.pg-listings .ls-step-ctl b {
-    min-width: 36px;
-    font-weight: 500;
-    text-align: center;
-  }
-  .pg.pg-listings .ls-step-ctl button {
-    width: 36px;
-    height: 36px;
-    border: 0;
-    border-radius: 50%;
-    background: #f1f1f1;
-    color: var(--ink);
-    font-size: 1.2rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-  .pg.pg-listings .ls-step-ctl button:disabled {
-    color: #b5b5b5;
-    cursor: default;
-  }
+/* 房间步进器 */
+.pg.pg-listings .ls-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.pg.pg-listings .ls-step-ctl {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pg.pg-listings .ls-step-ctl b {
+  min-width: 36px;
+  font-weight: 500;
+  text-align: center;
+}
+.pg.pg-listings .ls-step-ctl button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f1f1;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.pg.pg-listings .ls-step-ctl button:disabled {
+  color: #b5b5b5;
+  cursor: default;
+}
 
-  /* 设施胶囊 */
-  .pg.pg-listings .ls-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .pg.pg-listings .ls-fchip {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px 10px 12px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: #fff;
-    color: var(--ink);
-    font: 500 0.88rem "Inter", sans-serif;
-    cursor: pointer;
-  }
-  .pg.pg-listings .ls-fchip .amenity-icon {
-    width: 22px;
-    height: 22px;
-  }
-  .pg.pg-listings .ls-fchip.on {
-    border-color: var(--ink);
-    box-shadow: inset 0 0 0 1px var(--ink);
-    background: #f7f7f7;
-    font-weight: 600;
-  }
+/* 设施胶囊 */
+.pg.pg-listings .ls-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pg.pg-listings .ls-fchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: 500 0.88rem "Inter", sans-serif;
+  cursor: pointer;
+}
+.pg.pg-listings .ls-fchip .amenity-icon {
+  width: 22px;
+  height: 22px;
+}
+.pg.pg-listings .ls-fchip.on {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  background: #f7f7f7;
+  font-weight: 600;
+}
 
-  /* 底部：清除 + 显示结果数 */
-  .pg.pg-listings .ls-ffoot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--line);
-    flex: none;
-  }
-  .pg.pg-listings .ls-freset {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ink);
-    font: 600 0.9rem "Inter", sans-serif;
-    text-decoration: underline;
-    cursor: pointer;
-  }
-  .pg.pg-listings .ls-freset:disabled {
-    color: #b5b5b5;
-    cursor: default;
-  }
-  .pg.pg-listings .ls-fshow {
-    padding: 13px 22px;
-    border: 0;
-    border-radius: 12px;
-    background: var(--ink);
-    color: #fff;
-    font: 600 0.9rem "Inter", sans-serif;
-    cursor: pointer;
-  }
+/* 底部：清除 + 显示结果数 */
+.pg.pg-listings .ls-ffoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  flex: none;
+}
+.pg.pg-listings .ls-freset {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 0.9rem "Inter", sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pg.pg-listings .ls-freset:disabled {
+  color: #b5b5b5;
+  cursor: default;
+}
+.pg.pg-listings .ls-fshow {
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font: 600 0.9rem "Inter", sans-serif;
+  cursor: pointer;
 }
 
 /* 手机版设施：一行 3 个，卡片缩小（只在手机宽度生效） */
@@ -1090,5 +1117,282 @@
 @media (max-width: 600px) {
   .pg.pg-building .bd-subnav-cta .btn-outline {
     display: none;
+  }
+}
+
+/* 独家楼盘的 AI Model Room 视频：和封面图一样铺满卡片 */
+.pg.pg-listings .ls-dev-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 楼盘页：Get in touch / Schedule a tour 弹窗（二维码、电话 + 邮箱） */
+.pg.pg-building .bd-pop { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pg.pg-building .bd-pop-card { position: relative; background: #fff; border-radius: 16px; padding: 32px; min-width: min(360px, 100%); max-width: 100%; text-align: center; }
+.pg.pg-building .bd-pop-card h3 { margin: 0 0 18px; }
+.pg.pg-building .bd-pop-card p { margin: 8px 0; font-size: 18px; font-weight: 600; }
+.pg.pg-building .bd-pop-card .cqr { justify-content: center; }
+.pg.pg-building .bd-pop-x { position: absolute; top: 8px; right: 14px; border: 0; background: none; font-size: 28px; line-height: 1; cursor: pointer; }
+
+
+/* 楼盘页：户型与价格——白底圆角卡片，四列对齐（房间 / 面积 / 租金 / 户型图按钮），行间不画线，靠留白分开 */
+.pg.pg-building .bd-prices-sec { margin: 24px 0 72px; padding: 0; }
+.pg.pg-building .bd-prices-sec > h2 { margin: 0 0 14px; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.pg.pg-building .bd-prices { margin: 0; padding: 16px 24px 10px; background: #fff; border: 1px solid #e7e4e0; border-radius: 20px; }
+.pg.pg-building .bd-pr-head, .pg.pg-building .bd-prices li { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; align-items: center; gap: 12px; }
+.pg.pg-building .bd-pr-head { padding-bottom: 2px; font-size: 11px; font-size: 11.84px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8682; }
+.pg.pg-building .bd-pr-head span:last-child { min-width: 92px; }
+.pg.pg-building .bd-prices ul { list-style: none; margin: 0; padding: 0; }
+.pg.pg-building .bd-prices li { padding: 7px 0; color: #141414; }
+.pg.pg-building .bd-pr-room { display: flex; align-items: baseline; gap: 10px; }
+.pg.pg-building .bd-pr-room b { font-size: 15px; font-weight: 500; }
+.pg.pg-building .bd-pr-room small { font-size: 13px; font-weight: 400; color: #8a8682; }
+.pg.pg-building .bd-pr-size { font-size: 14px; color: #656260; }
+.pg.pg-building .bd-pr-rent { font-size: 16px; font-weight: 700; color: #f0707a; }
+.pg.pg-building .bd-pr-rent small { font-size: 13px; font-weight: 400; color: #8a8682; margin-left: 2px; }
+.pg.pg-building .bd-pl-btn { min-width: 0; justify-self: end; border: 0; border-bottom: 1.5px solid #141414; background: none; border-radius: 0; padding: 2px 0; font: inherit; font-size: 13px; font-weight: 600; color: #141414; cursor: pointer; }
+.pg.pg-building .bd-pl-btn:hover { color: #f0707a; border-color: #f0707a; }
+@media (max-width: 640px) {
+  .pg.pg-building .bd-prices-sec { margin: 20px 0 48px; }
+  .pg.pg-building .bd-prices { margin: 0; padding: 14px 16px 6px; }
+  /* 手机上：户型名一行不换行，房间号放到下面一行；租金和按钮按内容宽度，不再把名字挤成两行 */
+  .pg.pg-building .bd-pr-head, .pg.pg-building .bd-prices li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 14px; }
+  .pg.pg-building .bd-pr-room { flex-direction: column; align-items: flex-start; gap: 1px; }
+  .pg.pg-building .bd-pr-room b, .pg.pg-building .bd-pr-rent { white-space: nowrap; }
+  .pg.pg-building .bd-pl-btn { white-space: nowrap; }
+  .pg.pg-building .bd-pr-head span:nth-child(2), .pg.pg-building .bd-pr-size { display: none; }
+  .pg.pg-building .bd-pl-btn { font-size: 12px; }
+  .pg.pg-building .bd-pr-head span:last-child { min-width: 0; }
+}
+/* 默认只显示前 3 间，其余折叠；这个按钮展开 / 收起 */
+.pg.pg-building .bd-pr-more { margin: 4px 0 0; padding: 10px 0 6px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-top: 1px solid #e7e4e0; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: #141414; cursor: pointer; }
+.pg.pg-building .bd-pr-more svg { width: 16px; height: 16px; transition: transform 0.2s; }
+.pg.pg-building .bd-pr-more:hover { color: #f0707a; }
+.pg.pg-building .bd-plan-card { width: min(520px, 100%); }
+.pg.pg-building .bd-plan-img { height: 300px; border-radius: 12px; background: #f7f6f4; border: 1.5px dashed #cfcbc6; display: flex; align-items: center; justify-content: center; color: #8a8682; font-weight: 600; }
+.pg.pg-building .bd-pop-card p.bd-plan-meta { margin: 14px 0 0; font-size: 15px; color: #656260; }
+
+/* 弹窗里电话、邮箱的小标签 */
+.pg.pg-building .bd-pop-card p small { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #656260; }
+.pg.pg-building .bd-pop-card p a { color: inherit; text-decoration: none; }
+
+/* 楼盘页：Hi City 入住服务——安静的目录：每项一行「图标　名称　说明」，名称用中等字重、说明用常规字重，没有方块、边框、分隔线 */
+.pg.pg-building .bd-hicity { margin: 0 0 72px; padding: 0; }
+.pg.pg-building .bd-hicity > h2 { margin: 0 0 4px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.pg.pg-building .bd-hicity-lede { margin: 0 0 22px; font-size: 15px; color: #656260; }
+.pg.pg-building .bd-hicity-list { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 56px; }
+.pg.pg-building .bd-hicity-list > div { display: grid; grid-template-columns: 28px 1fr; align-items: start; gap: 16px; }
+.pg.pg-building .bd-hicity-text { display: flex; flex-direction: column; gap: 2px; }
+.pg.pg-building .bd-hicity-icon { display: inline-flex; width: 28px; height: 28px; color: #f0707a; }
+.pg.pg-building .bd-hicity-icon svg { width: 24px; height: 24px; stroke-width: 1.5; }
+.pg.pg-building .bd-hicity-list dt { margin: 0; font-size: 16px; font-weight: 500; color: #141414; }
+.pg.pg-building .bd-hicity-list dd { margin: 0; font-size: 14.5px; font-weight: 400; line-height: 1.5; color: #656260; }
+@media (max-width: 700px) { .pg.pg-building .bd-hicity { margin-bottom: 48px; } .pg.pg-building .bd-hicity-list { grid-template-columns: 1fr; gap: 18px; } }
+/* 手机上精简：两列只留图标和名称（说明文字在桌面端看），8 项从一长列缩成 4 行 */
+@media (max-width: 600px) {
+  .pg.pg-building .bd-hicity-lede { margin-bottom: 16px; }
+  .pg.pg-building .bd-hicity-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+  .pg.pg-building .bd-hicity-list > div { grid-template-columns: 24px 1fr; gap: 10px; align-items: center; }
+  .pg.pg-building .bd-hicity-icon { width: 24px; height: 24px; }
+  .pg.pg-building .bd-hicity-icon svg { width: 22px; height: 22px; }
+  .pg.pg-building .bd-hicity-list dt { font-size: 13.5px; font-weight: 300; }
+  .pg.pg-building .bd-hicity-list dd { display: none; }
+}
+
+/* 概览里：介绍在左，联系方式卡片在右（手机上上下排） */
+.pg:is(.pg-building, .pg-listing-detail) .bd-about-row { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: stretch; margin-top: 32px; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-about-row .bd-about { margin-top: 0; border: 1px solid #e7e4e0; border-radius: 20px; padding: 24px 28px; background: #fff; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-about-row .bd-about > h3 { margin-top: 0; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-side { border: 1px solid #e7e4e0; border-radius: 20px; padding: 24px; background: #f59aa2; border-color: #f59aa2; color: #fff; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-side h3 { margin: 0 0 16px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; line-height: 1.2; color: #fff; }
+/* 标题做成小号大写字母间距的标签（和页面上「STARTING AT」这类标签一致），两块之间一条细线分开 */
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-side .cqr + h3 { margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.45); }
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-side .cqr { gap: 12px; flex-wrap: nowrap; margin-bottom: 22px; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-side .cqr img, .pg:is(.pg-building, .pg-listing-detail) .bd-contact-side .cqr-ph { width: 120px; height: 120px; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-side p { margin: 0 0 16px; font-size: 20px; font-weight: 500; line-height: 1.25; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-side p:last-child { margin-bottom: 0; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-side p small { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.8); }
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-side p a { color: inherit; text-decoration: none; }
+@media (max-width: 900px) {
+  .pg:is(.pg-building, .pg-listing-detail) .bd-about-row { grid-template-columns: 1fr; gap: 24px; }
+  .pg:is(.pg-building, .pg-listing-detail) .bd-contact-side { margin-top: 0; }
+}
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-side .cqr img, .pg:is(.pg-building, .pg-listing-detail) .bd-contact-side .cqr-ph { background: #fff; padding: 6px; box-sizing: border-box; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-side .cqr .cqr-label { color: rgba(255,255,255,.9); font-size: 12px; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-about-row .bd-about { text-align: left; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+
+/* 单套房源详情页：同样的介绍卡片 + 联系卡片 */
+.pg.pg-listing-detail .bd-about-row .ld-desc { margin: 0; border: 1px solid #e7e4e0; border-radius: 20px; padding: 24px 28px; background: #fff; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; }
+.pg.pg-listing-detail .bd-about-row .ld-desc h2 { margin: 0 0 14px; font-size: 20px; }
+.pg.pg-listing-detail .bd-about-row .ld-desc p { margin: 0; }
+
+/* ---- 城市下面的二级筛选（街区）：分段切换，白底细边框 + 粉色滑块；窄屏横向滑动 ---- */
+.pg.pg-listings .ls-seg {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 28px;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(15, 15, 15, 0.14);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pg.pg-listings .ls-seg::-webkit-scrollbar { display: none; }
+.pg.pg-listings .ls-seg button {
+  flex: none;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 0.9rem;
+  color: #6b6b6b;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.pg.pg-listings .ls-seg button:hover { color: var(--ink); }
+.pg.pg-listings .ls-seg button.on:hover { color: #fff; }
+.pg.pg-listings .ls-seg button.on {
+  background: #f59aa2;
+  color: #fff;
+  font-weight: 600;
+}
+/* 纽约和新泽西之间留一点间隔 */
+.pg.pg-listings .ls-seg button.split { margin-left: 12px; }
+
+/* 手机：街区筛选收进「Cities & filters」面板，页面上不再单独显示这一条（桌面不受影响） */
+@media (max-width: 600px) {
+  .pg.pg-listings .ls-seg {
+    display: none;
+  }
+}
+
+
+.pg.pg-listings .ls-rseg,
+.pg.pg-listings .ls-ficon {
+  display: none;
+}
+
+/* 桌面（≥601px）的筛选面板：从右侧滑出的整高抽屉；顶部大标题 + 圆形关闭按钮，房间用分段按钮，底部「清除 / 显示结果」两个并排的大按钮。手机仍是居中弹窗 */
+@media (min-width: 601px) {
+  .pg.pg-listings .ls-modal {
+    align-items: stretch;
+    justify-content: flex-end;
+    padding: 0;
+  }
+  .pg.pg-listings .ls-fpanel {
+    max-width: 480px;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+  }
+  .pg.pg-listings .ls-modal.open .ls-fpanel {
+    transform: none;
+  }
+  .pg.pg-listings .ls-fhead {
+    justify-content: flex-start;
+    padding: 22px 32px;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+    font-size: 1.35rem;
+  }
+  .pg.pg-listings .ls-fx:hover {
+    background: #f1f0ee;
+  }
+  .pg.pg-listings .ls-fx {
+    left: auto;
+    right: 24px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+  }
+  .pg.pg-listings .ls-fbody {
+    padding: 8px 32px 24px;
+  }
+  .pg.pg-listings .ls-flabel {
+    font-size: 1.15rem;
+  }
+  .pg.pg-listings .ls-step {
+    display: none;
+  }
+  .pg.pg-listings .ls-rseg {
+    display: block;
+    margin-bottom: 18px;
+  }
+  .pg.pg-listings .ls-rseg p {
+    margin: 0 0 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .pg.pg-listings .ls-rseg > div {
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .pg.pg-listings .ls-rseg button {
+    flex: 1;
+    padding: 11px 0;
+    border: 0;
+    border-left: 1px solid var(--line);
+    background: #fff;
+    font: 600 0.88rem "Inter", sans-serif;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .pg.pg-listings .ls-rseg button:first-child {
+    border-left: 0;
+  }
+  .pg.pg-listings .ls-rseg button:hover {
+    background: #f6f5f3;
+  }
+  .pg.pg-listings .ls-rseg button.on {
+    background: var(--ink);
+    color: #fff;
+  }
+  .pg.pg-listings .ls-ffoot {
+    padding: 16px 32px 20px;
+    gap: 14px;
+    box-shadow: 0 -8px 20px rgba(15, 15, 15, 0.06);
+  }
+  .pg.pg-listings .ls-freset,
+  .pg.pg-listings .ls-fshow {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 22px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+  .pg.pg-listings .ls-freset {
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+  .pg.pg-listings .ls-ficon {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* 桌面筛选抽屉：只有选中的按钮（城市 / 街区 / 房间）用粉色，其他保持原样（只在桌面宽度生效，手机保持黑色） */
+@media (min-width: 601px) {
+  .pg.pg-listings .ls-fopt.on,
+  .pg.pg-listings .ls-rseg button.on {
+    background: var(--pink);
+    border-color: var(--pink);
+    color: #fff;
   }
 }

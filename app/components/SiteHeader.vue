@@ -7,7 +7,7 @@
         <template v-else>{{ c("brand.wordmark") }}</template>
       </NuxtLink>
       <nav class="links">
-        <NuxtLink v-for="item in items" :key="item.key" :to="localePath(item.path)" :class="{ active: active === item.key }">{{ c(item.label) }}</NuxtLink>
+        <NuxtLink v-for="item in items" :key="item.key" :to="localePath(item.path)" :class="{ active: active === item.key }">{{ navLabel(item) }}</NuxtLink>
       </nav>
       <NuxtLink class="nav-cta" :to="localePath(regionPath('contact', lastRegion))">{{ c("nav.contact") }}</NuxtLink>
       <!-- 语言与地区两个切换放在一组里，尺寸一致、间距固定 -->
@@ -39,18 +39,9 @@
     </div>
     <div class="uswoo-menu">
       <NuxtLink v-for="item in items" :key="item.key" :to="localePath(item.path)" :class="{ active: active === item.key }" @click="open = false">
-        {{ c(item.label) }}
+        {{ navLabel(item) }}
       </NuxtLink>
-      <!-- 手机上地区切换放在菜单里 -->
-      <div class="uswoo-menu-regions">
-        <div class="uswoo-menu-label">{{ c("nav.regionLabel") }}</div>
-        <div class="uswoo-menu-chips">
-          <NuxtLink :to="regionTarget(null)" :class="{ active: !activeRegion }" @click="pickRegion(null)">{{ c("nav.allRegions") }}</NuxtLink>
-          <NuxtLink v-for="region in regions" :key="region.slug" :to="regionTarget(region.slug)" :class="{ active: activeRegion?.slug === region.slug }" @click="pickRegion(region.slug)">
-            {{ region.emoji }} {{ bi(region.name) }}
-          </NuxtLink>
-        </div>
-      </div>
+      <!-- 手机菜单里不放城市切换（产品要求）；城市通过各页面自己的入口选择 -->
       <NuxtLink class="uswoo-menu-cta" :to="localePath(regionPath('contact', lastRegion))" @click="open = false">{{ c("nav.contact") }}</NuxtLink>
     </div>
   </header>
@@ -76,6 +67,9 @@ const route = useRoute();
  */
 const REGION_KEY = "uswoo_region";
 const lastRegion = ref<string | null>(null);
+
+// 导航名：先看代码里的覆盖（app/utils/navLabelOverrides.ts），没有就读 CMS
+const navLabel = (item: { key: string; label: string }) => (NAV_LABEL_OVERRIDES[item.key] && hasHiCity(lastRegion.value) ? tx(NAV_LABEL_OVERRIDES[item.key]!) : c(item.label));
 
 const items = computed(() => [
   { key: "listings", label: "nav.listings", path: regionPath("listings", lastRegion.value) },

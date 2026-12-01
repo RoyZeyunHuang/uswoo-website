@@ -532,11 +532,11 @@
   border: 0 !important;
 }
 
-/* 桌面：面板不再占满整屏高度，固定约 600px，贴右下角；屏幕矮时自动缩到留出 32px 边距 */
+/* 桌面：面板不再占满整屏高度，固定约 720px（比原来的 600px 高 20%），贴右下角；屏幕矮时自动缩到留出 32px 边距 */
 @media (min-width: 1024px) {
   .ai-panel {
     top: auto;
-    height: min(600px, calc(100vh - 32px));
+    height: min(720px, calc(100vh - 32px));
   }
 }
 
@@ -785,3 +785,7 @@
     box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35);
   }
 }
+
+/* 首页首屏还在视口里时，右下角按钮先收起（对话窗打开时不受影响） */
+.ai-chat.fab-off:not(.open) .ai-fab { opacity: 0; pointer-events: none; transform: translateY(8px); }
+.ai-fab { transition: transform 0.2s ease, background 0.2s ease, opacity 0.25s ease; }

@@ -5,4 +5,162 @@
   .pg-services .essential-card-dark p .zh-stop {
     display: none;
   }
+  /* 卡片标题和正文同一个字号，标题只靠字重区分。
+     手机端有一套全局字号表（mobile-type.css）用 !important 把 h3 定成 17px、p 定成 14.4px，
+     所以这里也要 !important 并且选择器权重不低于它，才压得过去 */
+  html body .pg-services .essential-card-dark h3 {
+    font-size: 14.4px !important;
+    font-weight: 500;
+  }
+}
+
+/* 引言区的配图是竖图（1600×2400），不限制的话会把整块撑到一屏多高：图片铺满而不撑高，高度由左边文字卡片决定 */
+.pg.pg-services .testimonial-media { position: relative; }
+.pg.pg-services .testimonial-media .image-slot { position: absolute; inset: 0; }
+.pg.pg-services .testimonial-media .image-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---- 流程四步（Find & Lease → Prepare & Set Up → Move In & Settle → Renew or Relocate）----
+   一排四张等高的大图卡，左上角是大号步骤编号，标题压在图下方的暗色渐变上；中间两步是 USWOO 独有的服务，卡片更宽、带粉色标签并显示说明，两边两张窄卡只显示标题。只在 ≥861px 生效，窄屏保持原样 */
+.pg.pg-services .process-no,
+.pg.pg-services .process-badge {
+  display: none;
+}
+@media (min-width: 861px) {
+  /* 区块是纵向 flex 居中的，卡片全是绝对定位的图时宽度会缩成零，要明确占满 */
+  .pg.pg-services #our-process > .wrap,
+  .pg.pg-services .process-cards {
+    width: 100%;
+  }
+  /* 横排四张，宽度用 flex-grow 分：默认只有第 3 张（Move In & Settle）最宽、其余三张等宽；鼠标放到哪张，哪张展开、其余收窄 */
+  .pg.pg-services .process-cards {
+    display: flex;
+    gap: clamp(4px, 0.5vw, 8px);
+  }
+  .pg.pg-services .process-card {
+    flex: 1 1 0;
+    min-width: 0;
+    position: relative;
+    height: clamp(400px, 36vw, 500px);
+    border-radius: 26px;
+    overflow: hidden;
+  }
+  .pg.pg-services .process-card-media {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+  /* 整张图盖一层暗色遮罩，图片不那么亮，白字更清楚（下面文字区还有一层渐变加深） */
+  .pg.pg-services .process-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgba(0, 0, 0, 0.32);
+    pointer-events: none;
+  }
+  .pg.pg-services .process-card-media .image-slot {
+    height: 100%;
+  }
+  .pg.pg-services .process-card-text {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    padding: 90px 28px 32px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
+  }
+  .pg.pg-services .process-card-text h3 {
+    color: #fff;
+    font-size: 1.1rem;
+    line-height: 1.25;
+    transition: font-size 0.4s ease;
+  }
+  .pg.pg-services .process-card-desc {
+    max-width: 44ch;
+    max-height: 0;
+    margin-top: 0;
+    overflow: hidden;
+    opacity: 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.98rem;
+    line-height: 1.55;
+    transition: max-height 0.45s ease, opacity 0.35s ease, margin-top 0.35s ease;
+  }
+  /* 展开状态：鼠标没在这一排上时，只有第 3 张展开；鼠标在这一排上时，只有被指着的那张展开 */
+  .pg.pg-services .process-cards:not(:hover) .process-card:nth-child(3) {
+    flex-grow: 1.8;
+  }
+  .pg.pg-services .process-card:hover {
+    flex-grow: 2.2;
+  }
+  .pg.pg-services .process-cards:not(:hover) .process-card:nth-child(3) h3,
+  .pg.pg-services .process-card:hover h3 {
+    font-size: 1.6rem;
+  }
+  .pg.pg-services .process-cards:not(:hover) .process-card:nth-child(3) .process-card-desc,
+  .pg.pg-services .process-card:hover .process-card-desc {
+    max-height: 7em;
+    margin-top: 10px;
+    opacity: 1;
+  }
+  /* 入场动画给每张卡加了延迟，宽度变化不要跟着延迟 */
+  .pg.pg-services .process-card,
+  .pg.pg-services .js-motion .process-card {
+    transition: opacity 0.8s ease calc(var(--i, 0) * 170ms), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 170ms), flex-grow 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) 0s;
+  }
+  .pg.pg-services .process-no {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    top: 24px;
+    left: 28px;
+    color: #fff;
+    font: 600 clamp(2rem, 3.2vw, 2.8rem) "Poppins", sans-serif;
+    line-height: 1;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+  }
+  .pg.pg-services .process-badge {
+    display: inline-block;
+    position: absolute;
+    z-index: 2;
+    top: 28px;
+    right: 24px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #fff;
+    color: #111;
+    font: 600 0.72rem "Inter", sans-serif;
+    letter-spacing: 0.04em;
+  }
+}
+@media (min-width: 861px) and (prefers-reduced-motion: reduce) {
+  .pg.pg-services .process-card,
+  .pg.pg-services .js-motion .process-card,
+  .pg.pg-services .process-card-text h3,
+  .pg.pg-services .process-card-desc {
+    transition: none;
+  }
+}
+
+/* 首屏文字离左边太远（原来左内边距最多 140px）：桌面上收近，左右都收小一点，和页面其他区块的边距接近；窄屏不变 */
+@media (min-width: 861px) {
+  .pg.pg-services .split-hero-text {
+    padding-left: clamp(32px, 5vw, 72px);
+    padding-right: clamp(16px, 2.4vw, 32px);
+    max-width: 600px;
+  }
+}
+
+/* 代码里画的服务图标（Utilities）：和 CMS 里上传的粉色线条图标大小、颜色一致 */
+.pg.pg-services .essential-icon-svg {
+  display: block;
+  width: 48px;
+  height: 48px;
+  color: var(--pink);
+}
+.pg.pg-services .essential-icon-svg svg {
+  width: 100%;
+  height: 100%;
 }

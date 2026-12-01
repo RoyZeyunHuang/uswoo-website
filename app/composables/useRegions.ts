@@ -15,7 +15,8 @@ export function regionPath(page: RegionalPage, region?: string | null): string {
 export async function useRegions() {
   const api = useApi();
   const { data } = await useAsyncData("regions", () => api<Region[]>("/regions").catch(() => [] as Region[]));
-  return computed(() => data.value ?? []);
+  // 全站统一的城市顺序（会议纪要 11.25），见 app/utils/cityOrder.ts
+  return computed(() => sortByCityOrder(data.value ?? []));
 }
 
 /**
