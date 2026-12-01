@@ -9,6 +9,9 @@ export default {
   "Load more": "加载更多",
   "Loading…": "加载中…",
   "Filter by city": "按城市筛选",
+  "Filter by area": "按区域筛选",
+  "All areas": "全部区域",
+  "Area": "区域",
   Filters: "筛选",
   City: "城市",
   "Cities & filters": "城市与筛选",
@@ -56,5 +59,8 @@ export default {
   Listings: "房源",
   "Exclusive listings": "独家房源",
   "Featured listings": "重点房源",
-  Featured: "重点"
+  Featured: "重点",
+  "Only at USWOO": "仅在 USWOO",
+  "Popular This Season": "本季热门",
+  "The Apartment Collection": "公寓合集"
 } as Record<string, string>;

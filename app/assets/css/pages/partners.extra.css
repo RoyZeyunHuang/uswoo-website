@@ -1,0 +1,67 @@
+/* 开发商 logo 两行循环滚动：放在「Your Asset, Our Shared Goal」那组图片的正下方。
+   每行名单写了两遍，整条向左移一半的距离再回到起点，所以首尾无缝；第二行反方向；鼠标放上去两行一起暂停；两头渐隐。
+   滚动时长按每行的个数算（--dev-n），两行速度一样；开了「减少动态效果」的访客不滚动，改成可横向拖动 */
+.pg.pg-partners .dev-marquee {
+  display: grid;
+  gap: clamp(30px, 4vw, 48px);
+  margin-top: clamp(64px, 8vw, 104px);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.pg.pg-partners .dev-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: dev-scroll calc(var(--dev-n, 6) * 6s) linear infinite;
+}
+.pg.pg-partners .dev-track-rev {
+  animation-direction: reverse;
+}
+.pg.pg-partners .dev-marquee:hover .dev-track {
+  animation-play-state: paused;
+}
+.pg.pg-partners .dev-track li {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 clamp(28px, 4vw, 56px);
+}
+.pg.pg-partners .dev-track img {
+  width: auto;
+  max-width: 145px;
+  height: 25px;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.72;
+}
+.pg.pg-partners .dev-track span {
+  font: 600 0.9rem "Poppins", sans-serif;
+  white-space: nowrap;
+  color: #7a7a7a;
+}
+@keyframes dev-scroll {
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg.pg-partners .dev-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .pg.pg-partners .dev-track { animation: none; }
+}
+@media (max-width: 560px) {
+  .pg.pg-partners .dev-track img { max-width: 105px; height: 21px; }
+  .pg.pg-partners .dev-track { animation-duration: calc(var(--dev-n, 6) * 4.5s); }
+}
+
+/* Performance 里带照片那张卡的说明文字原来是 600 的粗体，改成正常字重（保留文字阴影，压在照片上还看得清） */
+.pg.pg-partners .perf-bento .bento-b .desc {
+  font-weight: 400;
+}
+
+/* Performance 四张卡的说明文字，字号和行高和上面 Why USWOO 卡片里的正文保持一致（0.86rem / 行高 1.6，页面上量到的实际行高） */
+.pg.pg-partners .perf-bento .bento-card .desc {
+  font-size: 0.86rem !important;
+  line-height: 1.6 !important;
+}

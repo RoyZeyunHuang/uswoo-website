@@ -36,3 +36,182 @@
 .pg-contact .contact.contact-solo {
   grid-template-columns: 1fr;
 }
+
+/* 表单下面的直接联系方式：不用色块，保持页面的白底和居中版式。
+   左边是电话和邮箱（粉色小图标，正常字重），右边是两个二维码 */
+.pg.pg-contact .contact-direct-block {
+  width: 100%;
+  max-width: 520px;
+  margin-top: clamp(32px, 4vw, 44px);
+}
+.pg.pg-contact .cd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 32px;
+  text-align: left;
+}
+.pg.pg-contact .cd-info {
+  display: grid;
+  gap: 14px;
+}
+.pg.pg-contact .cd-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pg.pg-contact .cd-line:hover { color: var(--pink); }
+.pg.pg-contact .cd-line svg { flex: none; width: 20px; height: 20px; color: var(--pink); }
+.pg.pg-contact .contact-direct-block .cqr { gap: 14px; flex-wrap: nowrap; }
+.pg.pg-contact .contact-direct-block .cqr img,
+.pg.pg-contact .contact-direct-block .cqr-ph { width: 88px; height: 88px; padding: 4px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.pg.pg-contact .contact-direct-block .cqr .cqr-label { font-size: 11px; color: var(--ink-soft); }
+@media (max-width: 560px) {
+  .pg.pg-contact .cd-row { flex-direction: column; align-items: center; }
+}
+
+/* 原来整块高度固定为一屏高；加了电话和二维码之后表单比一屏还高，内容溢出盖到页脚上。
+   改成「至少一屏高、内容多了就撑开」 */
+.pg.pg-contact .contact {
+  height: auto;
+  min-height: max(600px, calc(100svh - 73px));
+}
+
+/* ================= 临时：三种排版，?ct=1/2/3 切换，选定后删掉其余两种（只在 ≥901px 生效，窄屏保持原样） ================= */
+@media (min-width: 901px) {
+  /* 版本 1：左右分栏——左边标题 + 表单，右边一条竖线隔开的联系方式栏，照片收窄 */
+  .pg.pg-contact .ct-1 {
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.5fr);
+  }
+  .pg.pg-contact .ct-1 .contact-pane {
+    max-width: none;
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 270px;
+    grid-template-rows: auto auto;
+    column-gap: 56px;
+    align-content: center;
+    padding: 48px clamp(32px, 5vw, 72px);
+  }
+  .pg.pg-contact .ct-1 .contact-top { grid-column: 1; grid-row: 1; }
+  .pg.pg-contact .ct-1 form.contact-form { grid-column: 1; grid-row: 2; }
+  .pg.pg-contact .ct-1 .contact-direct-block {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0 0 0 40px;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    color: var(--ink);
+  }
+  .pg.pg-contact .ct-1 .cd-info h2 { color: var(--pink); margin-bottom: 20px; }
+  .pg.pg-contact .ct-1 .cd-info p { color: var(--ink); margin-bottom: 20px; }
+  .pg.pg-contact .ct-1 .cd-info small { color: var(--ink-soft); }
+  .pg.pg-contact .ct-1 .contact-direct-block .cqr { margin-top: 6px; }
+  .pg.pg-contact .ct-1 .contact-direct-block .cqr img,
+  .pg.pg-contact .ct-1 .contact-direct-block .cqr-ph { width: 100px; height: 100px; border: 1px solid var(--line); }
+  .pg.pg-contact .ct-1 .contact-direct-block .cqr .cqr-label { color: var(--ink-soft); }
+
+  /* 版本 2：顶部通栏照片，标题压在照片上；下面左边表单、右边粉色联系卡 */
+  .pg.pg-contact .ct-2 {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+  .pg.pg-contact .ct-2 .contact-photo {
+    height: 300px;
+    min-height: 0;
+  }
+  .pg.pg-contact .ct-2 .contact-photo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.15));
+  }
+  .pg.pg-contact .ct-2 .contact-pane {
+    position: relative;
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    column-gap: 56px;
+    align-items: start;
+    justify-content: stretch;
+    padding: 48px clamp(32px, 5vw, 64px) 72px;
+  }
+  .pg.pg-contact .ct-2 .contact-top {
+    position: absolute;
+    z-index: 2;
+    top: -300px;
+    left: clamp(32px, 5vw, 64px);
+    right: clamp(32px, 5vw, 64px);
+    height: 300px;
+    justify-content: flex-end;
+    padding-bottom: 36px;
+  }
+  .pg.pg-contact .ct-2 .contact-top h1 { color: #fff; }
+  .pg.pg-contact .ct-2 .contact-top p { color: rgba(255, 255, 255, 0.9); }
+  .pg.pg-contact .ct-2 form.contact-form { grid-column: 1; margin-top: 0; }
+  .pg.pg-contact .ct-2 .contact-direct-block {
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: 1fr;
+    margin-top: 0;
+  }
+
+  /* 版本 3：浅粉底，白色表单卡，联系方式拆成三块白色小卡（电话 / 邮箱 / 二维码） */
+  .pg.pg-contact .ct-3 .contact-pane {
+    max-width: none;
+    margin: 0;
+    justify-content: center;
+    background: #fdeff0;
+    padding: 40px clamp(32px, 5vw, 72px);
+  }
+  .pg.pg-contact .ct-3 form.contact-form {
+    max-width: none;
+    margin-top: 22px;
+    padding: 30px 32px;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 12px 34px rgba(160, 70, 80, 0.1);
+  }
+  .pg.pg-contact .ct-3 .contact-direct-block {
+    grid-template-columns: 1fr 1fr 1.25fr;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 0;
+    background: none;
+    color: var(--ink);
+  }
+  .pg.pg-contact .ct-3 .cd-info { display: contents; }
+  .pg.pg-contact .ct-3 .cd-info h2 { grid-column: 1 / -1; margin: 0; color: var(--pink); }
+  .pg.pg-contact .ct-3 .cd-info p {
+    margin: 0;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  .pg.pg-contact .ct-3 .cd-info small { color: var(--ink-soft); }
+  .pg.pg-contact .ct-3 .contact-direct-block .cqr {
+    justify-content: center;
+    padding: 12px;
+    border-radius: 16px;
+    background: #fff;
+  }
+  .pg.pg-contact .ct-3 .contact-direct-block .cqr img,
+  .pg.pg-contact .ct-3 .contact-direct-block .cqr-ph { width: 76px; height: 76px; padding: 0; border: 1px solid var(--line); }
+  .pg.pg-contact .ct-3 .contact-direct-block .cqr .cqr-label { color: var(--ink-soft); font-size: 11px; }
+}

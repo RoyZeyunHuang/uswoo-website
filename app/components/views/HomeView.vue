@@ -25,6 +25,64 @@
         <div class="wrap">
           <h1 v-html="ch('hero.title')" />
           <p class="sub">{{ c("hero.sub") }}</p>
+          <!-- 首屏底部的 AI 入口：点开右下角同一个对话窗；离开首屏后才出现右下角悬浮按钮 -->
+          <button type="button" class="hero-ask" @click="aiOpenRequest++">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
+            <span>{{ tx("Ask USWOO AI") }}</span>
+          </button>
+        </div>
+      </section>
+
+      <section v-if="on('listings') && buildings.length" id="listings" :class="band('listings')">
+        <div class="wrap">
+          <div class="section-head centered">
+            <p class="eyebrow"><span class="idx">{{ no("listings") }}</span> {{ c("listings.eyebrow") }}</p>
+            <h2 v-html="ch('listings.title')" />
+            <p class="lede">{{ c("listings.lede") }}</p>
+          </div>
+          <!-- 独家楼盘：内容在 CMS「房源页」的 buildings.items 里 -->
+          <div class="ls-grid ls-grid-bd">
+            <NuxtLink v-for="item in buildings" :key="item.slug" class="ls-card" :to="localePath(`/listings/building/${item.slug}`)">
+              <div class="ls-media">
+                <img :src="lImg(`${item.path}.image`)" :alt="lc(`${item.path}.name`)" :style="item.position ? { objectPosition: item.position } : undefined" loading="lazy" />
+                <span v-if="lc(`${item.path}.tag`)" class="ls-tag">{{ lc(`${item.path}.tag`) }}</span>
+              </div>
+              <div class="ls-body">
+                <div v-if="Number(lRaw(`${item.path}.startingPrice`))" class="ls-price">
+                  <small class="ls-from">{{ lc("building.startingAt") }}</small> ${{ Number(lRaw(`${item.path}.startingPrice`)).toLocaleString("en-US") }}<small>{{ lc("detail.perMonth") }}</small>
+                </div>
+                <h3><template v-for="(part, i) in addrParts(lc(`${item.path}.address`) || lc(`${item.path}.name`))" :key="i"><span v-if="part.zip" class="ls-zip">{{ part.t }}</span><template v-else>{{ part.t }}</template></template></h3>
+                <div class="ls-meta">{{ lList(`${item.path}.summary`).map(i => lc(`${item.path}.summary.${i}`)).join(" · ") }}</div>
+              </div>
+            </NuxtLink>
+          </div>
+          <div class="ls-more">
+            <NuxtLink class="btn btn-outline on-paper" :to="localePath(regionPath('listings', props.region))">{{ c("listings.cta") }}</NuxtLink>
+          </div>
+        </div>
+      </section>
+
+      <section v-if="on('about')" id="about" :class="band('about')">
+        <div class="wrap">
+          <div class="about-split">
+            <div class="about-copy">
+              <div class="section-head">
+                <p class="eyebrow"><span class="idx">{{ no("about") }}</span> {{ c("about.eyebrow") }}</p>
+                <h2 v-html="ch('about.title')" />
+                <p class="lede"><span class="about-tag">{{ tx("14 Years Based in NYC, Expanding Nationwide") }}.</span> {{ c("about.lede") }}</p>
+              </div>
+              <NuxtLink class="btn btn-outline on-paper m-hide" :to="localePath(regionPath('about', props.region))">{{ c("about.cta") }}</NuxtLink>
+            </div>
+            <div ref="statGrid" class="stat-grid2">
+              <div v-for="index in list('about.stats')" :key="index" class="stat-item">
+                <div class="num" style="color: #000000">
+                  <span class="accent" style="color: #000000">{{ shown[index] }}</span><span style="color: #000000">+</span>
+                </div>
+                <div class="pill">{{ isCitiesStat(index) ? tx(EXCLUSIVE_LEASES_STAT.label) : c(`about.stats.${index}.label`) }}</div>
+                <p class="desc">{{ isCitiesStat(index) ? tx(EXCLUSIVE_LEASES_STAT.desc) : c(`about.stats.${index}.desc`) }}</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -79,59 +137,6 @@
         </div>
       </section>
 
-      <section v-if="on('listings') && buildings.length" id="listings" :class="band('listings')">
-        <div class="wrap">
-          <div class="section-head centered">
-            <p class="eyebrow"><span class="idx">{{ no("listings") }}</span> {{ c("listings.eyebrow") }}</p>
-            <h2 v-html="ch('listings.title')" />
-            <p class="lede">{{ c("listings.lede") }}</p>
-          </div>
-          <!-- 独家楼盘：内容在 CMS「房源页」的 buildings.items 里 -->
-          <div class="ls-grid ls-grid-bd">
-            <NuxtLink v-for="item in buildings" :key="item.slug" class="ls-card" :to="localePath(`/listings/building/${item.slug}`)">
-              <div class="ls-media">
-                <img :src="lImg(`${item.path}.image`)" :alt="lc(`${item.path}.name`)" :style="item.position ? { objectPosition: item.position } : undefined" loading="lazy" />
-                <span v-if="lc(`${item.path}.tag`)" class="ls-tag">{{ lc(`${item.path}.tag`) }}</span>
-              </div>
-              <div class="ls-body">
-                <div v-if="Number(lRaw(`${item.path}.startingPrice`))" class="ls-price">
-                  <small class="ls-from">{{ lc("building.startingAt") }}</small> ${{ Number(lRaw(`${item.path}.startingPrice`)).toLocaleString("en-US") }}<small>{{ lc("detail.perMonth") }}</small>
-                </div>
-                <h3><template v-for="(part, i) in addrParts(lc(`${item.path}.address`) || lc(`${item.path}.name`))" :key="i"><span v-if="part.zip" class="ls-zip">{{ part.t }}</span><template v-else>{{ part.t }}</template></template></h3>
-                <div class="ls-meta">{{ lList(`${item.path}.summary`).map(i => lc(`${item.path}.summary.${i}`)).join(" · ") }}</div>
-              </div>
-            </NuxtLink>
-          </div>
-          <div class="ls-more">
-            <NuxtLink class="btn btn-outline on-paper" :to="localePath(regionPath('listings', props.region))">{{ c("listings.cta") }}</NuxtLink>
-          </div>
-        </div>
-      </section>
-
-      <section v-if="on('about')" id="about" :class="band('about')">
-        <div class="wrap">
-          <div class="about-split">
-            <div class="about-copy">
-              <div class="section-head">
-                <p class="eyebrow"><span class="idx">{{ no("about") }}</span> {{ c("about.eyebrow") }}</p>
-                <h2 v-html="ch('about.title')" />
-                <p class="lede">{{ c("about.lede") }}</p>
-              </div>
-              <NuxtLink class="btn btn-outline on-paper m-hide" :to="localePath(regionPath('about', props.region))">{{ c("about.cta") }}</NuxtLink>
-            </div>
-            <div ref="statGrid" class="stat-grid2">
-              <div v-for="index in list('about.stats')" :key="index" class="stat-item">
-                <div class="num" style="color: #000000">
-                  <span class="accent" style="color: #000000">{{ shown[index] }}</span><span style="color: #000000">+</span>
-                </div>
-                <div class="pill">{{ c(`about.stats.${index}.label`) }}</div>
-                <p class="desc">{{ c(`about.stats.${index}.desc`) }}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section v-if="on('cta')" id="cta" class="cta-band" :class="band('cta')">
         <div class="wrap">
           <p class="eyebrow"><span class="idx">{{ no("cta") }}</span> {{ c("cta.eyebrow") }}</p>
@@ -154,7 +159,7 @@ import "~/assets/css/pages/home.css";
 import "~/assets/css/pages/home.extra.css";
 import type { Region } from "~~/shared/types/api";
 
-const { bi } = useTx();
+const { bi, tx } = useTx();
 const localePath = useLocalePath();
 /**
  * 首页。不带地区是全站首页（/），带地区是该地区的首页（/{region}）。
@@ -168,7 +173,7 @@ const { c: site } = await useSite();
 // ---- 内容 ----
 
 /** 首屏之后的区块，按页面上的先后顺序；没有楼盘时该区块不展示 */
-const BLOCKS = ["help", "locations", "listings", "about", "cta"] as const;
+const BLOCKS = ["listings", "about", "help", "locations", "cta"] as const;
 type Block = (typeof BLOCKS)[number];
 const blockShown = (key: Block) => on(key) && (key !== "listings" || buildings.value.length > 0);
 /** 区块序号：按实际展示的区块从 01 起编号，隐藏的不占号 */
@@ -185,7 +190,9 @@ const HELP_LAYOUTS = ["image", "text", "compact"] as const;
 const helpLayout = computed(() => HELP_LAYOUTS.find(layout => layout === raw<string>("help.layout")) ?? "image");
 
 /** 统计数字的数值，顺序与 CMS 里 about.stats 列表一致 */
-const statValues = computed(() => list("about.stats").map(index => Number(raw(`about.stats.${index}.value`)) || 0));
+const cmsStat = (index: number) => Number(raw(`about.stats.${index}.value`)) || 0;
+const isCitiesStat = (index: number) => cmsStat(index) === CITIES_STAT_VALUE;
+const statValues = computed(() => list("about.stats").map(index => (isCitiesStat(index) ? EXCLUSIVE_LEASES_STAT.value : cmsStat(index))));
 
 const regions = await useRegions();
 // 精选区展示独家楼盘（CMS「房源页」的 buildings）；地区首页只展示本地区的，最多三栋
@@ -227,6 +234,10 @@ const heroVideo = ref<HTMLVideoElement | null>(null);
 const locationsRow = ref<HTMLElement | null>(null);
 const statGrid = ref<HTMLElement | null>(null);
 const navScrolled = ref(false);
+/** 右下角 AI 按钮：首屏还在视口里时隐藏（SSR 也先隐藏，避免闪一下）；点首屏的入口会让对话窗打开 */
+const aiFabHidden = useState("ai-fab-hidden", () => false);
+const aiOpenRequest = useState("ai-open-request", () => 0);
+aiFabHidden.value = on("hero");
 /** 统计数字：服务端直接输出最终值；桌面端滚动到位后从 0 数上来 */
 const shown = ref(statValues.value.map(value => value.toLocaleString("en-US")));
 
@@ -245,7 +256,10 @@ onMounted(() => {
 
   // 首屏滚出视口后导航变成实底
   if (hero.value) {
-    const io = new IntersectionObserver(entries => entries.forEach(entry => (navScrolled.value = !entry.isIntersecting)), { threshold: 0, rootMargin: "-72px 0px 0px 0px" });
+    const io = new IntersectionObserver(entries => entries.forEach(entry => {
+        navScrolled.value = !entry.isIntersecting;
+        aiFabHidden.value = entry.isIntersecting;
+      }), { threshold: 0, rootMargin: "-72px 0px 0px 0px" });
     io.observe(hero.value);
     cleanups.push(() => io.disconnect());
   }
@@ -400,6 +414,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  aiFabHidden.value = false;
   unmounted = true;
   cleanups.splice(0).forEach(cleanup => cleanup());
 });

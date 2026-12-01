@@ -1,5 +1,5 @@
 <template>
-  <div v-if="on('aiChat')" class="ai-chat" :class="{ open }">
+  <div v-if="on('aiChat')" class="ai-chat" :class="{ open, 'fab-off': fabHidden }">
     <section v-show="open" id="ai-chat-panel" class="ai-panel" :class="{ expanded }" role="dialog" :aria-label="c('aiChat.title')" @keydown.esc="closePanel">
       <header class="ai-head">
         <span class="ai-avatar" aria-hidden="true">AI</span>
@@ -72,7 +72,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
       </svg>
-      <span>{{ c("aiChat.button") }}</span>
+      <span>{{ tx("Ask USWOO AI") }}</span>
     </button>
   </div>
 </template>
@@ -459,6 +459,24 @@ function reset() {
 function scrollDown() {
   nextTick(() => bodyEl.value?.scrollTo({ top: bodyEl.value.scrollHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
 }
+// 首页首屏底部的入口：点它就打开这个对话窗；首屏还在视口里时隐藏右下角按钮
+const fabHidden = useState("ai-fab-hidden", () => false);
+const openRequest = useState("ai-open-request", () => 0);
+watch(openRequest, () => openPanel());
+
+// 进到房源页（/listings、/{地区}/listings，英文无前缀、中文在 /zh）时自动弹出对话窗：每次打开网站只弹一次，关掉后在站内跳转不会再弹；楼盘详情页不弹
+const autoShown = useState("ai-auto-opened", () => false);
+const isListingsPage = (path: string) => /^(\/zh)?(\/[a-z-]+)?\/listings\/?$/.test(path);
+function autoOpenOnListings() {
+  if (autoShown.value || open.value || !isListingsPage(route.path)) return;
+  autoShown.value = true;
+  window.setTimeout(() => {
+    if (!open.value) openPanel();
+  }, 900);
+}
+onMounted(autoOpenOnListings);
+watch(() => route.path, autoOpenOnListings);
+
 function openPanel() {
   open.value = true;
   nextTick(() => inputEl.value?.focus({ preventScroll: true }));

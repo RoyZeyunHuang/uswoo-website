@@ -9,10 +9,10 @@
           <!-- 大标题：按要求直接写成「Listings」，各地区一致（不再读 CMS 的 hero 标题） -->
           <h1>{{ tx("Listings") }}</h1>
           <!-- 城市筛选：每个城市是自己的地区页（有独立网址，可收录）；高亮当前所在地区 -->
-          <nav v-if="regions.length" class="ls-filters" :aria-label="tx('Filter by city')">
-            <NuxtLink v-for="item in cityOptions" :key="item.slug" class="ls-chip" :class="{ on: props.region === item.slug }" :to="localePath(regionPath('listings', item.slug))">{{ bi(item.name) }}</NuxtLink>
-          </nav>
-          <!-- 手机上的筛选：一个按钮，点开在原位展开面板（城市、价格区间、户型）；桌面隐藏，见 listings.extra.css -->
+          <div class="ls-filter-tree">
+          <!-- 第一行：筛选按钮在最左，后面是城市标签 -->
+          <div class="ls-citybar">
+          <!-- 筛选按钮：点开筛选面板（城市、街区、价格区间、房间、设施，参考 Airbnb）；桌面和手机都有，和街区分段切换同一行，靠右 -->
           <div v-if="regions.length" class="ls-mfilter">
             <button type="button" class="ls-filter-open" :aria-expanded="filterOpen" @click="filterOpen = !filterOpen">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
@@ -20,7 +20,7 @@
                 <circle cx="16" cy="7" r="2" />
                 <circle cx="8" cy="17" r="2" />
               </svg>
-              {{ tx("Cities & filters") }}<span v-if="activeCount" class="ls-filter-count">{{ activeCount }}</span>
+              <span class="ls-fl-m">{{ tx("Cities & filters") }}</span><span class="ls-fl-d">{{ tx("Filters") }}</span><span v-if="activeCount" class="ls-filter-count">{{ activeCount }}</span>
             </button>
             <!-- 筛选弹窗：居中的卡片，背后是半透明遮罩，点遮罩或 × 关闭 -->
             <div class="ls-modal" :class="{ open: filterOpen }" @click.self="filterOpen = false">
@@ -36,6 +36,14 @@
               <div class="ls-fgrid">
                 <NuxtLink v-for="item in cityOptions" :key="item.slug" class="ls-fopt" :class="{ on: props.region === item.slug }" :to="localePath(regionPath('listings', item.slug))">{{ bi(item.name) }}</NuxtLink>
               </div>
+              <!-- 手机上的街区筛选（纽约、洛杉矶）：桌面是城市下面的分段切换，手机收进这个面板 -->
+              <template v-if="areaOptions.length">
+                <p class="ls-flabel">{{ tx("Area") }}</p>
+                <div class="ls-fgrid">
+                  <button type="button" class="ls-fopt" :class="{ on: !area }" @click="area = ''">{{ tx("All areas") }}</button>
+                  <button v-for="opt in areaOptions" :key="opt" type="button" class="ls-fopt" :class="{ on: area === opt }" @click="area = area === opt ? '' : opt">{{ opt }}</button>
+                </div>
+              </template>
               <!-- 价格区间：柱状图显示各价位的楼盘数，下面一根双滑块，再下面是可直接输入的最低 / 最高价 -->
               <div class="ls-fsec">
                 <p class="ls-flabel">{{ tx("Price range") }}</p>
@@ -57,6 +65,14 @@
               <!-- 房间：卧室、卫生间各一个 −/+ 步进器，0 是「不限」，选 N 表示至少 N -->
               <div class="ls-fsec">
                 <p class="ls-flabel">{{ tx("Rooms") }}</p>
+                <!-- 桌面：每行一排分段按钮（Any / 1+ / 2+ …）；手机用下面的步进器 -->
+                <div v-for="row in ROOM_ROWS" :key="`seg-${row.key}`" class="ls-rseg">
+                  <p>{{ tx(row.label) }}</p>
+                  <div role="group" :aria-label="tx(row.label)">
+                    <button type="button" :class="{ on: !rooms[row.key] }" @click="rooms[row.key] = 0">{{ tx("Any") }}</button>
+                    <button v-for="n in Math.min(row.max, 5)" :key="n" type="button" :class="{ on: rooms[row.key] === n }" @click="rooms[row.key] = n">{{ n }}+</button>
+                  </div>
+                </div>
                 <div v-for="row in ROOM_ROWS" :key="row.key" class="ls-step">
                   <span>{{ tx(row.label) }}</span>
                   <div class="ls-step-ctl">
@@ -79,11 +95,21 @@
 
               </div>
               <div class="ls-ffoot">
-                <button type="button" class="ls-freset" :disabled="!activeCount" @click="resetFilters">{{ tx("Clear all") }}</button>
-                <button type="button" class="ls-fshow" @click="filterOpen = false">{{ tx("Show {n} buildings").replace("{n}", String(shownBuildings.length)) }}</button>
+                <button type="button" class="ls-freset" :disabled="!activeCount" @click="resetFilters">{{ tx("Clear all") }}<svg class="ls-ficon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 5v4h4M4 13a8 8 0 0 0 14 4M20 19v-4h-4" /></svg></button>
+                <button type="button" class="ls-fshow" @click="filterOpen = false">{{ tx("Show {n} buildings").replace("{n}", String(shownBuildings.length)) }}<svg class="ls-ficon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg></button>
               </div>
             </div>
             </div>
+          </div>
+          <nav v-if="regions.length" class="ls-filters" :aria-label="tx('Filter by city')">
+            <NuxtLink v-for="item in cityOptions" :key="item.slug" class="ls-chip" :class="{ on: props.region === item.slug }" :to="localePath(regionPath('listings', item.slug))">{{ bi(item.name) }}</NuxtLink>
+          </nav>
+          </div>
+          <!-- 城市下面的二级筛选：纽约页按街区、洛杉矶页按 DTLA / UCLA；灰色底槽里的分段切换，选中的是白色滑块（再点已选中的取消）；其他城市没有 -->
+          <div v-if="areaOptions.length" class="ls-seg" role="group" :aria-label="tx('Filter by area')">
+            <button type="button" :class="{ on: !area }" @click="area = ''">{{ tx("All areas") }}</button>
+            <button v-for="opt in areaOptions" :key="opt" type="button" :class="{ on: area === opt, split: AREA_GROUP_START.includes(opt) }" @click="area = area === opt ? '' : opt">{{ opt }}</button>
+          </div>
           </div>
         </div>
       </section>
@@ -92,13 +118,22 @@
         <div class="wrap">
           <!-- 独家楼盘：内容在 CMS 的 buildings 里；「全部」页显示所有，地区页只显示该地区的 -->
           <div v-for="group in groups" :key="group.key" class="ls-dev">
-            <p class="eyebrow">{{ group.title ?? c("buildings.eyebrow") }}</p>
-            <div class="ls-dev-grid">
+            <p class="eyebrow">{{ group.title }}</p>
+            <div v-if="group.soon" class="ls-dev-grid">
+              <div v-for="n in 3" :key="n" class="ls-dev-card ls-dev-soon" aria-hidden="true">
+                <div class="ls-dev-media"><span class="ls-dev-ph">{{ regionLabel(props.region!) }}</span></div>
+                <div class="ls-dev-body">
+                  <div><h3>{{ c("buildings.comingSoon") }}</h3><p>{{ regionLabel(props.region!) }}</p></div>
+                </div>
+              </div>
+            </div>
+            <div v-else class="ls-dev-grid">
               <NuxtLink v-for="item in group.items" :key="item.slug" class="ls-dev-card" :to="localePath(`/listings/building/${item.slug}`)">
                 <div class="ls-dev-media">
-                  <img v-if="cover(item)" :src="cover(item)" :alt="text(item, 'name')" :style="item.position ? { objectPosition: item.position } : undefined" loading="lazy" />
+                  <video v-if="modelRoomVideo(item)" :src="modelRoomVideo(item)" :poster="cover(item)" autoplay muted loop playsinline preload="metadata" />
+                  <img v-else-if="cover(item)" :src="cover(item)" :alt="text(item, 'name')" :style="item.position ? { objectPosition: item.position } : undefined" loading="lazy" />
                   <span v-else class="ls-dev-ph" aria-hidden="true">{{ text(item, "name") }}</span>
-                  <span v-if="group.key === 'featured'" class="ls-tag">{{ tx("Featured") }}</span>
+                  <span v-if="group.key === 'popular'" class="ls-tag">#{{ group.items.indexOf(item) + 1 }}</span>
                   <span v-else-if="text(item, 'tag')" class="ls-tag">{{ text(item, "tag") }}</span>
                 </div>
                 <div class="ls-dev-body">
@@ -114,7 +149,7 @@
           </div>
 
           <!-- 这个地区还没有楼盘时的「即将上线」占位卡片 -->
-          <div v-if="placeholders" class="ls-dev">
+          <div v-if="placeholders && hasExclusive" class="ls-dev">
             <div class="ls-dev-grid">
               <div v-for="n in 3" :key="n" class="ls-dev-card ls-dev-soon" aria-hidden="true">
                 <div class="ls-dev-media"><span class="ls-dev-ph">{{ regionLabel(props.region!) }}</span></div>
@@ -152,6 +187,7 @@
 <script setup lang="ts">
 import "~/assets/css/pages/listings.css";
 import "~/assets/css/pages/listings.extra.css";
+import type { BuildingRef } from "~/composables/useBuildings";
 
 /** 房源列表：/listings（全部地区）与 /{region}/listings（单个地区）共用。 */
 const props = defineProps<{ region?: string }>();
@@ -165,18 +201,14 @@ const { c, raw, on } = await usePageContent("listings", props.region);
 const { text, cover, price: priceOf, maxBeds, maxBaths, amenityNames } = await useBuildingFields();
 const no = useBlockNumbers(["cta"] as const, on);
 
-// 独家楼盘：可以在 CMS 里整体隐藏（buildings.show）；「全部」页显示所有，地区页只显示该地区的
+// 独家楼盘：可以在 CMS 里整体隐藏（buildings.show）；「全部」页显示所有楼盘（含标了 regionOnly 的，让三类都有示意房源），地区页只显示该地区的
 const allBuildings = await useBuildings(props.region);
-const buildings = computed(() => (on("buildings") ? buildingsFor(allBuildings.value, props.region) : []));
+const buildings = computed(() => (on("buildings") ? (props.region ? buildingsFor(allBuildings.value, props.region) : allBuildings.value) : []));
 const placeholders = computed(() => Boolean(props.region) && on("buildings") && !buildings.value.length);
 // 手机上的筛选面板：价格区间、户型在当前列表里再筛一遍（城市是各自的网址）
 const filterOpen = ref(false);
-// 城市选项的顺序：CMS 里 filters.cityOrder 列出的地区按那里的顺序排在前面，没列出的按地区接口的顺序接在后面
-const cityOptions = computed(() => {
-  const order = raw<string[]>("filters.cityOrder") ?? [];
-  const rank = (slug: string) => (order.includes(slug) ? order.indexOf(slug) : order.length);
-  return regions.value.map((item, index) => ({ item, index })).sort((a, b) => rank(a.item.slug) - rank(b.item.slug) || a.index - b.index).map(entry => entry.item);
-});
+// 城市选项的顺序：全站统一（useRegions 已按 NY → BOS → LA → PHI → DC → CHI 排好）
+const cityOptions = computed(() => regions.value);
 // 弹窗打开时锁住页面滚动
 watch(filterOpen, (open) => {
   if (import.meta.client) document.body.style.overflow = open ? "hidden" : "";
@@ -237,17 +269,22 @@ const amenities = ref<string[]>([]);
 const toggleAmenity = (label: string) => (amenities.value = amenities.value.includes(label) ? amenities.value.filter(item => item !== label) : [...amenities.value, label]);
 
 const activeCount = computed(
-  () => (priceMin.value > priceBounds.value[0] || priceMax.value < priceBounds.value[1] ? 1 : 0) + (rooms.beds ? 1 : 0) + (rooms.baths ? 1 : 0) + amenities.value.length
+  () => (priceMin.value > priceBounds.value[0] || priceMax.value < priceBounds.value[1] ? 1 : 0) + (rooms.beds ? 1 : 0) + (rooms.baths ? 1 : 0) + (area.value ? 1 : 0) + amenities.value.length
 );
 const resetFilters = () => {
   priceMin.value = priceBounds.value[0];
   priceMax.value = priceBounds.value[1];
   rooms.beds = 0;
   rooms.baths = 0;
+  area.value = "";
   amenities.value = [];
 };
+// 二级筛选（城市下面的街区）：只有纽约、洛杉矶有；换城市时清空
+const areaOptions = computed(() => AREA_ORDER[props.region ?? ""] ?? []);
+const area = ref("");
 const shownBuildings = computed(() =>
   buildings.value.filter((item) => {
+    if (area.value && BUILDING_AREAS[item.slug] !== area.value) return false;
     const price = priceOf(item);
     if (price && (price < priceMin.value || price > priceMax.value)) return false;
     if (maxBeds(item) < rooms.beds || maxBaths(item) < rooms.baths) return false;
@@ -255,17 +292,31 @@ const shownBuildings = computed(() =>
     return amenities.value.every(label => names.some(name => AMENITY_OPTIONS.find(option => option.label === label)?.re.test(name)));
   })
 );
-// 只有纽约 / 新泽西有「独家」：其他地区和「全部」页的楼盘区块一律叫「Featured listings」。纽约 / 新泽西页分成「Exclusive listings」和「Featured listings」两块：楼盘按在 CMS 列表里的顺序，前一半放独家，后一半放重点（按要求直接分组，不读 CMS 字段）
-const groups = computed(() => {
+// 房源分三类：Only at USWOO / Popular This Season / The Apartment Collection（会议纪要 11.25，分类名单见 app/utils/listingCollections.ts）。
+// 「Only at USWOO」只有纽约 / 新泽西（地区 new-york）和「全部」页有，其他城市只分 Popular / Collection 两类；
+// 还没有楼盘的城市，两类下面各放「即将上线」占位卡片（soon）。
+interface Group { key: string; title: string; items: BuildingRef[]; soon?: boolean }
+const hasExclusive = computed(() => !props.region || props.region === "new-york");
+const groups = computed<Group[]>(() => {
+  if (placeholders.value && !hasExclusive.value) {
+    return [
+      { key: "popular", title: tx("Popular This Season"), items: [], soon: true },
+      { key: "collection", title: tx("The Apartment Collection"), items: [], soon: true }
+    ];
+  }
   if (!buildings.value.length) return [];
-  if (props.region !== "new-york") return [{ key: "all", title: tx("Featured listings") as string | null, items: shownBuildings.value }];
-  const half = Math.ceil(buildings.value.length / 2);
-  const exclusive = new Set(buildings.value.slice(0, half).map(item => item.slug));
-  return [
-    { key: "exclusive", title: tx("Exclusive listings") as string | null, items: shownBuildings.value.filter(item => exclusive.has(item.slug)) },
-    { key: "featured", title: tx("Featured listings") as string | null, items: shownBuildings.value.filter(item => !exclusive.has(item.slug)) }
-  ].filter(group => group.items.length || shownBuildings.value.length === 0);
+  const shown = shownBuildings.value;
+  const popular = POPULAR_SLUGS.map(slug => shown.find(item => item.slug === slug)).filter((item): item is BuildingRef => Boolean(item));
+  const sets: Group[] = [
+    ...(hasExclusive.value ? [{ key: "exclusive", title: tx("Only at USWOO"), items: shown.filter(item => EXCLUSIVE_SLUGS.includes(item.slug)) }] : []),
+    { key: "popular", title: tx("Popular This Season"), items: popular },
+    { key: "collection", title: tx("The Apartment Collection"), items: shown.filter(item => !(hasExclusive.value && EXCLUSIVE_SLUGS.includes(item.slug)) && !POPULAR_SLUGS.includes(item.slug)) }
+  ];
+  // 没筛选时，空的 Popular / Collection 也保留标题，下面放「即将上线」占位卡片，三类（或两类）结构始终完整
+  const filtering = Boolean(area.value) || amenities.value.length > 0 || rooms.beds > 0 || rooms.baths > 0 || priceMin.value > priceBounds.value[0] || priceMax.value < priceBounds.value[1];
+  return sets.filter(set => set.items.length || (!filtering && set.key !== "exclusive")).map(set => (set.items.length ? set : { ...set, soon: true }));
 });
+const modelRoomVideo = (item: BuildingRef) => MODEL_ROOM_VIDEOS[item.slug];
 const regionLabel = (slug: string) => {
   const item = regions.value.find(entry => entry.slug === slug);
   return item ? bi(item.name) : "";

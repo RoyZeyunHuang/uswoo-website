@@ -219,3 +219,20 @@ html.m-reveal .pg-home #locations .location-card.m-in:nth-child(6) {
     display: none;
   }
 }
+
+/* Data 区块的一句话定位（14 年扎根纽约） */
+.pg.pg-home .about-tag {
+  font-weight: 500;
+  color: #000;
+}
+
+/* 首屏底部的 Ask USWOO AI 入口 */
+.pg.pg-home .hero-ask { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; padding: 12px 22px; border: 0; border-radius: 999px; background: #fc8d94; box-shadow: 0 6px 20px rgba(0,0,0,.22); color: #fff; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background .2s ease; }
+.pg.pg-home .hero-ask:hover { background: #0f0f0f; }
+.pg.pg-home .hero-ask svg { width: 18px; height: 18px; }
+
+/* About 区块（桌面）：标题缩小到一行（栏宽不动，右边统计数字要留够地方），说明和定位语各一行，整块 4 行以内 */
+@media (min-width: 1025px) {
+  .pg.pg-home .about-copy .section-head h2 { font-size: clamp(2rem, 3vw, 2.6rem); white-space: nowrap; }
+  .pg.pg-home .about-copy .section-head .lede { max-width: none; }
+}

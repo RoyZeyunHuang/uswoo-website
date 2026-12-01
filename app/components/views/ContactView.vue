@@ -48,6 +48,22 @@
               </template>
             </p>
           </form>
+          <!-- 表单下面：电话、邮箱和二维码（会议纪要 11.25；联系方式是示例，见 app/utils/contactInfo.ts） -->
+          <div class="contact-direct-block">
+            <div class="cd-row">
+              <div class="cd-info">
+                <a class="cd-line" :href="`tel:${CONTACT_PHONE.replace(/[^+\d]/g, '')}`">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
+                  {{ CONTACT_PHONE }}
+                </a>
+                <a class="cd-line" :href="`mailto:${CONTACT_EMAIL}`">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+                  {{ CONTACT_EMAIL }}
+                </a>
+              </div>
+              <ContactQr />
+            </div>
+          </div>
         </div>
       </section>
     </main>
