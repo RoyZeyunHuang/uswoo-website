@@ -51,7 +51,7 @@
           </template>
           <template v-else>
             <div class="ai-msg" :class="m.role"><p v-for="(blk, bi) in blocks(m.text)" :key="bi" :class="{ li: blk.li }"><template v-for="(sg, si) in blk.segs" :key="si"><NuxtLink v-if="sg.to" :to="sg.to">{{ sg.s }}</NuxtLink><strong v-else-if="sg.b">{{ sg.s }}</strong><template v-else>{{ sg.s }}</template></template></p></div>
-            <small v-if="i === 0" class="ai-who">{{ tx("USWOO Assistant") }}</small>
+            <small v-if="i === 0" class="ai-who">{{ c("aiChat.assistant") }}</small>
           </template>
         </template>
         <div class="ai-quick" role="group" :aria-label="tx('Quick replies')">
@@ -65,14 +65,14 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
         </button>
       </form>
-      <p class="ai-note">{{ tx("AI can make mistakes. Please confirm details on the listing page or with an agent. Do not share SSN, passport or bank details here.") }}</p>
+      <p class="ai-note">{{ c("aiChat.note") }}</p>
     </section>
 
     <button ref="fabEl" type="button" class="ai-fab" :aria-expanded="open" aria-controls="ai-chat-panel" :aria-label="c('aiChat.button')" @click="openPanel">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
       </svg>
-      <span>{{ tx("Ask USWOO AI") }}</span>
+      <span>{{ c("aiChat.button") }}</span>
     </button>
   </div>
 </template>
@@ -84,7 +84,8 @@ import "~/assets/css/ai-chat.css";
  * 右下角 AI 助手悬浮窗（第 1 阶段：只有界面，还没接对话接口）。
  * 对话是五步引导：城市 → 偏好户型 → 月租预算（预算档位按所选城市的楼盘起租价算）；每一步都给完整句子的选项（含"还没想好"，不会走进死路），
  * 答完后用 CMS 里的楼盘按城市和预算列出房源。自由输入的问题暂时只回一句固定的话（CMS 的 aiChat.reply），之后接口就绪再换成真实回复。
- * 开场白、引导问题和选项这类功能性文字用 tx()，中文暂不做；标题、按钮、固定回复在 CMS「全站通用」的 aiChat 里，可以在那里整体隐藏（aiChat.show）。
+ * 标题、按钮、开场白、助手名称、底部提示和固定回复在 CMS「全站通用」的 aiChat 里，可以在那里整体隐藏（aiChat.show）；
+ * 引导问题和选项是对话流程的一部分（之后接 AI 接口时会改），用 tx()，中文暂不做。
  * 模板里不写 HTML 注释：开发模式会保留注释节点，导致水合不一致。
  */
 const { tx, bi } = useTx();
@@ -306,7 +307,7 @@ const bodyEl = ref<HTMLElement>();
 const inputEl = ref<HTMLInputElement>();
 const fabEl = ref<HTMLButtonElement>();
 const messages = ref<Msg[]>([]);
-const intro = computed(() => tx("Hi, I'm USWOO's AI assistant. I can help you find an apartment."));
+const intro = computed(() => c("aiChat.greeting"));
 /** 第一个气泡：开场白和第一个问题合在一起；访客作答后固定下来，不再随条件变化 */
 const opening = ref<string | null>(null);
 const thread = computed<Msg[]>(() => [{ role: "bot", text: opening.value ?? (step.value ? `${intro.value} ${prompt.value}` : intro.value) }, ...messages.value]);

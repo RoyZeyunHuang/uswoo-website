@@ -63,7 +63,7 @@
             </dl>
           </div>
 
-          <!-- 介绍（左）+ 联系方式（右），与楼盘页一致；联系方式是临时示例，见 app/utils/contactInfo.ts -->
+          <!-- 介绍（左）+ 联系方式（右），与楼盘页一致；联系方式在 CMS「全站通用」的 contact 里 -->
           <div class="bd-about-row">
             <div v-if="description" class="ld-desc">
               <h2>{{ c("detail.aboutTitle") }}</h2>
@@ -74,8 +74,8 @@
               <h3>{{ c("building.contact") }}</h3>
               <ContactQr />
               <h3>{{ c("building.tour") }}</h3>
-              <p><small>{{ tx("Phone") }}</small><a :href="`tel:${CONTACT_PHONE.replace(/[^+\d]/g, '')}`">{{ CONTACT_PHONE }}</a></p>
-              <p><small>{{ tx("Email") }}</small><a :href="`mailto:${CONTACT_EMAIL}`">{{ CONTACT_EMAIL }}</a></p>
+              <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value">{{ contact.phone.value }}</a></p>
+              <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value">{{ contact.email.value }}</a></p>
             </aside>
           </div>
 
@@ -104,6 +104,7 @@ import type { Listing } from "~~/shared/types/api";
 
 /** 房源详情。原站没有这个页面，版式沿用房源列表页的字体、颜色与圆角。 */
 const { tx, bi, isZh } = useTx();
+const contact = await useContactInfo();
 const localePath = useLocalePath();
 const absoluteUrl = useAbsoluteUrl();
 const regions = await useRegions();

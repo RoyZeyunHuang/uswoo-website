@@ -37,12 +37,12 @@
         "zh": "独家房源"
       },
       "titleLead": {
-        "en": "Exclusive",
-        "zh": "独家"
+        "en": "Listings",
+        "zh": "房源"
       },
       "titleAccent": {
-        "en": "listings",
-        "zh": "房源"
+        "en": "",
+        "zh": ""
       },
       "lede": {
         "en": "Homes you will only find with USWOO, hand-picked in our six markets and ready to tour.",
@@ -53,15 +53,7 @@
       "all": {
         "en": "All",
         "zh": "全部"
-      },
-      "cityOrder": [
-        "new-york",
-        "los-angeles",
-        "chicago",
-        "washington-dc",
-        "philadelphia",
-        "boston"
-      ]
+      }
     },
     "empty": {
       "en": "New listings in this market are coming soon. Contact us to hear first.",
@@ -310,7 +302,73 @@
             {
               "url": "/assets/buildings/43-cottage/04.webp"
             }
-          ]
+          ],
+          "plans": [
+            {
+              "type": {
+                "en": "Studio",
+                "zh": "开间"
+              },
+              "room": "1204",
+              "sqft": 450,
+              "price": 2850,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1508",
+              "sqft": 650,
+              "price": 3575,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1712",
+              "sqft": 690,
+              "price": 3650,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2105",
+              "sqft": 950,
+              "price": 4275,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2309",
+              "sqft": 990,
+              "price": 4350,
+              "image": {
+                "url": ""
+              }
+            }
+          ],
+          "exclusive": true,
+          "hiCity": true,
+          "area": "Jersey City",
+          "video": ""
         },
         {
           "slug": "505-summit",
@@ -415,7 +473,73 @@
             {
               "url": "/assets/buildings/505-summit/08.jpg"
             }
-          ]
+          ],
+          "plans": [
+            {
+              "type": {
+                "en": "Studio",
+                "zh": "开间"
+              },
+              "room": "1204",
+              "sqft": 450,
+              "price": 2650,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1508",
+              "sqft": 650,
+              "price": 3325,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1712",
+              "sqft": 690,
+              "price": 3400,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2105",
+              "sqft": 950,
+              "price": 3975,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2309",
+              "sqft": 990,
+              "price": 4050,
+              "image": {
+                "url": ""
+              }
+            }
+          ],
+          "exclusive": true,
+          "hiCity": true,
+          "area": "Jersey City",
+          "video": ""
         },
         {
           "slug": "forten-at-columbia",
@@ -511,7 +635,73 @@
             {
               "url": "/assets/buildings/forten-at-columbia/05.jpg"
             }
-          ]
+          ],
+          "plans": [
+            {
+              "type": {
+                "en": "Studio",
+                "zh": "开间"
+              },
+              "room": "1204",
+              "sqft": 450,
+              "price": 3900,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1508",
+              "sqft": 650,
+              "price": 4875,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1712",
+              "sqft": 690,
+              "price": 4950,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2105",
+              "sqft": 950,
+              "price": 5850,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2309",
+              "sqft": 990,
+              "price": 5925,
+              "image": {
+                "url": ""
+              }
+            }
+          ],
+          "exclusive": true,
+          "hiCity": true,
+          "area": "Upper West",
+          "video": ""
         },
         {
           "slug": "1440-amsterdam-ave",
@@ -623,7 +813,73 @@
             {
               "url": "/assets/buildings/1440-amsterdam-ave/09.jpg"
             }
-          ]
+          ],
+          "plans": [
+            {
+              "type": {
+                "en": "Studio",
+                "zh": "开间"
+              },
+              "room": "1204",
+              "sqft": 450,
+              "price": 4695,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1508",
+              "sqft": 650,
+              "price": 5875,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1712",
+              "sqft": 690,
+              "price": 5950,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2105",
+              "sqft": 950,
+              "price": 7050,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2309",
+              "sqft": 990,
+              "price": 7125,
+              "image": {
+                "url": ""
+              }
+            }
+          ],
+          "exclusive": true,
+          "hiCity": true,
+          "area": "Upper West",
+          "video": ""
         },
         {
           "slug": "chicago-loop-residences",
@@ -697,7 +953,73 @@
               ]
             }
           ],
-          "gallery": []
+          "gallery": [],
+          "plans": [
+            {
+              "type": {
+                "en": "Studio",
+                "zh": "开间"
+              },
+              "room": "1204",
+              "sqft": 450,
+              "price": 2400,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1508",
+              "sqft": 650,
+              "price": 3000,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1712",
+              "sqft": 690,
+              "price": 3075,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2105",
+              "sqft": 950,
+              "price": 3600,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2309",
+              "sqft": 990,
+              "price": 3675,
+              "image": {
+                "url": ""
+              }
+            }
+          ],
+          "exclusive": false,
+          "hiCity": false,
+          "area": "",
+          "video": ""
         },
         {
           "slug": "chicago-river-north-lofts",
@@ -771,7 +1093,73 @@
               ]
             }
           ],
-          "gallery": []
+          "gallery": [],
+          "plans": [
+            {
+              "type": {
+                "en": "Studio",
+                "zh": "开间"
+              },
+              "room": "1204",
+              "sqft": 450,
+              "price": 2650,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1508",
+              "sqft": 650,
+              "price": 3325,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1712",
+              "sqft": 690,
+              "price": 3400,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2105",
+              "sqft": 950,
+              "price": 3975,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2309",
+              "sqft": 990,
+              "price": 4050,
+              "image": {
+                "url": ""
+              }
+            }
+          ],
+          "exclusive": false,
+          "hiCity": false,
+          "area": "",
+          "video": ""
         },
         {
           "slug": "la-downtown-tower",
@@ -845,7 +1233,73 @@
               ]
             }
           ],
-          "gallery": []
+          "gallery": [],
+          "plans": [
+            {
+              "type": {
+                "en": "Studio",
+                "zh": "开间"
+              },
+              "room": "1204",
+              "sqft": 450,
+              "price": 2900,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1508",
+              "sqft": 650,
+              "price": 3625,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1712",
+              "sqft": 690,
+              "price": 3700,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2105",
+              "sqft": 950,
+              "price": 4350,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2309",
+              "sqft": 990,
+              "price": 4425,
+              "image": {
+                "url": ""
+              }
+            }
+          ],
+          "exclusive": false,
+          "hiCity": false,
+          "area": "DTLA",
+          "video": ""
         },
         {
           "slug": "la-westwood-residences",
@@ -919,7 +1373,73 @@
               ]
             }
           ],
-          "gallery": []
+          "gallery": [],
+          "plans": [
+            {
+              "type": {
+                "en": "Studio",
+                "zh": "开间"
+              },
+              "room": "1204",
+              "sqft": 450,
+              "price": 3200,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1508",
+              "sqft": 650,
+              "price": 4000,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1712",
+              "sqft": 690,
+              "price": 4075,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2105",
+              "sqft": 950,
+              "price": 4800,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2309",
+              "sqft": 990,
+              "price": 4875,
+              "image": {
+                "url": ""
+              }
+            }
+          ],
+          "exclusive": false,
+          "hiCity": false,
+          "area": "UCLA",
+          "video": ""
         },
         {
           "slug": "dc-dupont-residences",
@@ -993,7 +1513,73 @@
               ]
             }
           ],
-          "gallery": []
+          "gallery": [],
+          "plans": [
+            {
+              "type": {
+                "en": "Studio",
+                "zh": "开间"
+              },
+              "room": "1204",
+              "sqft": 450,
+              "price": 2600,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1508",
+              "sqft": 650,
+              "price": 3250,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1712",
+              "sqft": 690,
+              "price": 3325,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2105",
+              "sqft": 950,
+              "price": 3900,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2309",
+              "sqft": 990,
+              "price": 3975,
+              "image": {
+                "url": ""
+              }
+            }
+          ],
+          "exclusive": false,
+          "hiCity": false,
+          "area": "",
+          "video": ""
         },
         {
           "slug": "dc-navy-yard-lofts",
@@ -1067,7 +1653,73 @@
               ]
             }
           ],
-          "gallery": []
+          "gallery": [],
+          "plans": [
+            {
+              "type": {
+                "en": "Studio",
+                "zh": "开间"
+              },
+              "room": "1204",
+              "sqft": 450,
+              "price": 2800,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1508",
+              "sqft": 650,
+              "price": 3500,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1712",
+              "sqft": 690,
+              "price": 3575,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2105",
+              "sqft": 950,
+              "price": 4200,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2309",
+              "sqft": 990,
+              "price": 4275,
+              "image": {
+                "url": ""
+              }
+            }
+          ],
+          "exclusive": false,
+          "hiCity": false,
+          "area": "",
+          "video": ""
         },
         {
           "slug": "philly-rittenhouse-residences",
@@ -1141,7 +1793,73 @@
               ]
             }
           ],
-          "gallery": []
+          "gallery": [],
+          "plans": [
+            {
+              "type": {
+                "en": "Studio",
+                "zh": "开间"
+              },
+              "room": "1204",
+              "sqft": 450,
+              "price": 2100,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1508",
+              "sqft": 650,
+              "price": 2625,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1712",
+              "sqft": 690,
+              "price": 2700,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2105",
+              "sqft": 950,
+              "price": 3150,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2309",
+              "sqft": 990,
+              "price": 3225,
+              "image": {
+                "url": ""
+              }
+            }
+          ],
+          "exclusive": false,
+          "hiCity": false,
+          "area": "",
+          "video": ""
         },
         {
           "slug": "philly-university-city-lofts",
@@ -1215,7 +1933,73 @@
               ]
             }
           ],
-          "gallery": []
+          "gallery": [],
+          "plans": [
+            {
+              "type": {
+                "en": "Studio",
+                "zh": "开间"
+              },
+              "room": "1204",
+              "sqft": 450,
+              "price": 1900,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1508",
+              "sqft": 650,
+              "price": 2375,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1712",
+              "sqft": 690,
+              "price": 2450,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2105",
+              "sqft": 950,
+              "price": 2850,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2309",
+              "sqft": 990,
+              "price": 2925,
+              "image": {
+                "url": ""
+              }
+            }
+          ],
+          "exclusive": false,
+          "hiCity": false,
+          "area": "",
+          "video": ""
         },
         {
           "slug": "boston-back-bay-residences",
@@ -1289,7 +2073,73 @@
               ]
             }
           ],
-          "gallery": []
+          "gallery": [],
+          "plans": [
+            {
+              "type": {
+                "en": "Studio",
+                "zh": "开间"
+              },
+              "room": "1204",
+              "sqft": 450,
+              "price": 3100,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1508",
+              "sqft": 650,
+              "price": 3875,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1712",
+              "sqft": 690,
+              "price": 3950,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2105",
+              "sqft": 950,
+              "price": 4650,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2309",
+              "sqft": 990,
+              "price": 4725,
+              "image": {
+                "url": ""
+              }
+            }
+          ],
+          "exclusive": false,
+          "hiCity": false,
+          "area": "",
+          "video": ""
         },
         {
           "slug": "boston-fenway-lofts",
@@ -1363,7 +2213,73 @@
               ]
             }
           ],
-          "gallery": []
+          "gallery": [],
+          "plans": [
+            {
+              "type": {
+                "en": "Studio",
+                "zh": "开间"
+              },
+              "room": "1204",
+              "sqft": 450,
+              "price": 2800,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1508",
+              "sqft": 650,
+              "price": 3500,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "1 Bedroom",
+                "zh": "一居室"
+              },
+              "room": "1712",
+              "sqft": 690,
+              "price": 3575,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2105",
+              "sqft": 950,
+              "price": 4200,
+              "image": {
+                "url": ""
+              }
+            },
+            {
+              "type": {
+                "en": "2 Bedrooms",
+                "zh": "两居室"
+              },
+              "room": "2309",
+              "sqft": 990,
+              "price": 4275,
+              "image": {
+                "url": ""
+              }
+            }
+          ],
+          "exclusive": false,
+          "hiCity": false,
+          "area": "",
+          "video": ""
         }
       ],
       "comingSoon": {
@@ -1421,6 +2337,131 @@
       "tour": {
         "en": "Schedule a tour",
         "zh": "预约看房"
+      },
+      "plansTitle": {
+        "en": "Floor plans & pricing",
+        "zh": "户型与价格"
+      },
+      "hiCity": {
+        "title": {
+          "en": "Hi City",
+          "zh": "Hi City"
+        },
+        "lede": {
+          "en": "Everything you need to settle in, from day one.",
+          "zh": "从第一天起，安顿下来所需的一切。"
+        },
+        "items": [
+          {
+            "title": {
+              "en": "Luggage Shipping",
+              "zh": "行李托运"
+            },
+            "text": {
+              "en": "Luggage shipping, handled.",
+              "zh": "行李托运，一手包办。"
+            }
+          },
+          {
+            "title": {
+              "en": "Furniture Rental",
+              "zh": "家具租赁"
+            },
+            "text": {
+              "en": "Furniture rental, no starting from scratch.",
+              "zh": "家具租赁，不用从零开始。"
+            }
+          },
+          {
+            "title": {
+              "en": "Wi-Fi",
+              "zh": "网络"
+            },
+            "text": {
+              "en": "Internet set up and ready on day one.",
+              "zh": "宽带开通，入住当天就能上网。"
+            }
+          },
+          {
+            "title": {
+              "en": "Utilities",
+              "zh": "水电"
+            },
+            "text": {
+              "en": "Power and the essentials, switched on.",
+              "zh": "电力等生活必需的开通。"
+            }
+          },
+          {
+            "title": {
+              "en": "Mobile Plans",
+              "zh": "手机套餐"
+            },
+            "text": {
+              "en": "A U.S. number and a plan that fits.",
+              "zh": "美国号码，选一个合适的套餐。"
+            }
+          },
+          {
+            "title": {
+              "en": "Move-in Support",
+              "zh": "入住协助"
+            },
+            "text": {
+              "en": "Key and elevator booking, checklist and reminders.",
+              "zh": "钥匙与货梯预约、入住清单和待办提醒。"
+            }
+          },
+          {
+            "title": {
+              "en": "Local Life Guide",
+              "zh": "本地生活指南"
+            },
+            "text": {
+              "en": "Neighborhood picks, banking and U.S. arrival guides.",
+              "zh": "社区周边、银行开户和赴美指南。"
+            }
+          },
+          {
+            "title": {
+              "en": "24/7 Support",
+              "zh": "全天候客服"
+            },
+            "text": {
+              "en": "Chinese-English service, 24 hours, plus repair help.",
+              "zh": "中英双语服务 24 小时在线，含维修协助。"
+            }
+          }
+        ]
+      }
+    },
+    "collections": {
+      "exclusive": {
+        "title": {
+          "en": "Only at USWOO",
+          "zh": "仅在 USWOO"
+        }
+      },
+      "popular": {
+        "title": {
+          "en": "Popular This Season",
+          "zh": "本季热门"
+        },
+        "order": [
+          "la-downtown-tower",
+          "forten-at-columbia",
+          "boston-back-bay-residences",
+          "505-summit",
+          "dc-dupont-residences",
+          "philly-rittenhouse-residences",
+          "chicago-loop-residences"
+        ]
+      },
+      "collection": {
+        "title": {
+          "en": "The Apartment Collection",
+          "zh": "公寓合集"
+        }
       }
     }
   }

@@ -226,6 +226,125 @@
         "en": "",
         "zh": ""
       }
+    },
+    "developers": {
+      "show": true,
+      "label": {
+        "en": "Developers",
+        "zh": "开发商"
+      },
+      "items": [
+        {
+          "name": "Kushner Companies",
+          "logo": {
+            "url": "/assets/partners/developers/kushner.png",
+            "alt": {
+              "en": "Kushner Companies",
+              "zh": "Kushner Companies"
+            }
+          }
+        },
+        {
+          "name": "LMXD",
+          "logo": {
+            "url": "/assets/partners/developers/lm-development.png",
+            "alt": {
+              "en": "LMXD",
+              "zh": "LMXD"
+            }
+          }
+        },
+        {
+          "name": "Taconic Partners",
+          "logo": {
+            "url": "/assets/partners/developers/taconic.png",
+            "alt": {
+              "en": "Taconic Partners",
+              "zh": "Taconic Partners"
+            }
+          }
+        },
+        {
+          "name": "Rockrose Development",
+          "logo": {
+            "url": "/assets/partners/developers/rockrose.png",
+            "alt": {
+              "en": "Rockrose Development",
+              "zh": "Rockrose Development"
+            }
+          }
+        },
+        {
+          "name": "KRE Group",
+          "logo": {
+            "url": "/assets/partners/developers/kre.png",
+            "alt": {
+              "en": "KRE Group",
+              "zh": "KRE Group"
+            }
+          }
+        },
+        {
+          "name": "CMPND",
+          "logo": {
+            "url": "/assets/partners/developers/cmpnd.png",
+            "alt": {
+              "en": "CMPND",
+              "zh": "CMPND"
+            }
+          }
+        },
+        {
+          "name": "Tishman Speyer",
+          "logo": {
+            "url": "/assets/partners/developers/tishman-speyer.png",
+            "alt": {
+              "en": "Tishman Speyer",
+              "zh": "Tishman Speyer"
+            }
+          }
+        },
+        {
+          "name": "Extell",
+          "logo": {
+            "url": "/assets/partners/developers/extell.png",
+            "alt": {
+              "en": "Extell",
+              "zh": "Extell"
+            }
+          }
+        },
+        {
+          "name": "Related",
+          "logo": {
+            "url": "/assets/partners/developers/related.png",
+            "alt": {
+              "en": "Related",
+              "zh": "Related"
+            }
+          }
+        },
+        {
+          "name": "RXR Realty",
+          "logo": {
+            "url": "/assets/partners/developers/rxr.png",
+            "alt": {
+              "en": "RXR Realty",
+              "zh": "RXR Realty"
+            }
+          }
+        },
+        {
+          "name": "Brookfield Properties",
+          "logo": {
+            "url": "/assets/partners/developers/brookfield-properties.png",
+            "alt": {
+              "en": "Brookfield Properties",
+              "zh": "Brookfield Properties"
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -1,15 +1,17 @@
 <template>
-  <ul class="cqr" :aria-label="tx('Scan to get in touch')">
-    <li v-for="qr in CONTACT_QRS" :key="qr.label">
-      <img v-if="qr.src" :src="qr.src" :alt="tx(qr.label)" width="132" height="132" loading="lazy" />
+  <ul v-if="list('contact.qrs').length" class="cqr" :aria-label="tx('Scan to get in touch')">
+    <li v-for="index in list('contact.qrs')" :key="index">
+      <img v-if="img(`contact.qrs.${index}.image`)" :src="img(`contact.qrs.${index}.image`)" :alt="c(`contact.qrs.${index}.label`)" width="132" height="132" loading="lazy" />
       <span v-else class="cqr-ph" aria-hidden="true">QR</span>
-      <span class="cqr-label">{{ tx(qr.label) }}</span>
+      <span class="cqr-label">{{ c(`contact.qrs.${index}.label`) }}</span>
     </li>
   </ul>
 </template>
 
 <script setup lang="ts">
+// 联系二维码：图片和说明在 CMS「全站通用」的 contact.qrs 里（全站一份，不随地区变化）
 const { tx } = useTx();
+const { c, img, list } = await useSite({ global: true });
 </script>
 
 <style scoped>

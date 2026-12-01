@@ -8,25 +8,12 @@
             "url": "/assets/slots/essential-img-1.webp"
           },
           "text": {
-            "en": "Local moves and luggage shipping, handled.",
-            "zh": "同城搬家、行李托运，统统搞定。"
+            "en": "Luggage shipping, handled.",
+            "zh": "行李托运，一手包办。"
           },
           "title": {
-            "en": "Moving & Luggage",
-            "zh": "搬家与行李"
-          }
-        },
-        {
-          "icon": {
-            "url": "/assets/slots/essential-img-2.webp"
-          },
-          "text": {
-            "en": "Smarter partitions for shared space.",
-            "zh": "合租空间的聪明隔断方案。"
-          },
-          "title": {
-            "en": "Room Dividers",
-            "zh": "房间隔断"
+            "en": "Luggage Shipping",
+            "zh": "行李托运"
           }
         },
         {
@@ -34,12 +21,12 @@
             "url": "/assets/slots/essential-img-3.webp"
           },
           "text": {
-            "en": "Rental and setup, no starting from scratch.",
-            "zh": "家具租赁与安装，不用从零开始。"
+            "en": "Furniture rental, no starting from scratch.",
+            "zh": "家具租赁，不用从零开始。"
           },
           "title": {
-            "en": "Furniture",
-            "zh": "家具"
+            "en": "Furniture Rental",
+            "zh": "家具租赁"
           }
         },
         {
@@ -47,12 +34,25 @@
             "url": "/assets/slots/essential-img-4.webp"
           },
           "text": {
-            "en": "Internet, power and the essentials online.",
-            "zh": "网络、电力等生活必需，一并开通。"
+            "en": "Internet set up and ready on day one.",
+            "zh": "宽带开通，入住当天就能上网。"
           },
           "title": {
-            "en": "Wi-Fi & Utilities",
-            "zh": "网络与水电"
+            "en": "Wi-Fi",
+            "zh": "网络"
+          }
+        },
+        {
+          "icon": {
+            "url": "/assets/services/utilities.png"
+          },
+          "text": {
+            "en": "Power and the essentials, switched on.",
+            "zh": "电力等生活必需的开通。"
+          },
+          "title": {
+            "en": "Utilities",
+            "zh": "水电"
           }
         },
         {
@@ -131,8 +131,8 @@
         "zh": "开始找房"
       },
       "eyebrow": {
-        "en": "SERVICES",
-        "zh": "服务"
+        "en": "Hi City",
+        "zh": "Hi City"
       },
       "image": {
         "url": "/assets/slots/services-hero.webp"
@@ -142,12 +142,16 @@
         "zh": "从租房的第一步到安家的每一步"
       },
       "sub": {
-        "en": "Finding the right apartment is only the beginning. USWOO supports renters through the full rental journey — from home search and lease signing to move-in, renewal and what comes next.",
-        "zh": "USWOO 陪伴租客走完整个租房旅程——从找房、签约，到入住、续租，以及之后的每一步。"
+        "en": "Hi City is USWOO's settling-in service. From the day you sign your lease, we handle moving, furniture, Wi-Fi, mobile plans, and the small details in between.",
+        "zh": "Hi City 是 USWOO 的落地安家服务。从签下租约那天起，搬家、家具、Wi-Fi、手机套餐，还有这些之间的各种小事，我们都帮你处理。"
       },
       "title": {
-        "en": "From finding a home to feeling at home.",
-        "zh": "从租房的第一步到安家的每一步"
+        "en": "Say Hi to your new city.",
+        "zh": "和新城市打个招呼。"
+      },
+      "explore": {
+        "en": "Explore Hi City",
+        "zh": "了解 Hi City"
       }
     },
     "process": {
@@ -163,12 +167,13 @@
           "title": {
             "en": "Find & Lease",
             "zh": "找房与签约"
-          }
+          },
+          "key": false
         },
         {
           "desc": {
-            "en": "Move-in Planning · Building Guidance · Pre-move Support",
-            "zh": "搬家安排 · 家具配置 · 网络及水电开通"
+            "en": "Luggage Shipping · Furniture Rental · Internet & Utilities · Key & Elevator Booking",
+            "zh": "行李托运 · 家具租赁 · 网络及水电 · 钥匙与货梯预约"
           },
           "image": {
             "url": "/assets/slots/process-img-2.jpg"
@@ -176,12 +181,13 @@
           "title": {
             "en": "Prepare & Set Up",
             "zh": "入住前准备"
-          }
+          },
+          "key": true
         },
         {
           "desc": {
-            "en": "Move-in Coordination · Local Guidance · Everyday Support",
-            "zh": "社区资源 · 手机套餐 · 社群与人脉"
+            "en": "Local Life Guide · Phone Plans · Move-in Tracker · 24/7 Support",
+            "zh": "本地生活指南 · 手机套餐 · 入住待办跟踪 · 全天候客服"
           },
           "image": {
             "url": "/assets/slots/process-img-3.webp"
@@ -189,7 +195,8 @@
           "title": {
             "en": "Move In & Settle",
             "zh": "融入当地生活"
-          }
+          },
+          "key": true
         },
         {
           "desc": {
@@ -202,7 +209,8 @@
           "title": {
             "en": "Renew or Relocate",
             "zh": "续租与换房"
-          }
+          },
+          "key": false
         }
       ],
       "eyebrow": {
@@ -212,6 +220,10 @@
       "title": {
         "en": "One rental journey, supported from start to finish.",
         "zh": "从找房到安家<br class=m-br>每一步都为你考虑"
+      },
+      "badge": {
+        "en": "Only at USWOO",
+        "zh": "仅在 USWOO"
       }
     },
     "quote": {
