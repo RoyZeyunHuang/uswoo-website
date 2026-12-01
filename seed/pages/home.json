@@ -39,14 +39,14 @@
         },
         {
           "desc": {
-            "en": "Metro areas covered by our local teams.",
-            "zh": "业务覆盖美国 10 余个城市及地区。"
+            "en": "Leases signed through our exclusive building partnerships.",
+            "zh": "通过独家楼盘合作签下的租约。"
           },
           "label": {
-            "en": "Cities & Markets",
-            "zh": "覆盖市场"
+            "en": "Exclusive Partner Leases",
+            "zh": "独家合作租约"
           },
-          "value": 10
+          "value": 5000
         },
         {
           "desc": {
@@ -63,6 +63,10 @@
       "title": {
         "en": "Built on Local Experience.",
         "zh": "深耕本地，积累经验"
+      },
+      "tag": {
+        "en": "14 Years Based in NYC, Expanding Nationwide.",
+        "zh": "14 年扎根纽约，业务拓展至全美。"
       }
     },
     "cta": {

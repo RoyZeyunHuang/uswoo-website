@@ -6,8 +6,10 @@
       <!-- 首屏只保留大标题：不放小标题、说明文字和城市筛选 -->
       <section v-if="on('hero')" class="ls-hero">
         <div class="wrap">
-          <!-- 大标题：按要求直接写成「Listings」，各地区一致（不再读 CMS 的 hero 标题） -->
-          <h1>{{ tx("Listings") }}</h1>
+          <!-- 大标题：CMS 的 hero.titleLead，填了 titleAccent 时后半句粉色；各地区可以单独设置 -->
+          <h1>
+            {{ c("hero.titleLead") }}<template v-if="c('hero.titleAccent')"><template v-if="!isZh">{{ " " }}</template><span class="pink">{{ c("hero.titleAccent") }}</span></template>
+          </h1>
           <!-- 城市筛选：每个城市是自己的地区页（有独立网址，可收录）；高亮当前所在地区 -->
           <div class="ls-filter-tree">
           <!-- 第一行：筛选按钮在最左，后面是城市标签 -->
@@ -105,10 +107,10 @@
             <NuxtLink v-for="item in cityOptions" :key="item.slug" class="ls-chip" :class="{ on: props.region === item.slug }" :to="localePath(regionPath('listings', item.slug))">{{ bi(item.name) }}</NuxtLink>
           </nav>
           </div>
-          <!-- 城市下面的二级筛选：纽约页按街区、洛杉矶页按 DTLA / UCLA；灰色底槽里的分段切换，选中的是白色滑块（再点已选中的取消）；其他城市没有 -->
+          <!-- 城市下面的二级筛选：街区列表在该地区的 CMS 设置 filters.areaOrder 里（目前纽约、洛杉矶有）；灰色底槽里的分段切换，选中的是白色滑块（再点已选中的取消） -->
           <div v-if="areaOptions.length" class="ls-seg" role="group" :aria-label="tx('Filter by area')">
             <button type="button" :class="{ on: !area }" @click="area = ''">{{ tx("All areas") }}</button>
-            <button v-for="opt in areaOptions" :key="opt" type="button" :class="{ on: area === opt, split: AREA_GROUP_START.includes(opt) }" @click="area = area === opt ? '' : opt">{{ opt }}</button>
+            <button v-for="opt in areaOptions" :key="opt" type="button" :class="{ on: area === opt, split: areaSplit.includes(opt) }" @click="area = area === opt ? '' : opt">{{ opt }}</button>
           </div>
           </div>
         </div>
@@ -279,12 +281,14 @@ const resetFilters = () => {
   area.value = "";
   amenities.value = [];
 };
-// 二级筛选（城市下面的街区）：只有纽约、洛杉矶有；换城市时清空
-const areaOptions = computed(() => AREA_ORDER[props.region ?? ""] ?? []);
+// 二级筛选（城市下面的街区）：街区和顺序在该地区的 CMS 设置 filters.areaOrder 里（楼盘的 area 取其中之一）；
+// filters.areaSplit 里的街区前面画一条竖线，另起一组（纽约五个街区之后是新泽西）
+const areaOptions = computed(() => raw<string[]>("filters.areaOrder") ?? []);
+const areaSplit = computed(() => raw<string[]>("filters.areaSplit") ?? []);
 const area = ref("");
 const shownBuildings = computed(() =>
   buildings.value.filter((item) => {
-    if (area.value && BUILDING_AREAS[item.slug] !== area.value) return false;
+    if (area.value && item.area !== area.value) return false;
     const price = priceOf(item);
     if (price && (price < priceMin.value || price > priceMax.value)) return false;
     if (maxBeds(item) < rooms.beds || maxBaths(item) < rooms.baths) return false;
@@ -292,31 +296,32 @@ const shownBuildings = computed(() =>
     return amenities.value.every(label => names.some(name => AMENITY_OPTIONS.find(option => option.label === label)?.re.test(name)));
   })
 );
-// 房源分三类：Only at USWOO / Popular This Season / The Apartment Collection（会议纪要 11.25，分类名单见 app/utils/listingCollections.ts）。
-// 「Only at USWOO」只有纽约 / 新泽西（地区 new-york）和「全部」页有，其他城市只分 Popular / Collection 两类；
-// 还没有楼盘的城市，两类下面各放「即将上线」占位卡片（soon）。
+// 房源分三类：独家（楼盘打开 exclusive）/ 本季热门（CMS 的 collections.popular.order 按排名列出楼盘网址）/ 公寓合集（其余），标题在 CMS 的 collections 里。
+// 当前列表里有独家楼盘才有「独家」这一组；还没有楼盘的城市，另两类下面各放「即将上线」占位卡片（soon）。
 interface Group { key: string; title: string; items: BuildingRef[]; soon?: boolean }
-const hasExclusive = computed(() => !props.region || props.region === "new-york");
+const hasExclusive = computed(() => buildings.value.some(item => item.exclusive));
+const popularOrder = computed(() => raw<string[]>("collections.popular.order") ?? []);
 const groups = computed<Group[]>(() => {
   if (placeholders.value && !hasExclusive.value) {
     return [
-      { key: "popular", title: tx("Popular This Season"), items: [], soon: true },
-      { key: "collection", title: tx("The Apartment Collection"), items: [], soon: true }
+      { key: "popular", title: c("collections.popular.title"), items: [], soon: true },
+      { key: "collection", title: c("collections.collection.title"), items: [], soon: true }
     ];
   }
   if (!buildings.value.length) return [];
   const shown = shownBuildings.value;
-  const popular = POPULAR_SLUGS.map(slug => shown.find(item => item.slug === slug)).filter((item): item is BuildingRef => Boolean(item));
+  const popular = popularOrder.value.map(slug => shown.find(item => item.slug === slug)).filter((item): item is BuildingRef => Boolean(item));
   const sets: Group[] = [
-    ...(hasExclusive.value ? [{ key: "exclusive", title: tx("Only at USWOO"), items: shown.filter(item => EXCLUSIVE_SLUGS.includes(item.slug)) }] : []),
-    { key: "popular", title: tx("Popular This Season"), items: popular },
-    { key: "collection", title: tx("The Apartment Collection"), items: shown.filter(item => !(hasExclusive.value && EXCLUSIVE_SLUGS.includes(item.slug)) && !POPULAR_SLUGS.includes(item.slug)) }
+    ...(hasExclusive.value ? [{ key: "exclusive", title: c("collections.exclusive.title"), items: shown.filter(item => item.exclusive) }] : []),
+    { key: "popular", title: c("collections.popular.title"), items: popular },
+    { key: "collection", title: c("collections.collection.title"), items: shown.filter(item => !(hasExclusive.value && item.exclusive) && !popularOrder.value.includes(item.slug)) }
   ];
   // 没筛选时，空的 Popular / Collection 也保留标题，下面放「即将上线」占位卡片，三类（或两类）结构始终完整
   const filtering = Boolean(area.value) || amenities.value.length > 0 || rooms.beds > 0 || rooms.baths > 0 || priceMin.value > priceBounds.value[0] || priceMax.value < priceBounds.value[1];
   return sets.filter(set => set.items.length || (!filtering && set.key !== "exclusive")).map(set => (set.items.length ? set : { ...set, soon: true }));
 });
-const modelRoomVideo = (item: BuildingRef) => MODEL_ROOM_VIDEOS[item.slug];
+/** 独家楼盘卡片的 AI Model Room 视频：CMS 该楼盘的 video（视频地址），没填就显示封面图 */
+const modelRoomVideo = (item: BuildingRef) => String(raw<string>(`${item.path}.video`) ?? "").trim();
 const regionLabel = (slug: string) => {
   const item = regions.value.find(entry => entry.slug === slug);
   return item ? bi(item.name) : "";

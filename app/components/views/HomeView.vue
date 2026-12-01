@@ -25,10 +25,10 @@
         <div class="wrap">
           <h1 v-html="ch('hero.title')" />
           <p class="sub">{{ c("hero.sub") }}</p>
-          <!-- 首屏底部的 AI 入口：点开右下角同一个对话窗；离开首屏后才出现右下角悬浮按钮 -->
-          <button type="button" class="hero-ask" @click="aiOpenRequest++">
+          <!-- 首屏底部的 AI 入口：点开右下角同一个对话窗；离开首屏后才出现右下角悬浮按钮。文字与悬浮按钮共用 CMS「全站通用」的 aiChat.button -->
+          <button v-if="siteOn('aiChat')" type="button" class="hero-ask" @click="aiOpenRequest++">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
-            <span>{{ tx("Ask USWOO AI") }}</span>
+            <span>{{ site("aiChat.button") }}</span>
           </button>
         </div>
       </section>
@@ -69,7 +69,7 @@
               <div class="section-head">
                 <p class="eyebrow"><span class="idx">{{ no("about") }}</span> {{ c("about.eyebrow") }}</p>
                 <h2 v-html="ch('about.title')" />
-                <p class="lede"><span class="about-tag">{{ tx("14 Years Based in NYC, Expanding Nationwide") }}.</span> {{ c("about.lede") }}</p>
+                <p class="lede"><span v-if="c('about.tag')" class="about-tag">{{ c("about.tag") }}</span> {{ c("about.lede") }}</p>
               </div>
               <NuxtLink class="btn btn-outline on-paper m-hide" :to="localePath(regionPath('about', props.region))">{{ c("about.cta") }}</NuxtLink>
             </div>
@@ -78,8 +78,8 @@
                 <div class="num" style="color: #000000">
                   <span class="accent" style="color: #000000">{{ shown[index] }}</span><span style="color: #000000">+</span>
                 </div>
-                <div class="pill">{{ isCitiesStat(index) ? tx(EXCLUSIVE_LEASES_STAT.label) : c(`about.stats.${index}.label`) }}</div>
-                <p class="desc">{{ isCitiesStat(index) ? tx(EXCLUSIVE_LEASES_STAT.desc) : c(`about.stats.${index}.desc`) }}</p>
+                <div class="pill">{{ c(`about.stats.${index}.label`) }}</div>
+                <p class="desc">{{ c(`about.stats.${index}.desc`) }}</p>
               </div>
             </div>
           </div>
@@ -159,7 +159,7 @@ import "~/assets/css/pages/home.css";
 import "~/assets/css/pages/home.extra.css";
 import type { Region } from "~~/shared/types/api";
 
-const { bi, tx } = useTx();
+const { bi } = useTx();
 const localePath = useLocalePath();
 /**
  * 首页。不带地区是全站首页（/），带地区是该地区的首页（/{region}）。
@@ -168,7 +168,7 @@ const localePath = useLocalePath();
 const props = defineProps<{ region?: string }>();
 await useRegion(props.region);
 const { c, ch, img, raw, list, on, page } = await usePageContent("home", props.region);
-const { c: site } = await useSite();
+const { c: site, on: siteOn } = await useSite();
 
 // ---- 内容 ----
 
@@ -190,9 +190,7 @@ const HELP_LAYOUTS = ["image", "text", "compact"] as const;
 const helpLayout = computed(() => HELP_LAYOUTS.find(layout => layout === raw<string>("help.layout")) ?? "image");
 
 /** 统计数字的数值，顺序与 CMS 里 about.stats 列表一致 */
-const cmsStat = (index: number) => Number(raw(`about.stats.${index}.value`)) || 0;
-const isCitiesStat = (index: number) => cmsStat(index) === CITIES_STAT_VALUE;
-const statValues = computed(() => list("about.stats").map(index => (isCitiesStat(index) ? EXCLUSIVE_LEASES_STAT.value : cmsStat(index))));
+const statValues = computed(() => list("about.stats").map(index => Number(raw(`about.stats.${index}.value`)) || 0));
 
 const regions = await useRegions();
 // 精选区展示独家楼盘（CMS「房源页」的 buildings）；地区首页只展示本地区的，最多三栋

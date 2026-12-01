@@ -261,12 +261,9 @@ const cityEmoji = computed(() => (region.value ? region.value.emoji : (payload.v
 /** CMS 文案里的 {city} 换成当前城市名 */
 const withCity = (path: string) => c(path).replace("{city}", cityName.value);
 
-/** 城市切换沿用原站的顺序；每个城市现在是独立的网址 */
-const CITY_ORDER = ["new-york", "los-angeles", "washington-dc", "chicago", "philadelphia", "boston"];
-const order = (value: string) => (CITY_ORDER.includes(value) ? CITY_ORDER.indexOf(value) : CITY_ORDER.length);
+/** 城市切换：顺序是全站统一的（useRegions 按 CMS 里的 settings.cityOrder 排好）；每个城市是独立的网址 */
 const cities = computed(() =>
-  [...regions.value]
-    .sort((a, b) => order(a.slug) - order(b.slug))
+  regions.value
     .map(item => ({ slug: item.slug, label: `${item.emoji} ${bi(item.name)}`.trim(), active: item.slug === slug, path: localePath(regionPath("city-guide", item.slug)) }))
 );
 

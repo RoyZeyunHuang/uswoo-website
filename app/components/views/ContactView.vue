@@ -48,17 +48,17 @@
               </template>
             </p>
           </form>
-          <!-- 表单下面：电话、邮箱和二维码（会议纪要 11.25；联系方式是示例，见 app/utils/contactInfo.ts） -->
+          <!-- 表单下面：电话、邮箱和二维码（电话、邮箱和二维码在 CMS「全站通用」的 contact 里） -->
           <div class="contact-direct-block">
             <div class="cd-row">
               <div class="cd-info">
-                <a class="cd-line" :href="`tel:${CONTACT_PHONE.replace(/[^+\d]/g, '')}`">
+                <a v-if="contact.phone.value" class="cd-line" :href="contact.tel.value">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
-                  {{ CONTACT_PHONE }}
+                  {{ contact.phone.value }}
                 </a>
-                <a class="cd-line" :href="`mailto:${CONTACT_EMAIL}`">
+                <a v-if="contact.email.value" class="cd-line" :href="contact.mailto.value">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
-                  {{ CONTACT_EMAIL }}
+                  {{ contact.email.value }}
                 </a>
               </div>
               <ContactQr />
@@ -84,6 +84,7 @@ import type { LeadInput } from "~~/shared/types/api";
 const props = defineProps<{ region?: string }>();
 // 先校验地区：不存在的地区是真实的 404
 await useRegion(props.region);
+const contact = await useContactInfo();
 
 const { tx, isZh } = useTx();
 const localePath = useLocalePath();

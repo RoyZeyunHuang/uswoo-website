@@ -7,25 +7,17 @@
       <section v-if="on('hero')" id="heroSection" ref="hero" class="split-hero band-paper">
         <div class="split-hero-grid">
           <div class="split-hero-text">
-            <!-- 首屏文案先写在代码里，突出 Hi City（USWOO 入住后的服务）；CMS 里的 hero.eyebrow / title / sub 暂不读，迁移时再放回 CMS，见 app/utils/servicesHero.ts -->
-            <template v-if="hiCity">
-              <p class="eyebrow"><span class="idx">{{ no("hero") }}</span>{{ tx(SERVICES_HERO.eyebrow) }}</p>
-              <h1>{{ tx(SERVICES_HERO.title) }}</h1>
-              <p class="sub">{{ tx(SERVICES_HERO.sub) }}</p>
-              <div class="btn-row">
-                <a class="btn btn-pink" href="#move-in-essentials">{{ tx(SERVICES_HERO.cta) }}</a>
+            <p class="eyebrow"><span class="idx">{{ no("hero") }}</span>{{ c("hero.eyebrow") }}</p>
+            <h1 v-html="ch('hero.title')" />
+            <p class="sub">{{ c("hero.sub") }}</p>
+            <!-- 填了 hero.explore（如纽约的「了解 Hi City」）时：粉色主按钮跳到下面的服务区，hero.cta 作次按钮去房源页；没填时 hero.cta 是唯一的主按钮，去联系页 -->
+            <div class="btn-row">
+              <template v-if="c('hero.explore')">
+                <a class="btn btn-pink" href="#move-in-essentials">{{ c("hero.explore") }}</a>
                 <NuxtLink class="btn btn-outline on-paper" :to="localePath(regionPath('listings', props.region))">{{ c("hero.cta") }}</NuxtLink>
-              </div>
-            </template>
-            <!-- 其他城市没有 Hi City 服务：沿用 CMS 里原来的首屏 -->
-            <template v-else>
-              <p class="eyebrow"><span class="idx">{{ no("hero") }}</span>{{ c("hero.eyebrow") }}</p>
-              <h1 v-html="ch('hero.title')" />
-              <p class="sub">{{ c("hero.sub") }}</p>
-              <div class="btn-row">
-                <NuxtLink class="btn btn-primary" :to="localePath(regionPath('contact', props.region))">{{ c("hero.cta") }}</NuxtLink>
-              </div>
-            </template>
+              </template>
+              <NuxtLink v-else class="btn btn-primary" :to="localePath(regionPath('contact', props.region))">{{ c("hero.cta") }}</NuxtLink>
+            </div>
           </div>
           <div class="split-hero-media">
             <SlotImage :src="img('hero.image')" :alt="c('hero.imageAlt')" eager />
@@ -41,18 +33,17 @@
           </div>
 
           <div class="process-cards" data-io>
-            <div v-for="index in list('process.cards')" :key="index" class="process-card" :class="{ 'process-card--key': hiCity && KEY_STEPS.includes(index) }" :style="{ '--i': index }">
+            <div v-for="index in list('process.cards')" :key="index" class="process-card" :class="{ 'process-card--key': isKey(index) }" :style="{ '--i': index }">
               <!-- eslint-disable-next-line vue/no-v-html -- 图标是写在代码里的固定 SVG -->
               <div class="process-card-icon" aria-hidden="true" v-html="processIcons[index] ?? ''" />
               <div class="process-card-media">
                 <SlotImage :src="img(`process.cards.${index}.image`)" :alt="c(`process.cards.${index}.title`)" />
               </div>
               <span class="process-no" aria-hidden="true">{{ String(index + 1).padStart(2, "0") }}</span>
-              <span v-if="hiCity && KEY_STEPS.includes(index)" class="process-badge">{{ tx("Only at USWOO") }}</span>
+              <span v-if="isKey(index) && c('process.badge')" class="process-badge">{{ c("process.badge") }}</span>
               <div class="process-card-text">
                 <h3>{{ c(`process.cards.${index}.title`) }}</h3>
-                <p v-if="hiCity && PROCESS_KEY_POINTS[index]" class="process-card-desc">{{ PROCESS_KEY_POINTS[index].map(point => tx(point)).join(" · ") }}</p>
-                <p v-else class="process-card-desc">{{ c(`process.cards.${index}.desc`) }}</p>
+                <p class="process-card-desc">{{ c(`process.cards.${index}.desc`) }}</p>
               </div>
             </div>
           </div>
@@ -73,15 +64,11 @@
           </div>
 
           <div class="essentials-grid-dark" data-io>
-            <div v-for="(card, position) in beyondCards" :key="card.key" class="essential-card-dark" :style="{ '--i': essentialDelays[position] ?? 0 }">
-              <div class="essential-icon-upload">
-                <SlotImage v-if="card.icon" :src="card.icon" alt="" />
-                <!-- eslint-disable-next-line vue/no-v-html -- 图标是写在代码里的固定 SVG -->
-                <span v-else class="essential-icon-svg" aria-hidden="true" v-html="card.svg" />
-              </div>
-              <h3>{{ card.title }}</h3>
+            <div v-for="index in list('beyond.cards')" :key="index" class="essential-card-dark" :style="{ '--i': essentialDelays[index] ?? 0 }">
+              <div class="essential-icon-upload"><SlotImage :src="img(`beyond.cards.${index}.icon`)" alt="" /></div>
+              <h3>{{ c(`beyond.cards.${index}.title`) }}</h3>
               <p>
-                {{ card.body }}<span v-if="card.stop" class="zh-stop">{{ card.stop }}</span>
+                {{ essentialText(index).body }}<span v-if="essentialText(index).stop" class="zh-stop">{{ essentialText(index).stop }}</span>
               </p>
             </div>
           </div>
@@ -142,44 +129,15 @@ const no = useBlockNumbers(["hero", "process", "beyond"] as const, on);
 const svg = (paths: string) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 
+/** 流程里 USWOO 独有的步骤（CMS 卡片上打开 key）：卡片放大突出，并带 process.badge 角标 */
+const isKey = (index: number) => raw<boolean>(`process.cards.${index}.key`) === true;
 /** 流程卡片的图标：固定的 SVG，按卡片位置对应（卡片的标题、说明、图片在 CMS 里） */
-// 第 2、3 步（Prepare & Set Up、Move In & Settle）是 USWOO 独有的服务，卡片放大突出；先按位置判断，迁移 CMS 时可改成卡片上的「重点」开关
-const KEY_STEPS = [1, 2];
-// Hi City 只有纽约 / 新泽西有：其他城市的 Services 页恢复 CMS 原内容（首屏、流程卡片、Beyond the lease）
-const hiCity = computed(() => hasHiCity(props.region));
 const processIcons = [
   svg('<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><circle cx="12" cy="13.5" r="2"/><path d="m13.5 15 2 2"/>'),
   svg('<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="m8.5 13 2.5 2.5 4.5-5"/>'),
   svg('<path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="m3.5 8 8.5 4.5L20.5 8"/><path d="M12 12.5v8"/>'),
   svg('<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/><path d="M4 20v-4.5h4.5"/>')
 ];
-
-/**
- * 「Beyond the lease」的服务卡：以 CMS 的 beyond.cards 为底，在代码里临时调整（CMS 里还没改）：
- *  - Furniture 只做租赁，说明去掉 setup；Moving & Luggage → Luggage（去掉同城搬家）；Room Dividers 删掉；Wi-Fi & Utilities 拆成 Wi-Fi 和 Utilities 两张。
- * 按卡片的英文标题认，不按位置。迁移时在 CMS 里直接改这几张卡，再删掉这段。
- */
-interface BeyondCard { key: string; title: string; body: string; stop: string; icon?: string; svg?: string }
-const UTILITIES_ICON = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M27 6 12 27h11l-2 15 15-21H25z"/></svg>';
-const beyondCards = computed<BeyondCard[]>(() =>
-  list("beyond.cards").flatMap((index): BeyondCard[] => {
-    const en = raw<string>(`beyond.cards.${index}.title.en`);
-    const icon = img(`beyond.cards.${index}.icon`);
-    const text = essentialText(index);
-    const base: BeyondCard = { key: `cms-${index}`, title: c(`beyond.cards.${index}.title`), body: text.body, stop: text.stop, icon };
-    if (!hiCity.value) return [base];
-    if (en === "Room Dividers") return [];
-    if (en === "Furniture") return [{ ...base, title: tx("Furniture Rental"), body: tx("Furniture rental, no starting from scratch."), stop: "" }];
-    if (en === "Moving & Luggage") return [{ ...base, title: tx("Luggage Shipping"), body: tx("Luggage shipping, handled."), stop: "" }];
-    if (en === "Wi-Fi & Utilities") {
-      return [
-        { ...base, key: `cms-${index}-wifi`, title: tx("Wi-Fi"), body: tx("Internet set up and ready on day one."), stop: "" },
-        { key: `cms-${index}-utilities`, title: tx("Utilities"), body: tx("Power and the essentials, switched on."), stop: "", svg: UTILITIES_ICON }
-      ];
-    }
-    return [base];
-  })
-);
 
 /** 出场动画的错开序号，沿用设计稿里每张卡片的 --i，按卡片位置对应 */
 const essentialDelays = [0, 1, 2, 3, 1, 2, 3, 4];

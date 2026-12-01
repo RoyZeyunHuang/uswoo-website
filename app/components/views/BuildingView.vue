@@ -58,17 +58,17 @@
             </div>
           </div>
 
-          <!-- 户型与价格：每个 layout 一行「名称 ····· 价格」，点线连接，没有实线分隔；每行带户型图按钮。Studio 1 个、1 Bedroom 和 2 Bedrooms 各 2 个 -->
-          <section v-if="layoutRows.length" class="bd-prices-sec">
-          <h2>{{ tx("Floor plans & pricing") }}</h2>
+          <!-- 户型与价格：一间房一行（户型、面积、租金、户型图按钮），数据在 CMS 该楼盘的 plans 列表里 -->
+          <section v-if="allPlans.length" class="bd-prices-sec">
+          <h2>{{ c("building.plansTitle") }}</h2>
           <div class="bd-prices">
             <div class="bd-pr-head" aria-hidden="true"><span>{{ tx("Layout") }}</span><span>{{ tx("Size") }}</span><span>{{ tx("Base rent") }}</span><span /></div>
             <ul>
-              <li v-for="plan in visiblePlans" :key="plan.room">
-                <span class="bd-pr-room"><b>{{ plan.type }}</b><small>{{ tx("Room") }} {{ plan.room }}</small></span>
-                <span class="bd-pr-size">{{ plan.sqft.toLocaleString("en-US") }} {{ tx("sq.ft.") }}</span>
-                <span class="bd-pr-rent">${{ plan.price.toLocaleString("en-US") }}<small>{{ c("detail.perMonth") }}</small></span>
-                <button type="button" class="bd-pl-btn" @click="plan_ = { title: `${plan.type} · ${tx('Room')} ${plan.room}`, sqft: plan.sqft, price: plan.price }">{{ tx("Floor plan") }}</button>
+              <li v-for="plan in visiblePlans" :key="plan.path">
+                <span class="bd-pr-room"><b>{{ c(`${plan.path}.type`) }}</b><small v-if="plan.room">{{ tx("Room") }} {{ plan.room }}</small></span>
+                <span class="bd-pr-size"><template v-if="plan.sqft">{{ plan.sqft.toLocaleString("en-US") }} {{ tx("sq.ft.") }}</template></span>
+                <span class="bd-pr-rent"><template v-if="plan.price">${{ plan.price.toLocaleString("en-US") }}<small>{{ c("detail.perMonth") }}</small></template></span>
+                <button type="button" class="bd-pl-btn" @click="plan_ = plan">{{ tx("Floor plan") }}</button>
               </li>
             </ul>
             <!-- 默认只显示前 3 间，其余折叠 -->
@@ -79,17 +79,17 @@
           </div>
           </section>
 
-          <!-- Hi City：入住服务（手机卡等），临时内容，名单见 app/utils/hiCityServices.ts；链接到 Services 页 -->
-          <section v-if="hasHiCity(building.region)" class="bd-hicity">
-            <h2>Hi City</h2>
-            <p class="bd-hicity-lede">{{ tx("Everything you need to settle in, from day one.") }}</p>
+          <!-- Hi City 入住服务：楼盘在 CMS 里打开 hiCity 才展示；标题、说明和服务列表在 CMS 房源页的 building.hiCity 里 -->
+          <section v-if="raw(`${at}.hiCity`) === true && on('building.hiCity')" class="bd-hicity">
+            <h2>{{ c("building.hiCity.title") }}</h2>
+            <p class="bd-hicity-lede">{{ c("building.hiCity.lede") }}</p>
             <dl class="bd-hicity-list">
-              <div v-for="item in HI_CITY_SERVICES" :key="item.title">
-                <!-- eslint-disable-next-line vue/no-v-html -- 图标是写在代码里的固定 SVG -->
-                <span class="bd-hicity-icon" aria-hidden="true" v-html="item.icon" />
+              <div v-for="index in list('building.hiCity.items')" :key="index">
+                <!-- eslint-disable-next-line vue/no-v-html -- 图标是写在代码里的固定 SVG，按位置对应 -->
+                <span class="bd-hicity-icon" aria-hidden="true" v-html="HI_CITY_ICONS[index] ?? HI_CITY_ICONS[0]" />
                 <div class="bd-hicity-text">
-                  <dt>{{ tx(item.title) }}</dt>
-                  <dd>{{ tx(item.text) }}</dd>
+                  <dt>{{ c(`building.hiCity.items.${index}.title`) }}</dt>
+                  <dd>{{ c(`building.hiCity.items.${index}.text`) }}</dd>
                 </div>
               </div>
             </dl>
@@ -118,19 +118,20 @@
               </template>
               <template v-else>
                 <h3>{{ c("building.tour") }}</h3>
-                <p><small>{{ tx("Phone") }}</small><a :href="`tel:${CONTACT_PHONE.replace(/[^+\d]/g, '')}`">{{ CONTACT_PHONE }}</a></p>
-                <p><small>{{ tx("Email") }}</small><a :href="`mailto:${CONTACT_EMAIL}`">{{ CONTACT_EMAIL }}</a></p>
+                <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value">{{ contact.phone.value }}</a></p>
+                <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value">{{ contact.email.value }}</a></p>
               </template>
             </div>
           </div>
 
-          <!-- 户型图弹窗：图片还没有，先显示占位 -->
+          <!-- 户型图弹窗：CMS 里没有户型图时显示占位 -->
           <div v-if="plan_" class="bd-pop" @click.self="plan_ = null">
             <div class="bd-pop-card bd-plan-card" role="dialog" aria-modal="true">
               <button type="button" class="bd-pop-x" :aria-label="tx('Close')" @click="plan_ = null">×</button>
-              <h3>{{ plan_.title }}</h3>
-              <div class="bd-plan-img" aria-hidden="true">{{ tx("Floor plan coming soon") }}</div>
-              <p class="bd-plan-meta">{{ plan_.sqft.toLocaleString("en-US") }} {{ tx("sq.ft.") }} · ${{ plan_.price.toLocaleString("en-US") }}{{ c("detail.perMonth") }}</p>
+              <h3>{{ c(`${plan_.path}.type`) }}<template v-if="plan_.room"> · {{ tx("Room") }} {{ plan_.room }}</template></h3>
+              <img v-if="img(`${plan_.path}.image`)" class="bd-plan-img" :src="img(`${plan_.path}.image`)" :alt="c(`${plan_.path}.type`)" />
+              <div v-else class="bd-plan-img" aria-hidden="true">{{ tx("Floor plan coming soon") }}</div>
+              <p class="bd-plan-meta"><template v-if="plan_.sqft">{{ plan_.sqft.toLocaleString("en-US") }} {{ tx("sq.ft.") }}</template><template v-if="plan_.sqft && plan_.price"> · </template><template v-if="plan_.price">${{ plan_.price.toLocaleString("en-US") }}{{ c("detail.perMonth") }}</template></p>
             </div>
           </div>
 
@@ -156,8 +157,8 @@
                 <h3>{{ c("building.contact") }}</h3>
                 <ContactQr />
                 <h3>{{ c("building.tour") }}</h3>
-                <p><small>{{ tx("Phone") }}</small><a :href="`tel:${CONTACT_PHONE.replace(/[^+\d]/g, '')}`">{{ CONTACT_PHONE }}</a></p>
-                <p><small>{{ tx("Email") }}</small><a :href="`mailto:${CONTACT_EMAIL}`">{{ CONTACT_EMAIL }}</a></p>
+                <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value">{{ contact.phone.value }}</a></p>
+                <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value">{{ contact.email.value }}</a></p>
               </aside>
             </div>
           </div>
@@ -222,7 +223,8 @@ import "~/assets/css/pages/listings.extra.css";
 /** 楼盘页：介绍这栋楼，版式与房源详情页一致（相册、标题、概览表）。楼盘内容全部来自 CMS「房源页」的 buildings.items。 */
 const props = defineProps<{ building: BuildingRef }>();
 const { tx, bi } = useTx();
-const { c, img, raw, list } = await usePageContent("listings");
+const { c, img, raw, list, on } = await usePageContent("listings");
+const contact = await useContactInfo();
 
 const at = computed(() => props.building.path);
 const { text, cover } = await useBuildingFields();
@@ -324,34 +326,34 @@ onBeforeUnmount(() => {
   document.body.style.overflow = "";
 });
 
-/**
- * 临时内容：各户型租金和户型。CMS 里还没有分户型的价格和户型图，这里按起租价推算的示意数据：
- * Studio 取起租价，每多一间卧室约加 25%；Studio 1 个、1 Bedroom 和 2 Bedrooms 各 2 个 layout（面积、价格为示意）。
- * 待木木整理真实的户型、面积、价格和户型图后换掉。最多 3 个户型，且不超过楼盘最大卧室数。
- */
-const SAMPLE_SQFT = [450, 650, 950];
-/** 示意房间号：Studio 1 间、1 Bedroom 和 2 Bedrooms 各 2 间；真实房间号待木木提供 */
-const SAMPLE_ROOMS = [["1204"], ["1508", "1712"], ["2105", "2309"]];
-const layoutRows = computed(() => {
-  const base = startingPrice.value;
-  if (!base) return [];
-  const maxBeds = Number(raw(`${at.value}.maxBeds`)) || 2;
-  const types = [{ label: tx("Studio"), price: base }];
-  for (let beds = 1; beds <= Math.min(maxBeds, 2); beds++) types.push({ label: `${beds} ${tx(beds === 1 ? "Bedroom" : "Bedrooms")}`, price: Math.round((base * (1 + 0.25 * beds)) / 25) * 25 });
-  return types.map((type, i) => ({
-    ...type,
-    plans: (SAMPLE_ROOMS[i] ?? SAMPLE_ROOMS[0]!).map((name, n) => ({ name, sqft: (SAMPLE_SQFT[i] ?? 450) + n * 40, price: type.price + n * 75 }))
-  }));
-});
-/** 户型列表：摊平成一间房一行，默认只显示前 3 间，其余折叠 */
+/** 户型与价格：CMS 该楼盘的 plans 列表，一项是一间房（户型名、房间号、面积、月租、户型图）；默认只显示前 3 间，其余折叠 */
 const PLANS_SHOWN = 3;
 const showAllPlans = ref(false);
-const allPlans = computed(() => layoutRows.value.flatMap(row => row.plans.map(plan => ({ room: plan.name, type: row.label, sqft: plan.sqft, price: plan.price }))));
+interface Plan { path: string; room: string; sqft: number; price: number }
+const allPlans = computed<Plan[]>(() =>
+  list(`${at.value}.plans`).map((index) => {
+    const path = `${at.value}.plans.${index}`;
+    return { path, room: String(raw(`${path}.room`) ?? "").trim(), sqft: Number(raw(`${path}.sqft`)) || 0, price: Number(raw(`${path}.price`)) || 0 };
+  })
+);
 const visiblePlans = computed(() => (showAllPlans.value ? allPlans.value : allPlans.value.slice(0, PLANS_SHOWN)));
 /** 咨询弹窗：二维码 / 电话 + 邮箱 */
 const panel = ref<"qr" | "call" | null>(null);
 /** 当前打开的户型图弹窗 */
-const plan_ = ref<{ title: string; sqft: number; price: number } | null>(null);
+const plan_ = ref<Plan | null>(null);
+
+/** Hi City 服务的图标：固定的 SVG，按 CMS 里 building.hiCity.items 的位置对应（服务名称和说明在 CMS 里） */
+const hiIcon = (paths: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+const HI_CITY_ICONS = [
+  hiIcon('<path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/>'),
+  hiIcon('<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2M18 18v2"/>'),
+  hiIcon('<path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/>'),
+  hiIcon('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
+  hiIcon('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>'),
+  hiIcon('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10l1.5 1.5L13 9M9 16h6"/>'),
+  hiIcon('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+  hiIcon('<path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1zM17 19c0 1.5-2 2-5 2"/>')
+];
 
 // 概览：四张要点卡片（起租价、位置、建成年份、合作方式），没填的不显示。楼盘名已经是页面标题，不再重复
 const overview = computed(() =>

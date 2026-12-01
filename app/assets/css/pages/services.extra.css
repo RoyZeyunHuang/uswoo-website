@@ -152,15 +152,3 @@
     max-width: 600px;
   }
 }
-
-/* 代码里画的服务图标（Utilities）：和 CMS 里上传的粉色线条图标大小、颜色一致 */
-.pg.pg-services .essential-icon-svg {
-  display: block;
-  width: 48px;
-  height: 48px;
-  color: var(--pink);
-}
-.pg.pg-services .essential-icon-svg svg {
-  width: 100%;
-  height: 100%;
-}

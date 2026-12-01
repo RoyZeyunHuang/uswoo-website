@@ -13,6 +13,10 @@ export interface BuildingRef {
   position: string;
   /** 只在所属地区的页面上展示，不进「全部」房源页和全站首页（CMS 里的 regionOnly） */
   regionOnly: boolean;
+  /** 独家楼盘：房源页放进「Only at USWOO」一组（CMS 里的 exclusive） */
+  exclusive: boolean;
+  /** 所属街区，房源页按街区筛选用（CMS 里的 area，取值与该地区 filters.areaOrder 里的一致） */
+  area: string;
 }
 
 export async function useBuildings(region?: string) {
@@ -26,7 +30,9 @@ export async function useBuildings(region?: string) {
           slug: String(raw<string>(`${path}.slug`) ?? "").trim(),
           region: String(raw<string>(`${path}.region`) ?? "").trim(),
           position: String(raw<string>(`${path}.imagePosition`) ?? "").trim(),
-          regionOnly: raw<boolean>(`${path}.regionOnly`) === true
+          regionOnly: raw<boolean>(`${path}.regionOnly`) === true,
+          exclusive: raw<boolean>(`${path}.exclusive`) === true,
+          area: String(raw<string>(`${path}.area`) ?? "").trim()
         };
       })
       // slug 重复时只认第一条：网址要唯一
