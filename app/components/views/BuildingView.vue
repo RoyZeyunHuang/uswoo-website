@@ -436,7 +436,7 @@ const unitColumns = computed<UnitColumn[]>(() => {
   ];
   if (has(unit => unit.sqft)) cols.push({ key: "sqft", label: tx("Size"), kind: "size" });
   if (has(unit => unit.price)) cols.push({ key: "price", label: tx("Base rent"), kind: "rent" });
-  if (has(unit => unit.exposure.length)) cols.push({ key: "exposure", label: tx("Exposure"), kind: "text" });
+  if (has(unit => unit.exposure.length || null)) cols.push({ key: "exposure", label: tx("Exposure"), kind: "text" });
   if (has(unit => unit.floor)) cols.push({ key: "floor", label: tx("Floor"), kind: "text" });
   if (has(unit => unit.availableFrom)) cols.push({ key: "available", label: tx("Available"), kind: "text" });
   for (const field of props.building.unitFields ?? []) {
