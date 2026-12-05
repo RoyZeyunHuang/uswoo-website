@@ -53,21 +53,21 @@
               </div>
               <div class="ld-summary bd-meta">
                 <span class="bd-addr">{{ text(building, "address") || regionName }}</span>
-                <span v-for="i in list(`${at}.summary`)" :key="i">{{ c(`${at}.summary.${i}`) }}</span>
+                <span v-for="(item, i) in building.summary" :key="i">{{ bi(item) }}</span>
               </div>
             </div>
           </div>
 
-          <!-- 户型与价格：一间房一行（户型、面积、租金、户型图按钮），数据在 CMS 该楼盘的 plans 列表里 -->
+          <!-- 户型与价格：一种户型一行（户型、面积、租金、户型图按钮），数据来自楼盘实体的户型 -->
           <section v-if="allPlans.length" class="bd-prices-sec">
           <h2>{{ c("building.plansTitle") }}</h2>
           <div class="bd-prices">
             <div class="bd-pr-head" aria-hidden="true"><span>{{ tx("Layout") }}</span><span>{{ tx("Size") }}</span><span>{{ tx("Base rent") }}</span><span /></div>
             <ul>
-              <li v-for="plan in visiblePlans" :key="plan.path">
-                <span class="bd-pr-room"><b>{{ c(`${plan.path}.type`) }}</b><small v-if="plan.room">{{ tx("Room") }} {{ plan.room }}</small></span>
-                <span class="bd-pr-size"><template v-if="plan.sqft">{{ plan.sqft.toLocaleString("en-US") }} {{ tx("sq.ft.") }}</template></span>
-                <span class="bd-pr-rent"><template v-if="plan.price">${{ plan.price.toLocaleString("en-US") }}<small>{{ c("detail.perMonth") }}</small></template></span>
+              <li v-for="(plan, planIndex) in visiblePlans" :key="planIndex">
+                <span class="bd-pr-room"><b>{{ bi(plan.type) }}</b><small v-if="plan.room">{{ tx("Room") }} {{ plan.room }}</small></span>
+                <span class="bd-pr-size"><template v-if="rangeText(plan.sqftMin, plan.sqftMax)">{{ rangeText(plan.sqftMin, plan.sqftMax) }} {{ tx("sq.ft.") }}</template></span>
+                <span class="bd-pr-rent"><template v-if="rangeText(plan.priceMin, plan.priceMax, '$')">{{ rangeText(plan.priceMin, plan.priceMax, "$") }}<small>{{ c("detail.perMonth") }}</small></template></span>
                 <button type="button" class="bd-pl-btn" @click="plan_ = plan">{{ tx("Floor plan") }}</button>
               </li>
             </ul>
@@ -80,7 +80,7 @@
           </section>
 
           <!-- Hi City 入住服务：楼盘在 CMS 里打开 hiCity 才展示；标题、说明和服务列表在 CMS 房源页的 building.hiCity 里 -->
-          <section v-if="raw(`${at}.hiCity`) === true && on('building.hiCity')" class="bd-hicity">
+          <section v-if="building.hiCity && on('building.hiCity')" class="bd-hicity">
             <h2>{{ c("building.hiCity.title") }}</h2>
             <p class="bd-hicity-lede">{{ c("building.hiCity.lede") }}</p>
             <dl class="bd-hicity-list">
@@ -124,14 +124,14 @@
             </div>
           </div>
 
-          <!-- 户型图弹窗：CMS 里没有户型图时显示占位 -->
+          <!-- 户型图弹窗：没有户型图时显示占位 -->
           <div v-if="plan_" class="bd-pop" @click.self="plan_ = null">
             <div class="bd-pop-card bd-plan-card" role="dialog" aria-modal="true">
               <button type="button" class="bd-pop-x" :aria-label="tx('Close')" @click="plan_ = null">×</button>
-              <h3>{{ c(`${plan_.path}.type`) }}<template v-if="plan_.room"> · {{ tx("Room") }} {{ plan_.room }}</template></h3>
-              <img v-if="img(`${plan_.path}.image`)" class="bd-plan-img" :src="img(`${plan_.path}.image`)" :alt="c(`${plan_.path}.type`)" />
+              <h3>{{ bi(plan_.type) }}<template v-if="plan_.room"> · {{ tx("Room") }} {{ plan_.room }}</template></h3>
+              <img v-if="plan_.image?.url" class="bd-plan-img" :src="plan_.image.url" :alt="bi(plan_.type)" />
               <div v-else class="bd-plan-img" aria-hidden="true">{{ tx("Floor plan coming soon") }}</div>
-              <p class="bd-plan-meta"><template v-if="plan_.sqft">{{ plan_.sqft.toLocaleString("en-US") }} {{ tx("sq.ft.") }}</template><template v-if="plan_.sqft && plan_.price"> · </template><template v-if="plan_.price">${{ plan_.price.toLocaleString("en-US") }}{{ c("detail.perMonth") }}</template></p>
+              <p class="bd-plan-meta"><template v-if="rangeText(plan_.sqftMin, plan_.sqftMax)">{{ rangeText(plan_.sqftMin, plan_.sqftMax) }} {{ tx("sq.ft.") }}</template><template v-if="rangeText(plan_.sqftMin, plan_.sqftMax) && rangeText(plan_.priceMin, plan_.priceMax)"> · </template><template v-if="rangeText(plan_.priceMin, plan_.priceMax)">{{ rangeText(plan_.priceMin, plan_.priceMax, "$") }}{{ c("detail.perMonth") }}</template></p>
             </div>
           </div>
 
@@ -163,23 +163,23 @@
             </div>
           </div>
 
-          <!-- 设施与服务：CMS 里该楼盘的 amenities，每组一个小标题加若干条 -->
+          <!-- 设施与服务：楼盘的设施按分组展示，每组一个小标题加若干条 -->
           <div v-if="amenityGroups.length" id="bd-amenities" class="bd-section bd-amenities">
             <h2>{{ c("building.amenitiesTitle") }}</h2>
             <div class="bd-amenity-grid">
-              <div v-for="group in amenityGroups" :key="group.path">
-                <h3>{{ c(`${group.path}.title`) }}</h3>
+              <div v-for="(group, groupIndex) in amenityGroups" :key="groupIndex">
+                <h3>{{ bi(group.title) }}</h3>
                 <ul>
-                  <li v-for="item in group.items" :key="item.path">
+                  <li v-for="(item, itemIndex) in group.items" :key="itemIndex">
                     <span class="bd-amenity-ico"><AmenityIcon :label="item.icon" /></span>
-                    <span>{{ c(item.path) }}</span>
+                    <span>{{ bi(item.name) }}</span>
                   </li>
                 </ul>
               </div>
             </div>
           </div>
 
-          <!-- 其他楼盘（同一个 CMS 列表里除了本栋以外的） -->
+          <!-- 其他楼盘（同一地区里除了本栋以外的） -->
           <div v-if="others.length" id="bd-more" class="bd-section bd-others">
             <h2>{{ c("building.moreTitle") }}</h2>
             <div class="ls-dev-grid">
@@ -219,34 +219,30 @@
 import "~/assets/css/pages/listings.css";
 import "~/assets/css/pages/listing-detail.css";
 import "~/assets/css/pages/listings.extra.css";
+import type { BuildingPlan } from "~~/shared/types/api";
 
-/** 楼盘页：介绍这栋楼，版式与房源详情页一致（相册、标题、概览表）。楼盘内容全部来自 CMS「房源页」的 buildings.items。 */
+/** 楼盘页：介绍这栋楼，版式与房源详情页一致（相册、标题、概览表）。楼盘内容来自楼盘实体（CMS「新官网楼盘」）。 */
 const props = defineProps<{ building: BuildingRef }>();
 const { tx, bi } = useTx();
-const { c, img, raw, list, on } = await usePageContent("listings");
+const { c, list, on } = await usePageContent("listings");
 const contact = await useContactInfo();
 
-const at = computed(() => props.building.path);
 const { text, cover } = await useBuildingFields();
 const name = computed(() => text(props.building, "name"));
 const tag = computed(() => text(props.building, "tag"));
-const startingPrice = computed(() => Number(raw(`${at.value}.startingPrice`)) || 0);
-const yearBuilt = computed(() => Number(raw(`${at.value}.yearBuilt`)) || 0);
+const startingPrice = computed(() => props.building.startingPrice ?? 0);
+const yearBuilt = computed(() => props.building.yearBuilt ?? 0);
 const localePath = useLocalePath();
 const regions = await useRegions();
 const site = await useSite();
-// 告诉右下角的 AI 浮窗当前在看哪栋楼（浮窗里显示"正在看：xxx"标签）；用原始值，不带 CMS 编辑预览的标记
+// 告诉右下角的 AI 浮窗当前在看哪栋楼（浮窗里显示"正在看：xxx"标签）
 const viewing = useState<{ slug: string; name: string } | null>("ai-chat-viewing", () => null);
-const plainName = () => {
-  const leaf = raw<{ en?: string; zh?: string } | string>(`${at.value}.name`);
-  return typeof leaf === "string" ? leaf : bi(leaf);
-};
-viewing.value = { slug: props.building.slug, name: plainName() };
+viewing.value = { slug: props.building.slug, name: props.building.name.en || props.building.name.zh };
 onBeforeUnmount(() => (viewing.value = null));
 
 // 楼盘介绍：description 按换行分段
 const paragraphs = computed(() =>
-  c(`${at.value}.description`)
+  bi(props.building.description)
     .split(/\n+/)
     .map(text => text.trim())
     .filter(Boolean)
@@ -254,19 +250,10 @@ const paragraphs = computed(() =>
 const expanded = ref(false);
 const longText = computed(() => paragraphs.value.join("").length > 420);
 
-// 设施与服务：amenities.N.title / amenities.N.items.M。图标按设施的原文挑（不带编辑预览的标记），文字在模板里用 c() 输出
+// 设施与服务：按分组展示；图标按设施的中英文原文挑
 const amenityGroups = computed(() =>
-  list(`${at.value}.amenities`)
-    .map(index => {
-      const path = `${at.value}.amenities.${index}`;
-      const items = list(`${path}.items`)
-        .map(i => {
-          const leaf = raw<{ en?: string; zh?: string } | string>(`${path}.items.${i}`);
-          return { path: `${path}.items.${i}`, icon: typeof leaf === "string" ? leaf : `${leaf?.en ?? ""} ${leaf?.zh ?? ""}`.trim() };
-        })
-        .filter(item => item.icon);
-      return { path, items };
-    })
+  props.building.amenities
+    .map(group => ({ title: group.title, items: group.items.filter(leaf => bi(leaf)).map(leaf => ({ name: leaf, icon: `${leaf.en ?? ""} ${leaf.zh ?? ""}`.trim() })) }))
     .filter(group => group.items.length)
 );
 
@@ -280,7 +267,7 @@ const regionName = computed(() => {
 });
 
 // ---- 相册（逻辑与房源详情页相同） ----
-const photos = computed(() => [cover(props.building), ...list(`${at.value}.gallery`).map(index => img(`${at.value}.gallery.${index}`))].filter(Boolean));
+const photos = computed(() => [cover(props.building), ...props.building.gallery.map(item => item.url)].filter(Boolean));
 const shown = computed(() => photos.value.slice(0, 5));
 const viewer = ref<number | null>(null);
 // 手机相册：滑到第几张（按滚动位置换算）
@@ -326,21 +313,23 @@ onBeforeUnmount(() => {
   document.body.style.overflow = "";
 });
 
-/** 户型与价格：CMS 该楼盘的 plans 列表，一项是一间房（户型名、房间号、面积、月租、户型图）；默认只显示前 3 间，其余折叠 */
+/** 户型与价格：一项是一种户型（同步户型是价格、面积区间，手工户型带房号）；默认只显示前 3 项，其余折叠 */
 const PLANS_SHOWN = 3;
 const showAllPlans = ref(false);
-interface Plan { path: string; room: string; sqft: number; price: number }
-const allPlans = computed<Plan[]>(() =>
-  list(`${at.value}.plans`).map((index) => {
-    const path = `${at.value}.plans.${index}`;
-    return { path, room: String(raw(`${path}.room`) ?? "").trim(), sqft: Number(raw(`${path}.sqft`)) || 0, price: Number(raw(`${path}.price`)) || 0 };
-  })
-);
+const allPlans = computed(() => props.building.plans);
+/** 区间显示：只有一个值或两端相同就显示一个数，否则“低–高” */
+const rangeText = (lo: number | null, hi: number | null, prefix = "") => {
+  const a = lo || hi || 0;
+  const b = hi || lo || 0;
+  if (!a) return "";
+  const fmt = (n: number) => `${prefix}${n.toLocaleString("en-US")}`;
+  return a === b ? fmt(a) : `${fmt(a)}–${fmt(b)}`;
+};
 const visiblePlans = computed(() => (showAllPlans.value ? allPlans.value : allPlans.value.slice(0, PLANS_SHOWN)));
 /** 咨询弹窗：二维码 / 电话 + 邮箱 */
 const panel = ref<"qr" | "call" | null>(null);
 /** 当前打开的户型图弹窗 */
-const plan_ = ref<Plan | null>(null);
+const plan_ = ref<BuildingPlan | null>(null);
 
 /** Hi City 服务的图标：固定的 SVG，按 CMS 里 building.hiCity.items 的位置对应（服务名称和说明在 CMS 里） */
 const hiIcon = (paths: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
@@ -366,5 +355,10 @@ const overview = computed(() =>
 );
 
 // 楼盘的价格、户型等目前还是占位资料，先不让搜索引擎收录
-usePageSeo(() => ({ title: `${name.value} | ${site.c("brand.wordmark")}`, noindex: true }));
+usePageSeo(() => ({
+  title: bi(props.building.seo.title) || `${name.value} | ${site.c("brand.wordmark")}`,
+  description: bi(props.building.seo.description) || undefined,
+  // 示例楼盘照常展示，但不让搜索引擎收录
+  noindex: props.building.isSample
+}));
 </script>

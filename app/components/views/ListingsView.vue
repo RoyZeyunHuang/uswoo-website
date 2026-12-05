@@ -199,12 +199,15 @@ const { tx, bi, isZh } = useTx();
 const localePath = useLocalePath();
 const absoluteUrl = useAbsoluteUrl();
 // 页面上的固定文案：地区页用该地区的版本（没有单独配置的部分沿用全站默认）
-const { c, raw, on } = await usePageContent("listings", props.region);
-const { text, cover, price: priceOf, maxBeds, maxBaths, amenityNames } = await useBuildingFields();
+const { c, on } = await usePageContent("listings", props.region);
+const { text, cover, price: priceOf, maxBeds, maxBaths } = await useBuildingFields();
 const no = useBlockNumbers(["cta"] as const, on);
 
 // 独家楼盘：可以在 CMS 里整体隐藏（buildings.show）；「全部」页显示所有楼盘（含标了 regionOnly 的，让三类都有示意房源），地区页只显示该地区的
 const allBuildings = await useBuildings(props.region);
+const filterAreas = await useFilterAreas(props.region);
+const filterAmenities = await useFilterAmenities();
+const collections = await useCollections(props.region);
 const buildings = computed(() => (on("buildings") ? (props.region ? buildingsFor(allBuildings.value, props.region) : allBuildings.value) : []));
 const placeholders = computed(() => Boolean(props.region) && on("buildings") && !buildings.value.length);
 // 手机上的筛选面板：价格区间、户型在当前列表里再筛一遍（城市是各自的网址）
@@ -257,16 +260,15 @@ const ROOM_ROWS = computed(() => [
 ]);
 const rooms = reactive({ beds: 0, baths: 0 });
 
-// 设施：按设施名里的关键词匹配楼盘的设施
-const AMENITY_OPTIONS = [
-  { label: "Fitness center", re: /fitness|gym/i },
-  { label: "Rooftop terrace", re: /roof|terrace/i },
-  { label: "Coworking spaces", re: /cowork/i },
-  { label: "Outdoor pool", re: /pool/i },
-  { label: "Pet friendly", re: /pet|dog/i },
-  { label: "Doorman", re: /doorman|concierge/i },
-  { label: "Resident lounge", re: /lounge/i }
-];
+// 设施筛选项：来自设施字典里勾了“用作筛选项”的设施（key 匹配楼盘的 amenityKeys）。
+// 老站按设施名关键词匹配，范围比单个 key 宽，这里用别名补回：屋顶露台含屋顶泳池露台，宠物友好含遛狗区，门卫含 24 小时礼宾，室外泳池含屋顶泳池露台。
+const AMENITY_ALIASES: Record<string, string[]> = {
+  "rooftop-terrace": ["rooftop-pool-terrace"],
+  "pet-friendly": ["dog-run"],
+  doorman: ["24-hour-concierge"],
+  "outdoor-pool": ["rooftop-pool-terrace"]
+};
+const AMENITY_OPTIONS = computed(() => filterAmenities.value.map(item => ({ label: item.name.en || item.name.zh, keys: [item.key, ...(AMENITY_ALIASES[item.key] ?? [])] })));
 const amenities = ref<string[]>([]);
 const toggleAmenity = (label: string) => (amenities.value = amenities.value.includes(label) ? amenities.value.filter(item => item !== label) : [...amenities.value, label]);
 
@@ -281,10 +283,10 @@ const resetFilters = () => {
   area.value = "";
   amenities.value = [];
 };
-// 二级筛选（城市下面的街区）：街区和顺序在该地区的 CMS 设置 filters.areaOrder 里（楼盘的 area 取其中之一）；
-// filters.areaSplit 里的街区前面画一条竖线，另起一组（纽约五个街区之后是新泽西）
-const areaOptions = computed(() => raw<string[]>("filters.areaOrder") ?? []);
-const areaSplit = computed(() => raw<string[]>("filters.areaSplit") ?? []);
+// 二级筛选（城市下面的街区）：街区和顺序来自该地区的街区实体（勾了“出现在楼盘筛选”的，楼盘的 area 是其英文名）；
+// 标了“前面分组”的街区前面画一条竖线，另起一组（纽约五个街区之后是新泽西）
+const areaOptions = computed(() => filterAreas.value.map(item => item.name.en));
+const areaSplit = computed(() => filterAreas.value.filter(item => item.groupBreak).map(item => item.name.en));
 const area = ref("");
 const shownBuildings = computed(() =>
   buildings.value.filter((item) => {
@@ -292,15 +294,15 @@ const shownBuildings = computed(() =>
     const price = priceOf(item);
     if (price && (price < priceMin.value || price > priceMax.value)) return false;
     if (maxBeds(item) < rooms.beds || maxBaths(item) < rooms.baths) return false;
-    const names = amenityNames(item);
-    return amenities.value.every(label => names.some(name => AMENITY_OPTIONS.find(option => option.label === label)?.re.test(name)));
+    return amenities.value.every(label => AMENITY_OPTIONS.value.find(option => option.label === label)?.keys.some(key => item.amenityKeys.includes(key)));
   })
 );
-// 房源分三类：独家（楼盘打开 exclusive）/ 本季热门（CMS 的 collections.popular.order 按排名列出楼盘网址）/ 公寓合集（其余），标题在 CMS 的 collections 里。
+// 房源分三类：独家（楼盘打开 exclusive）/ 本季热门 / 公寓合集，标题在 CMS 的页面文案 collections 里。
+// 热门由楼盘分组实体决定：popular 分组按后台顺序列出成员，其余楼盘放进“其余”类型的分组。
 // 当前列表里有独家楼盘才有「独家」这一组；还没有楼盘的城市，另两类下面各放「即将上线」占位卡片（soon）。
 interface Group { key: string; title: string; items: BuildingRef[]; soon?: boolean }
 const hasExclusive = computed(() => buildings.value.some(item => item.exclusive));
-const popularOrder = computed(() => raw<string[]>("collections.popular.order") ?? []);
+const popularOrder = computed(() => collections.value.find(item => item.key === "popular")?.buildings ?? []);
 const groups = computed<Group[]>(() => {
   if (placeholders.value && !hasExclusive.value) {
     return [
@@ -320,8 +322,8 @@ const groups = computed<Group[]>(() => {
   const filtering = Boolean(area.value) || amenities.value.length > 0 || rooms.beds > 0 || rooms.baths > 0 || priceMin.value > priceBounds.value[0] || priceMax.value < priceBounds.value[1];
   return sets.filter(set => set.items.length || (!filtering && set.key !== "exclusive")).map(set => (set.items.length ? set : { ...set, soon: true }));
 });
-/** 独家楼盘卡片的 AI Model Room 视频：CMS 该楼盘的 video（视频地址），没填就显示封面图 */
-const modelRoomVideo = (item: BuildingRef) => String(raw<string>(`${item.path}.video`) ?? "").trim();
+/** 独家楼盘卡片的 AI Model Room 视频：楼盘的 video（视频地址），没填就显示封面图 */
+const modelRoomVideo = (item: BuildingRef) => item.video.trim();
 const regionLabel = (slug: string) => {
   const item = regions.value.find(entry => entry.slug === slug);
   return item ? bi(item.name) : "";
