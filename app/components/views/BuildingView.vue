@@ -43,17 +43,17 @@
 
           <div class="ld-head">
             <div class="ld-head-main">
-              <p v-if="tag" class="eyebrow">{{ tag }}</p>
+              <p v-if="tag" class="eyebrow">{{ mk(tag, "tag") }}</p>
               <!-- 名称和起租价同一行，地址与户型合并成一行小字 -->
               <div class="bd-titlerow">
-                <h1>{{ name }}</h1>
+                <h1>{{ mk(name, "name") }}</h1>
                 <div v-if="startingPrice" class="ld-price">
                   <small class="bd-from">{{ c("building.startingAt") }}</small> ${{ startingPrice.toLocaleString("en-US") }}<small>{{ c("detail.perMonth") }}</small>
                 </div>
               </div>
               <div class="ld-summary bd-meta">
-                <span class="bd-addr">{{ text(building, "address") || regionName }}</span>
-                <span v-for="(item, i) in building.summary" :key="i">{{ bi(item) }}</span>
+                <span class="bd-addr">{{ mk(text(building, "address") || regionName, "address") }}</span>
+                <span v-for="(item, i) in building.summary" :key="i">{{ mk(bi(item), `summary.${i}`) }}</span>
               </div>
             </div>
           </div>
@@ -65,7 +65,7 @@
             <div class="bd-pr-head" aria-hidden="true"><span>{{ tx("Layout") }}</span><span>{{ tx("Size") }}</span><span>{{ tx("Base rent") }}</span><span /></div>
             <ul>
               <li v-for="(plan, planIndex) in visiblePlans" :key="planIndex">
-                <span class="bd-pr-room"><b>{{ bi(plan.type) }}</b><small v-if="plan.room">{{ tx("Room") }} {{ plan.room }}</small></span>
+                <span class="bd-pr-room"><b>{{ mk(bi(plan.type), `plans.${planIndex}`) }}</b><small v-if="plan.room">{{ tx("Room") }} {{ plan.room }}</small></span>
                 <span class="bd-pr-size"><template v-if="rangeText(plan.sqftMin, plan.sqftMax)">{{ rangeText(plan.sqftMin, plan.sqftMax) }} {{ tx("sq.ft.") }}</template></span>
                 <span class="bd-pr-rent"><template v-if="rangeText(plan.priceMin, plan.priceMax, '$')">{{ rangeText(plan.priceMin, plan.priceMax, "$") }}<small>{{ c("detail.perMonth") }}</small></template></span>
                 <button type="button" class="bd-pl-btn" @click="plan_ = plan">{{ tx("Floor plan") }}</button>
@@ -149,7 +149,7 @@
               <div v-if="paragraphs.length" class="bd-about">
                 <h3>{{ c("building.descriptionTitle") }}</h3>
                 <div class="bd-prose" :class="{ clamped: longText && !expanded }">
-                  <p v-for="(text, index) in paragraphs" :key="index">{{ text }}</p>
+                  <p v-for="(text, index) in paragraphs" :key="index">{{ mk(text, "description") }}</p>
                 </div>
                 <button v-if="longText" type="button" class="bd-more-btn" :aria-expanded="expanded" @click="expanded = !expanded">{{ expanded ? tx("Show less") : tx("Read more") }}</button>
               </div>
@@ -168,11 +168,11 @@
             <h2>{{ c("building.amenitiesTitle") }}</h2>
             <div class="bd-amenity-grid">
               <div v-for="(group, groupIndex) in amenityGroups" :key="groupIndex">
-                <h3>{{ bi(group.title) }}</h3>
+                <h3>{{ mk(bi(group.title), "amenities") }}</h3>
                 <ul>
                   <li v-for="(item, itemIndex) in group.items" :key="itemIndex">
                     <span class="bd-amenity-ico"><AmenityIcon :label="item.icon" /></span>
-                    <span>{{ bi(item.name) }}</span>
+                    <span>{{ mk(bi(item.name), "amenities") }}</span>
                   </li>
                 </ul>
               </div>
@@ -267,7 +267,12 @@ const regionName = computed(() => {
 });
 
 // ---- 相册（逻辑与房源详情页相同） ----
-const photos = computed(() => [cover(props.building), ...props.building.gallery.map(item => item.url)].filter(Boolean));
+// CMS 预览里给图片地址带上字段标记（点图片定位到“图片”页签），访客看到的地址不变
+const edit = useCmsEdit();
+const mk = (text: string, path: string) => (edit.active.value && text ? text + cmsMark(`building:${path}`) : text);
+const photos = computed(() =>
+  [cover(props.building) ? cover(props.building) + (edit.active.value ? cmsImageMark("building:cover") : "") : "", ...props.building.gallery.map((item, index) => item.url + (edit.active.value ? cmsImageMark(`building:gallery.${index}`) : ""))].filter(Boolean)
+);
 const shown = computed(() => photos.value.slice(0, 5));
 const viewer = ref<number | null>(null);
 // 手机相册：滑到第几张（按滚动位置换算）
