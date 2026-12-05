@@ -145,6 +145,34 @@ export interface BuildingPlan {
   image: Media | null;
 }
 
+/** 逐套展示时这栋楼自定义的一列（只含对外的字段） */
+export interface BuildingUnitField {
+  key: string;
+  label: Bi;
+  type: "text" | "number" | "bool" | "date" | "select";
+  options?: { value: string; label: Bi }[];
+}
+
+/** 逐套展示时的一套可租单元（GET /buildings/{slug} 才有；列表接口只给 unitDisplay 和 unitsTotal） */
+export interface BuildingUnit {
+  /** 房号 */
+  unit: string;
+  /** 户型名 */
+  type: Bi;
+  planKey: string | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  sqft: number | null;
+  price: number | null;
+  /** 朝向，取值 N NE E SE S SW W NW */
+  exposure: string[];
+  floor: number | null;
+  availableFrom: string | null;
+  /** 单元自己的户型图，没有就是所属户型的 */
+  image: Media | null;
+  extra: Record<string, string | number | boolean | null>;
+}
+
 export interface Building {
   id: number;
   slug: string;
@@ -171,6 +199,12 @@ export interface Building {
   maxBeds: number | null;
   maxBaths: number | null;
   plans: BuildingPlan[];
+  /** plans 按户型合并；units 逐套展示。没有可展示的单元时接口一律给 plans */
+  unitDisplay: "plans" | "units";
+  unitsTotal: number;
+  /** 以下两项只在详情接口里有，且 unitDisplay 为 units 时才非空 */
+  unitFields?: BuildingUnitField[];
+  units?: BuildingUnit[];
   /** 所在楼盘分组的 key */
   collections: string[];
   developer: { name: string; logo: Media | null; website: string } | null;
