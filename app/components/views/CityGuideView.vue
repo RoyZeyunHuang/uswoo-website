@@ -225,8 +225,8 @@
 <script setup lang="ts">
 import "~/assets/css/pages/city-guides.css";
 import "~/assets/css/pages/city-guides.extra.css";
-import type { Guide, GuidePlace } from "~~/shared/types/api";
-import type { GuideFilter, GuidePayload } from "./cityGuide.types";
+import type { Area, Guide, GuidePlace } from "~~/shared/types/api";
+import type { GuideArea, GuideFilter, GuidePayload } from "./cityGuide.types";
 import { createGuideMap, type GuideMapHandle } from "./cityGuide/map";
 
 /** region 不传 = 汇总页 /city-guides，显示纽约的内容并把 canonical 指向纽约的地区页 */
@@ -251,7 +251,13 @@ const { data: guide, error } = await useAsyncData(`guide:${slug}`, () => orNull(
 if (!guide.value) throw createError(error.value ? { statusCode: 502, statusMessage: "Bad Gateway", fatal: true } : { statusCode: 404, statusMessage: "Page Not Found", fatal: true });
 
 const payload = computed(() => (guide.value?.payload ?? {}) as Partial<GuidePayload>);
-const areas = computed(() => payload.value.areas ?? []);
+// 区域卡片来自街区实体里勾了“出现在城市指南”的街区（CMS「街区」）；该城市还没有这样的街区时，沿用指南内容里的 areas
+const { data: areaEntities } = await useAsyncData(`guide-areas:${slug}`, () => api<{ list: Area[] }>("/areas", { query: { region: slug } }).then(r => r.list).catch(() => [] as Area[]));
+const areas = computed<GuideArea[]>(() => {
+  const fromEntities = (areaEntities.value ?? []).filter(item => item.inGuide);
+  if (!fromEntities.length) return payload.value.areas ?? [];
+  return fromEntities.map(item => ({ emoji: item.emoji, name: item.name, tags: item.tags, text: item.intro, short: item.short, image: { url: item.cover?.url ?? "" } }));
+});
 const closing = computed(() => payload.value.closing ?? null);
 const places = computed<GuidePlace[]>(() => guide.value?.places ?? []);
 

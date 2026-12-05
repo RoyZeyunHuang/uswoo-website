@@ -14,17 +14,9 @@ export function regionPath(page: RegionalPage, region?: string | null): string {
 /** 已上线的地区（全站共用一次请求） */
 export async function useRegions() {
   const api = useApi();
-  // 两个请求都要用到 Nuxt 上下文，同时发起
-  const [{ data }, { raw }] = await Promise.all([
-    useAsyncData("regions", () => api<Region[]>("/regions").catch(() => [] as Region[])),
-    useSite({ global: true })
-  ]);
-  // 全站统一的城市顺序在 CMS「全站通用」的 settings.cityOrder；没列出的地区按接口顺序排在最后
-  return computed(() => {
-    const order = raw<string[]>("settings.cityOrder") ?? [];
-    const rank = (slug: string) => (order.includes(slug) ? order.indexOf(slug) : order.length);
-    return (data.value ?? []).map((item, index) => ({ item, index })).sort((a, b) => rank(a.item.slug) - rank(b.item.slug) || a.index - b.index).map(entry => entry.item);
-  });
+  const { data } = await useAsyncData("regions", () => api<Region[]>("/regions").catch(() => [] as Region[]));
+  // 城市顺序由接口给出（CMS「地区」里的排序），全站统一
+  return computed(() => data.value ?? []);
 }
 
 /**
