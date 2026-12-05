@@ -27,8 +27,9 @@ export const buildingsFor = (all: BuildingRef[], region?: string) => all.filter(
  * 楼盘卡片与筛选要用到的值。
  */
 export async function useBuildingFields() {
-  const regions = await useRegions();
+  // useTx 要在 await 之前调用：await 之后 Vue 组件上下文已经丢了，useI18n 会报错
   const { bi } = useTx();
+  const regions = await useRegions();
   const text = (item: BuildingRef, key: "name" | "state" | "address" | "tag") => (key === "address" ? item.address : bi(item[key]));
   /** 封面：楼盘没有自己的封面时用所在城市的封面图 */
   const cover = (item: BuildingRef) => item.cover?.url || (regions.value.find(entry => entry.slug === item.region)?.cover?.url ?? "");
