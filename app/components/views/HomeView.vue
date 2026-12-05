@@ -40,19 +40,19 @@
             <h2 v-html="ch('listings.title')" />
             <p class="lede">{{ c("listings.lede") }}</p>
           </div>
-          <!-- 独家楼盘：内容在 CMS「房源页」的 buildings.items 里 -->
+          <!-- 独家楼盘：内容来自楼盘实体（CMS「新官网楼盘」） -->
           <div class="ls-grid ls-grid-bd">
             <NuxtLink v-for="item in buildings" :key="item.slug" class="ls-card" :to="localePath(`/listings/building/${item.slug}`)">
               <div class="ls-media">
-                <img :src="lImg(`${item.path}.image`)" :alt="lc(`${item.path}.name`)" :style="item.position ? { objectPosition: item.position } : undefined" loading="lazy" />
-                <span v-if="lc(`${item.path}.tag`)" class="ls-tag">{{ lc(`${item.path}.tag`) }}</span>
+                <img :src="cover(item)" :alt="item.name.en" :style="item.position ? { objectPosition: item.position } : undefined" loading="lazy" />
+                <span v-if="bi(item.tag)" class="ls-tag">{{ bi(item.tag) }}</span>
               </div>
               <div class="ls-body">
-                <div v-if="Number(lRaw(`${item.path}.startingPrice`))" class="ls-price">
-                  <small class="ls-from">{{ lc("building.startingAt") }}</small> ${{ Number(lRaw(`${item.path}.startingPrice`)).toLocaleString("en-US") }}<small>{{ lc("detail.perMonth") }}</small>
+                <div v-if="item.startingPrice" class="ls-price">
+                  <small class="ls-from">{{ lc("building.startingAt") }}</small> ${{ item.startingPrice.toLocaleString("en-US") }}<small>{{ lc("detail.perMonth") }}</small>
                 </div>
-                <h3><template v-for="(part, i) in addrParts(lc(`${item.path}.address`) || lc(`${item.path}.name`))" :key="i"><span v-if="part.zip" class="ls-zip">{{ part.t }}</span><template v-else>{{ part.t }}</template></template></h3>
-                <div class="ls-meta">{{ lList(`${item.path}.summary`).map(i => lc(`${item.path}.summary.${i}`)).join(" · ") }}</div>
+                <h3><template v-for="(part, i) in addrParts(item.address || bi(item.name))" :key="i"><span v-if="part.zip" class="ls-zip">{{ part.t }}</span><template v-else>{{ part.t }}</template></template></h3>
+                <div class="ls-meta">{{ item.summary.map(bi).join(" · ") }}</div>
               </div>
             </NuxtLink>
           </div>
@@ -193,9 +193,10 @@ const helpLayout = computed(() => HELP_LAYOUTS.find(layout => layout === raw<str
 const statValues = computed(() => list("about.stats").map(index => Number(raw(`about.stats.${index}.value`)) || 0));
 
 const regions = await useRegions();
-// 精选区展示独家楼盘（CMS「房源页」的 buildings）；地区首页只展示本地区的，最多三栋
-const { c: lc, img: lImg, raw: lRaw, list: lList, on: lOn } = await usePageContent("listings", props.region);
+// 精选区展示独家楼盘（楼盘实体）；地区首页只展示本地区的，最多三栋
+const { c: lc, on: lOn } = await usePageContent("listings", props.region);
 const allBuildings = await useBuildings(props.region);
+const { cover } = await useBuildingFields();
 // 把地址末尾的邮编单独包出来，手机版用样式隐藏（邮编前的逗号、空格一起隐藏）；CMS 文字末尾的隐藏标记留在最后一段里
 const addrParts = (text: string) => {
   const m = text.match(/^(.*?)(,?\s*\d{5}(?:-\d{4})?)(.*)$/s);

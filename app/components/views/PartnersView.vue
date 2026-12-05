@@ -25,18 +25,18 @@
             </div>
           </div>
 
-          <!-- 开发商 logo 两行循环滚动，放在这组图片的正下方；名单和 logo 在 CMS 的 developers.items 里，可以整体隐藏（developers.show）。
+          <!-- 开发商 logo 两行循环滚动，放在这组图片的正下方；名单和 logo 来自开发商实体（CMS「开发商」，勾了在合作伙伴页展示的），页面上可以整体隐藏（developers.show）。
                名单交错分到两行（一行取单数位、一行取双数位，数量尽量一样），每行名单写两遍首尾相接，靠样式整体左移一半的距离无缝循环；
                第二行反方向滚；每行第二遍对读屏隐藏 -->
-          <div v-if="on('editorial') && on('developers') && list('developers.items').length" class="dev-marquee" :aria-label="c('developers.label')">
+          <div v-if="on('editorial') && on('developers') && developers.length" class="dev-marquee" :aria-label="c('developers.label')">
             <ul v-for="(row, rowIndex) in developerRows" :key="rowIndex" class="dev-track" :class="{ 'dev-track-rev': rowIndex === 1 }" :style="{ '--dev-n': row.length }">
-              <li v-for="index in row" :key="index">
-                <img v-if="img(`developers.items.${index}.logo`)" :src="img(`developers.items.${index}.logo`)" :alt="c(`developers.items.${index}.name`)" loading="lazy" />
-                <span v-else>{{ c(`developers.items.${index}.name`) }}</span>
+              <li v-for="item in row" :key="item.name">
+                <img v-if="item.logo?.url" :src="item.logo.url" :alt="item.name" loading="lazy" />
+                <span v-else>{{ item.name }}</span>
               </li>
-              <li v-for="index in row" :key="`${index}-copy`" aria-hidden="true">
-                <img v-if="img(`developers.items.${index}.logo`)" :src="img(`developers.items.${index}.logo`)" alt="" loading="lazy" />
-                <span v-else>{{ c(`developers.items.${index}.name`) }}</span>
+              <li v-for="item in row" :key="`${item.name}-copy`" aria-hidden="true">
+                <img v-if="item.logo?.url" :src="item.logo.url" alt="" loading="lazy" />
+                <span v-else>{{ item.name }}</span>
               </li>
             </ul>
           </div>
@@ -174,8 +174,10 @@ const { tx, bi } = useTx();
 const localePath = useLocalePath();
 const { c, ch, img, raw, list, on, page } = await usePageContent("partners", props.region);
 // 开发商 logo 分成两行：交错取（单数位一行、双数位一行），两行数量最多差一个
+const developerList = await useDevelopers();
+const developers = developerList;
 const developerRows = computed(() => {
-  const all = list("developers.items");
+  const all = developerList.value;
   return [all.filter((_, position) => position % 2 === 0), all.filter((_, position) => position % 2 === 1)];
 });
 const { c: site } = await useSite();

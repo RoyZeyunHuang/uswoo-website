@@ -126,3 +126,109 @@ export interface LeadInput {
   /** 蜜罐字段，真人不会填 */
   website?: string;
 }
+
+// ---- 楼盘与其关联实体（GET /buildings、/areas、/amenities、/developers、/offices、/collections） ----
+
+/** 楼盘的一个户型：同步户型是价格、面积区间，手工户型的 room 是房号 */
+export interface BuildingPlan {
+  type: Bi;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  sqftMin: number | null;
+  sqftMax: number | null;
+  priceMin: number | null;
+  priceMax: number | null;
+  /** 当前可租套数（同步户型才有） */
+  availableCount: number | null;
+  availableFrom: string | null;
+  room: string;
+  image: Media | null;
+}
+
+export interface Building {
+  id: number;
+  slug: string;
+  region: string;
+  name: Bi;
+  tag: Bi;
+  state: Bi;
+  address: string;
+  /** 所属街区的英文名，与 GET /areas 里的 name.en 一致 */
+  area: string;
+  lat: number | null;
+  lng: number | null;
+  yearBuilt: number | null;
+  description: Bi;
+  summary: Bi[];
+  amenities: { title: Bi; items: Bi[] }[];
+  /** 设施字典的 key，设施筛选按它匹配 */
+  amenityKeys: string[];
+  video: string;
+  cover: Media | null;
+  coverPosition: string;
+  gallery: Media[];
+  startingPrice: number | null;
+  maxBeds: number | null;
+  maxBaths: number | null;
+  plans: BuildingPlan[];
+  /** 所在楼盘分组的 key */
+  collections: string[];
+  developer: { name: string; logo: Media | null; website: string } | null;
+  exclusive: boolean;
+  hiCity: boolean;
+  regionOnly: boolean;
+  /** 示例楼盘：照常展示，但不被搜索引擎收录 */
+  isSample: boolean;
+  seo: { title: Bi; description: Bi };
+  updatedAt: string | null;
+}
+
+export interface Area {
+  slug: string;
+  region: string;
+  regionId: number;
+  name: Bi;
+  emoji: string;
+  short: Bi;
+  intro: Bi;
+  tags: Bi[];
+  cover: Media | null;
+  /** 在房源页街区筛选里分隔出一组 */
+  groupBreak: boolean;
+  inFilter: boolean;
+  inGuide: boolean;
+}
+
+export interface AmenityGroup {
+  key: string;
+  title: Bi;
+  items: { key: string; name: Bi; icon: string; isFilter: boolean }[];
+}
+
+export interface Developer {
+  name: string;
+  logo: Media | null;
+  website: string;
+  showOnPartners: boolean;
+}
+
+export interface Office {
+  region: string | null;
+  name: Bi;
+  address: Bi;
+  phone: string;
+  email: string;
+  lat: number | null;
+  lng: number | null;
+  showInFooter: boolean;
+  showOnContact: boolean;
+}
+
+/** 楼盘分组：manual 带成员楼盘的 slug（按顺序），rest 是“其余楼盘” */
+export interface Collection {
+  key: string;
+  region: string | null;
+  title: Bi;
+  kind: "manual" | "rest";
+  buildings: string[];
+}

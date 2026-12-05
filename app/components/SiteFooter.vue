@@ -32,17 +32,17 @@
         </div>
 
         <!-- 每个办公室单独一栏，标题只放在第一栏上方；其余栏用空标题占位，让几栏顶部对齐 -->
-        <div v-for="(i, index) in offices" :key="i" class="footer-col footer-office">
+        <div v-for="(office, index) in offices" :key="`${office.region}-${office.name.en}`" class="footer-col footer-office">
           <div class="ft-label" :class="{ blank: index > 0 }">{{ index === 0 ? c("footer.offices.title") : "\u00a0" }}</div>
-          <div class="footer-office-name">{{ c(`footer.offices.items.${i}.name`) }}</div>
-          <div v-if="c(`footer.offices.items.${i}.address`)" class="footer-office-addr">
-            <span v-for="(line, n) in addressLines(c(`footer.offices.items.${i}.address`))" :key="n">{{ line }}</span>
+          <div class="footer-office-name">{{ bi(office.name) }}</div>
+          <div v-if="bi(office.address)" class="footer-office-addr">
+            <span v-for="(line, n) in addressLines(bi(office.address))" :key="n">{{ line }}</span>
           </div>
-          <a v-if="raw<string>(`footer.offices.items.${i}.phone`)" :href="`tel:${String(raw<string>(`footer.offices.items.${i}.phone`)).replace(/[^+\d]/g, '')}`">
-            {{ raw<string>(`footer.offices.items.${i}.phone`) }}
+          <a v-if="office.phone" :href="`tel:${office.phone.replace(/[^+\d]/g, '')}`">
+            {{ office.phone }}
           </a>
-          <a v-if="raw<string>(`footer.offices.items.${i}.email`)" :href="`mailto:${raw<string>(`footer.offices.items.${i}.email`)}`">
-            {{ raw<string>(`footer.offices.items.${i}.email`) }}
+          <a v-if="office.email" :href="`mailto:${office.email}`">
+            {{ office.email }}
           </a>
         </div>
       </div>
@@ -58,9 +58,9 @@
 <script setup lang="ts">
 /**
  * 页脚。内容与每一块是否展示都来自 CMS「新官网页面 → 全站通用」的 footer：
- * 订阅框、社交链接、办公室、旗下平台、留学生网、二维码各有 show 开关，列表里的每一项也有自己的 show。
+ * 订阅框、社交链接、办公室（来自办公室实体）、旗下平台、留学生网、二维码各有 show 开关，列表里的每一项也有自己的 show。
  */
-const { tx } = useTx();
+const { tx, bi } = useTx();
 const { c, raw, img, list } = await useSite();
 
 /** 开关没填时视为展示，只有明确设为 false 才隐藏 */
@@ -76,7 +76,9 @@ const addressLines = (text: string): string[] => {
   return match ? [`${match[1]},`, match[2]!] : [text];
 };
 
-const offices = computed(() => shown("footer.offices"));
+// 办公室来自办公室实体（CMS「办公室」，勾了在页脚展示的）；这一栏整体是否展示仍由 footer.offices.show 控制
+const officeList = await useFooterOffices();
+const offices = computed(() => (on("footer.offices") ? officeList.value : []));
 const linkGroups = computed(() => ["footer.platforms", "footer.network"].map(path => ({ path, items: shown(path) })).filter(group => group.items.length));
 const newsletter = computed(() => on("footer.newsletter"));
 const follow = computed(() => on("footer.follow") && list("footer.social").length > 0);
