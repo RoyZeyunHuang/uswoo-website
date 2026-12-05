@@ -39,8 +39,12 @@ on("help")                    // 区块是否展示（CMS 里 help.show 不为 f
 - **区块序号不放进 CMS**：标题旁的 01、02…… 用 `useBlockNumbers(区块键列表, on)` 按实际展示的区块自动编号，隐藏区块后不跳号。新增带序号的区块时把它的键加进列表。
 
 - **首页区块底色自动交替**：首屏之后的区块按实际展示的顺序白底（`band-paper`）、浅灰底（`band-raised`）交替，用 `HomeView.vue` 里的 `band(区块键)`，不要给区块写死底色类名。新增区块时把它的键加进 `BLOCKS`。
-- **独家楼盘**在 CMS「房源页」（`listings`）的 `buildings.items` 列表里，每一项是一栋楼（网址 `slug`、所属地区 `region`、封面、相册、起租价、介绍 `description`、设施 `amenities` 等）；用 `useBuildings()` 取，用 `buildingsFor(全部楼盘, 地区)` 决定某个页面展示哪些（标了 `regionOnly` 的楼盘只在所属地区的页面出现）。现有楼盘的资料在 CMS 里改；新增楼盘可以直接在 CMS 里录，也可以按上面的分工先写在代码里。
-- **按地区不同的内容不用在代码里写判断**（例如「纽约以外的城市标题换一个说法」「某个城市排在前面」）：九个页面都能按地区配置，给该地区单独设置对应字段即可；顺序这类设置放进 CMS（如全站城市顺序在「全站通用」的 `settings.cityOrder`，`useRegions()` 已按它排好；纽约、洛杉矶的街区筛选在各自地区的房源页 `filters.areaOrder`）。
+- **楼盘和成条的记录是实体，不在页面 JSON 里**：楼盘、街区、设施、楼盘分组、开发商、办公室在 CMS 里各有自己的管理页（「新官网楼盘」以及同组的几个页面），逐条新建、编辑、发布，官网读它们各自的公开接口，返回类型在 `shared/types/api.ts`：
+  - 楼盘：`useBuildings(地区?)`（`/buildings`）取列表，`buildingsFor(全部楼盘, 地区)` 决定某个页面展示哪些（标了 `regionOnly` 的只在所属地区出现），卡片和筛选用的值用 `useBuildingFields()`。户型、起租价、最多卧室和卫浴由后端按户型算好，户型可以跟随内部房源自动更新；独家、Hi City、街区、设施、SEO 都是楼盘自己的字段。示例楼盘（`isSample`）照常展示但不被收录。改过网址的楼盘，旧网址由接口给出 `redirect`，页面 301 过去。
+  - 其他实体在 `app/composables/useEntities.ts`：房源页街区筛选 `useFilterAreas(地区)`（`/areas`），设施筛选 `useFilterAmenities()`（`/amenities`，按楼盘的 `amenityKeys` 匹配），分组 `useCollections(地区?)`（`/collections`），Partners 页 logo 墙 `useDevelopers()`（`/developers`），页脚办公室 `useFooterOffices()`（`/offices`）。城市指南的片区卡片也读 `/areas`。
+  - 这些内容不要再写回页面 JSON 或代码里的列表；新增楼盘直接在 CMS 里录，也可以按上面的分工先把资料写在代码里，由负责人这边录入。需要实体增加字段时，把需求提给后端同事。
+  - CMS 里的楼盘编辑抽屉有实时预览，用的是 `app/pages/cms-preview.vue`（只渲染编辑器送来的草稿，不读接口，不收录）；`BuildingView` 在编辑状态下给楼盘字段带标记，改楼盘页时保留这些标记。
+- **按地区不同的内容不用在代码里写判断**（例如「纽约以外的城市标题换一个说法」）：九个页面都能按地区配置，给该地区单独设置对应字段即可。顺序这类设置也在 CMS 里：城市顺序是 CMS「地区」里的排序，`useRegions()` 按接口返回的顺序给出；街区筛选的街区和顺序在「街区」管理页里设置（勾选是否出现在楼盘筛选、是否另起一组）。
 - 图表、统计、分布最终用真实数据计算；为了看版式先放的示意数据请在注释里标明，迁移时会换成真实数据。
 
 - 全站通用内容（站点名称、logo、favicon、导航、页脚、AI 浮窗文案）用 `await useSite()`，用法相同；联系电话、邮箱和二维码在全站通用的 `contact` 里，用 `useContactInfo()` 和 `<ContactQr />`。
