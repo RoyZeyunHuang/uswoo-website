@@ -1397,3 +1397,25 @@
   }
 }
 .pg.pg-building img.bd-plan-img { display: block; width: 100%; object-fit: contain; border: 0; background: #fff; }
+
+/* ---- 楼盘页：逐套展示单元（unitDisplay = units） ---- */
+.pg.pg-building .bd-un-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 12px; }
+.pg.pg-building .bd-un-tab { border: 1px solid #e7e4e0; background: #fff; border-radius: 999px; padding: 5px 14px; font: inherit; font-size: 13px; font-weight: 600; color: #141414; cursor: pointer; }
+.pg.pg-building .bd-un-tab.on { background: #141414; border-color: #141414; color: #fff; }
+.pg.pg-building .bd-un-head, .pg.pg-building .bd-un-row { display: grid; grid-template-columns: repeat(var(--bd-un-cols, 4), minmax(0, 1fr)) auto; align-items: center; gap: 8px 12px; }
+.pg.pg-building .bd-un-head { padding-bottom: 2px; font-size: 11.84px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8682; }
+.pg.pg-building .bd-un-head span:last-child { min-width: 92px; }
+.pg.pg-building .bd-un-table ul { list-style: none; margin: 0; padding: 0; }
+.pg.pg-building .bd-un-row { padding: 8px 0; border-top: 1px solid #f1eeea; font-size: 14px; color: #656260; }
+.pg.pg-building .bd-un-unit { font-size: 15px; font-weight: 600; color: #141414; }
+.pg.pg-building .bd-un-rent { font-size: 16px; font-weight: 700; color: #f0707a; }
+.pg.pg-building .bd-un-sort { border: 0; background: none; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
+.pg.pg-building .bd-un-sort i { margin-left: 4px; font-style: normal; }
+.pg.pg-building .bd-un-note { margin: 8px 0 4px; font-size: 12.5px; color: #8a8682; }
+@media (max-width: 720px) {
+  /* 手机：每套单元一张小卡片，字段名放在值前面，不出现横向表格 */
+  .pg.pg-building .bd-un-head { display: none; }
+  .pg.pg-building .bd-un-row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 0; }
+  .pg.pg-building .bd-un-row > span::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8682; }
+  .pg.pg-building .bd-un-row .bd-pl-btn { grid-column: 1 / -1; justify-self: start; }
+}

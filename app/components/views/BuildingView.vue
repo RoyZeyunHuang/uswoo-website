@@ -59,7 +59,7 @@
           </div>
 
           <!-- 户型与价格：一种户型一行（户型、面积、租金、户型图按钮），数据来自楼盘实体的户型 -->
-          <section v-if="allPlans.length" class="bd-prices-sec">
+          <section v-if="!showUnits && allPlans.length" class="bd-prices-sec">
           <h2>{{ c("building.plansTitle") }}</h2>
           <div class="bd-prices">
             <div class="bd-pr-head" aria-hidden="true"><span>{{ tx("Layout") }}</span><span>{{ tx("Size") }}</span><span>{{ tx("Base rent") }}</span><span /></div>
@@ -76,6 +76,36 @@
               {{ showAllPlans ? tx("Show fewer") : tx("Show all {n} rooms").replace("{n}", String(allPlans.length)) }}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" :style="{ transform: showAllPlans ? 'rotate(180deg)' : undefined }"><path d="m6 9 6 6 6-6" /></svg>
             </button>
+          </div>
+          </section>
+
+          <!-- 逐套展示：一套可租单元一行（房号、户型、面积、价格、朝向…加这栋楼自定义的列）；整列都为空的列不显示 -->
+          <section v-else-if="unitRows.length" class="bd-prices-sec bd-units-sec">
+          <h2>{{ c("building.plansTitle") }}</h2>
+          <div class="bd-prices bd-units">
+            <div v-if="unitTabs.length > 2" class="bd-un-tabs" role="tablist" :aria-label="tx('Layout')">
+              <button v-for="tab in unitTabs" :key="tab.key" type="button" role="tab" class="bd-un-tab" :class="{ on: unitTab === tab.key }" :aria-selected="unitTab === tab.key" @click="selectUnitTab(tab.key)">{{ tab.label }}</button>
+            </div>
+            <div class="bd-un-table" :style="{ '--bd-un-cols': unitColumns.length }">
+              <div class="bd-un-head">
+                <span v-for="col in unitColumns" :key="col.key">
+                  <button v-if="col.key === 'price'" type="button" class="bd-un-sort" :aria-label="tx('Sort by price')" @click="toggleSort">{{ col.label }}<i aria-hidden="true">{{ sortDir === "asc" ? "↑" : sortDir === "desc" ? "↓" : "↕" }}</i></button>
+                  <template v-else>{{ col.label }}</template>
+                </span>
+                <span />
+              </div>
+              <ul>
+                <li v-for="row in visibleUnits" :key="row.index" class="bd-un-row">
+                  <span v-for="col in unitColumns" :key="col.key" :class="`bd-un-${col.kind}`" :data-label="col.label">{{ col.key === "unit" ? mk(unitCell(row.unit, col), `units.${row.index}`) : unitCell(row.unit, col) }}</span>
+                  <button type="button" class="bd-pl-btn" @click="unit_ = row.unit">{{ tx("Floor plan") }}</button>
+                </li>
+              </ul>
+            </div>
+            <button v-if="filteredUnits.length > UNITS_SHOWN" type="button" class="bd-pr-more" :aria-expanded="showAllUnits" @click="showAllUnits = !showAllUnits">
+              {{ showAllUnits ? tx("Show fewer") : tx("Show all {n} units").replace("{n}", String(filteredUnits.length)) }}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" :style="{ transform: showAllUnits ? 'rotate(180deg)' : undefined }"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <p v-if="building.unitsTotal > (building.units?.length ?? 0)" class="bd-un-note">{{ tx("Showing {n} of {total} units").replace("{n}", String(building.units?.length ?? 0)).replace("{total}", String(building.unitsTotal)) }}</p>
           </div>
           </section>
 
@@ -132,6 +162,17 @@
               <img v-if="plan_.image?.url" class="bd-plan-img" :src="plan_.image.url" :alt="bi(plan_.type)" />
               <div v-else class="bd-plan-img" aria-hidden="true">{{ tx("Floor plan coming soon") }}</div>
               <p class="bd-plan-meta"><template v-if="rangeText(plan_.sqftMin, plan_.sqftMax)">{{ rangeText(plan_.sqftMin, plan_.sqftMax) }} {{ tx("sq.ft.") }}</template><template v-if="rangeText(plan_.sqftMin, plan_.sqftMax) && rangeText(plan_.priceMin, plan_.priceMax)"> · </template><template v-if="rangeText(plan_.priceMin, plan_.priceMax)">{{ rangeText(plan_.priceMin, plan_.priceMax, "$") }}{{ c("detail.perMonth") }}</template></p>
+            </div>
+          </div>
+
+          <!-- 单元户型图弹窗：标题带房号，没有户型图时显示占位 -->
+          <div v-if="unit_" class="bd-pop" @click.self="unit_ = null">
+            <div class="bd-pop-card bd-plan-card" role="dialog" aria-modal="true">
+              <button type="button" class="bd-pop-x" :aria-label="tx('Close')" @click="unit_ = null">×</button>
+              <h3>{{ tx("Apt") }} {{ unit_.unit }} · {{ bi(unit_.type) }}</h3>
+              <img v-if="unit_.image?.url" class="bd-plan-img" :src="unit_.image.url" :alt="`${tx('Apt')} ${unit_.unit}`" />
+              <div v-else class="bd-plan-img" aria-hidden="true">{{ tx("Floor plan coming soon") }}</div>
+              <p class="bd-plan-meta"><template v-if="unit_.sqft">{{ unit_.sqft.toLocaleString("en-US") }} {{ tx("sq.ft.") }}</template><template v-if="unit_.sqft && unit_.price"> · </template><template v-if="unit_.price">${{ unit_.price.toLocaleString("en-US") }}{{ c("detail.perMonth") }}</template></p>
             </div>
           </div>
 
@@ -219,7 +260,7 @@
 import "~/assets/css/pages/listings.css";
 import "~/assets/css/pages/listing-detail.css";
 import "~/assets/css/pages/listings.extra.css";
-import type { BuildingPlan } from "~~/shared/types/api";
+import type { BuildingPlan, BuildingUnit, BuildingUnitField } from "~~/shared/types/api";
 
 /** 楼盘页：介绍这栋楼，版式与房源详情页一致（相册、标题、概览表）。楼盘内容来自楼盘实体（CMS「新官网楼盘」）。 */
 const props = defineProps<{ building: BuildingRef }>();
@@ -331,6 +372,104 @@ const rangeText = (lo: number | null, hi: number | null, prefix = "") => {
   return a === b ? fmt(a) : `${fmt(a)}–${fmt(b)}`;
 };
 const visiblePlans = computed(() => (showAllPlans.value ? allPlans.value : allPlans.value.slice(0, PLANS_SHOWN)));
+
+// ---- 逐套展示 ----
+/** 官网只认 unitDisplay：为 units 且确实有单元时才逐套展示，其余一律按户型合并 */
+const showUnits = computed(() => props.building.unitDisplay === "units" && (props.building.units?.length ?? 0) > 0);
+const UNITS_SHOWN = 12;
+const showAllUnits = ref(false);
+const unitTab = ref("all");
+const sortDir = ref<"none" | "asc" | "desc">("none");
+const indexed = computed(() => (showUnits.value ? (props.building.units ?? []) : []).map((unit, index) => ({ unit, index })));
+const unitRows = computed(() => indexed.value);
+/** 按户型切换的标签：“全部”加每种户型（按单元里首次出现的顺序） */
+const unitTabs = computed(() => {
+  const labels: string[] = [];
+  for (const { unit } of indexed.value) {
+    const label = bi(unit.type);
+    if (label && !labels.includes(label)) labels.push(label);
+  }
+  return [{ key: "all", label: tx("All") }, ...labels.map(label => ({ key: label, label }))];
+});
+const filteredUnits = computed(() => {
+  const rows = unitTab.value === "all" ? indexed.value : indexed.value.filter(row => bi(row.unit.type) === unitTab.value);
+  if (sortDir.value === "none") return rows;
+  const factor = sortDir.value === "asc" ? 1 : -1;
+  // 没有价格的排最后
+  return [...rows].sort((a, b) => (a.unit.price === null ? 1 : b.unit.price === null ? -1 : (a.unit.price - b.unit.price) * factor));
+});
+const visibleUnits = computed(() => (showAllUnits.value ? filteredUnits.value : filteredUnits.value.slice(0, UNITS_SHOWN)));
+function selectUnitTab(key: string) {
+  unitTab.value = key;
+  showAllUnits.value = false;
+}
+function toggleSort() {
+  sortDir.value = sortDir.value === "none" ? "asc" : sortDir.value === "asc" ? "desc" : "none";
+}
+
+const DIRECTIONS: Record<string, () => string> = {
+  N: () => tx("North"),
+  NE: () => tx("Northeast"),
+  E: () => tx("East"),
+  SE: () => tx("Southeast"),
+  S: () => tx("South"),
+  SW: () => tx("Southwest"),
+  W: () => tx("West"),
+  NW: () => tx("Northwest")
+};
+
+interface UnitColumn {
+  key: string;
+  label: string;
+  /** 样式类别 */
+  kind: string;
+  field?: BuildingUnitField;
+}
+const isFilled = (value: unknown) => value !== null && value !== undefined && value !== "";
+/** 整列都为空的列不显示；房号、户型一定显示 */
+const unitColumns = computed<UnitColumn[]>(() => {
+  const rows = indexed.value.map(row => row.unit);
+  const has = (pick: (unit: BuildingUnit) => unknown) => rows.some(unit => isFilled(pick(unit)));
+  const cols: UnitColumn[] = [
+    { key: "unit", label: tx("Apt"), kind: "unit" },
+    { key: "type", label: tx("Layout"), kind: "type" }
+  ];
+  if (has(unit => unit.sqft)) cols.push({ key: "sqft", label: tx("Size"), kind: "size" });
+  if (has(unit => unit.price)) cols.push({ key: "price", label: tx("Base rent"), kind: "rent" });
+  if (has(unit => unit.exposure.length)) cols.push({ key: "exposure", label: tx("Exposure"), kind: "text" });
+  if (has(unit => unit.floor)) cols.push({ key: "floor", label: tx("Floor"), kind: "text" });
+  if (has(unit => unit.availableFrom)) cols.push({ key: "available", label: tx("Available"), kind: "text" });
+  for (const field of props.building.unitFields ?? []) {
+    if (has(unit => unit.extra[field.key])) cols.push({ key: `extra.${field.key}`, label: bi(field.label), kind: "text", field });
+  }
+  return cols;
+});
+/** 已经过去的可入住日显示成“现在”（日期按纽约时区算在服务端和浏览器上可能差一天，所以只和 UTC 日期比） */
+const availableText = (date: string | null) => {
+  if (!date) return "";
+  return date <= new Date().toISOString().slice(0, 10) ? tx("Now") : date;
+};
+function unitCell(unit: BuildingUnit, col: UnitColumn): string {
+  switch (col.key) {
+    case "unit": return unit.unit;
+    case "type": return bi(unit.type);
+    case "sqft": return unit.sqft ? `${unit.sqft.toLocaleString("en-US")} ${tx("sq.ft.")}` : "";
+    case "price": return unit.price ? `$${unit.price.toLocaleString("en-US")}` : "";
+    case "exposure": return unit.exposure.map(direction => DIRECTIONS[direction]?.() ?? direction).join(" · ");
+    case "floor": return unit.floor === null ? "" : String(unit.floor);
+    case "available": return availableText(unit.availableFrom);
+  }
+  const field = col.field;
+  const value = field ? unit.extra[field.key] : null;
+  if (!field || !isFilled(value)) return "";
+  if (field.type === "bool") return value ? tx("Yes") : tx("No");
+  if (field.type === "number" && typeof value === "number") return value.toLocaleString("en-US");
+  if (field.type === "select") return bi(field.options?.find(option => option.value === value)?.label) || String(value);
+  return String(value);
+}
+/** 当前打开的单元户型图弹窗 */
+const unit_ = ref<BuildingUnit | null>(null);
+
 /** 咨询弹窗：二维码 / 电话 + 邮箱 */
 const panel = ref<"qr" | "call" | null>(null);
 /** 当前打开的户型图弹窗 */
