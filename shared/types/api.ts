@@ -304,3 +304,45 @@ export interface Collection {
   kind: "manual" | "rest";
   buildings: string[];
 }
+
+/** AI 助手记下的找房条件（后端逐项更新，官网显示成条件标签） */
+export interface ChatCriteria {
+  region?: string;
+  area?: string;
+  building?: string;
+  budgetMax?: number;
+  beds?: "studio" | "1" | "2" | "3+";
+  moveIn?: string;
+}
+
+/** POST /chat 的请求体 */
+export interface ChatInput {
+  /** 会话标识：首次为空，由后端在 session 事件里签发 */
+  sessionId?: string;
+  message: string;
+  locale: "en" | "zh";
+  /** 当前页面所在的地区 */
+  region?: string;
+  /** 正在看的楼盘 slug */
+  viewing?: string;
+  /** 访客在条件标签上去掉的项 */
+  drop?: (keyof ChatCriteria)[];
+  sourcePath: string;
+  sourceEnv: "production" | "staging";
+  /** 蜜罐 */
+  website?: string;
+}
+
+/**
+ * POST /chat 按 SSE 返回的事件。
+ * fallback：这一轮答不了（当天用量到上限、同时对话太多、模型不可用、会话太长），官网显示 CMS 里的固定回复和联系卡。
+ */
+export type ChatEvent =
+  | { event: "session"; data: { sessionId: string } }
+  | { event: "delta"; data: { text: string } }
+  | { event: "reset"; data: Record<string, never> }
+  | { event: "criteria"; data: { criteria: ChatCriteria } }
+  | { event: "buildings"; data: { slugs: string[] } }
+  | { event: "contact"; data: { region: string; reason: string } }
+  | { event: "fallback"; data: { reason: string } }
+  | { event: "done"; data: { truncated: boolean } };
