@@ -41,6 +41,12 @@
             <span v-if="photos.length > 1" class="bd-swipe-count" aria-live="polite">{{ swipeIndex + 1 }} / {{ photos.length }}</span>
           </div>
 
+          <!-- 视频或虚拟看房：楼盘填了链接才显示，新窗口打开（只认 https 链接） -->
+          <a v-if="tourUrl" class="bd-tour-link" :href="tourUrl" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+            {{ tx("Video / virtual tour") }}
+          </a>
+
           <div class="ld-head">
             <div class="ld-head-main">
               <p v-if="tag" class="eyebrow">{{ mk(tag, "tag") }}</p>
@@ -324,6 +330,7 @@ const photos = computed(() =>
   [cover(props.building) ? cover(props.building) + (edit.active.value ? cmsImageMark("building:cover") : "") : "", ...props.building.gallery.map((item, index) => item.url + (edit.active.value ? cmsImageMark(`building:gallery.${index}`) : ""))].filter(Boolean)
 );
 const shown = computed(() => photos.value.slice(0, 5));
+const tourUrl = computed(() => (/^https:\/\//i.test(props.building.video ?? "") ? props.building.video : ""));
 const viewer = ref<number | null>(null);
 // 手机相册：滑到第几张（按滚动位置换算）
 const swipeIndex = ref(0);
