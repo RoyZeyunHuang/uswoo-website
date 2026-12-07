@@ -68,6 +68,7 @@ on("help")                    // 区块是否展示（CMS 里 help.show 不为 f
 - **数据只读公开接口** `https://uswoo.com/api/uswoo/public/*`，用 `useApi()`；返回类型在 `shared/types/api.ts`，跟着后端的实际返回走，不要单方面修改。需要接口变化时让用户把需求提给后端同事。
 - **留资与联系方式都进线索收集**（CMS「新官网咨询」）：表单提交用 `useLeads().submitLead()`，楼盘页、房源页这类简短留资直接用 `<LeadForm>` / `<LeadDialog>`（带上来源和关联的楼盘、房源）；页面上新增电话、邮箱链接或二维码弹窗时，点击时调 `useLeads().trackContact()` 记一条匿名记录。页脚订阅不进咨询，用 `useLeads().subscribeNewsletter()` 进 Vectra「邮件营销」的受众（波士顿地区的页面进波士顿美窝，其余进纽约美窝，访客要点确认邮件）。不要用 `mailto:` 表单或第三方表单收集访客信息。
 - **AI 助手浮窗**（`app/components/AiChat.vue`）：回答来自后端的对话接口（`useChatStream()`，流式），模型、提示词、用量上限都在后端和 CMS，不要在这个仓库里写提示词、模型名或密钥，也不要在前端自己拼回答。后端随回答下发记下的找房条件、要展示的楼盘和联系卡；联系卡（`AiChatContact.vue`）里的联系方式取 CMS「全站通用」的 `contact`（可按地区配置），留资用 `<LeadForm source="ai">`。答不了时显示 CMS 的 `aiChat.reply`。需要助手多查一类资料或改回答方式时，把需求提给后端同事。
+- **访客的地区**（`app/composables/useRegionChoice.ts`）：看过或选过的地区记在浏览器里，之后打开不带地区的页面会自动换到该地区的同一类页面，所以导航右上角的地区和页面内容始终一致；选了「全部地区」就不再自动换。新访客会被请求一次浏览器定位，落在某个地区附近就替他选上（坐标暂时写在 `app/utils/regionCenters.ts`，新增地区时补上）。这些都只在浏览器里做，服务端输出不变。
 - **页面切换**：数据包按页面单独加载，页面之间有淡入淡出（`nuxt.config.ts` 的 `pageTransition`，样式在 `base.css`），等待时顶部有进度条。每个页面组件只能有一个根元素，否则过渡失效。链接在鼠标移上去或手指按下时才预取。只改 `?page=` 这类参数不会重新挂载页面，页面要自己监听参数变化。
 - **路由**：英文无前缀，中文在 `/zh`。分地区的页面在 `app/pages/[region]/`（地区首页是 `/{region}`），与不带地区的页面共用 `app/components/views/` 里的同一个组件。地区列表来自 `useRegions()`，不要在代码里写死地区。
 - **样式**：`app/assets/css/pages/<页面>.css` 由设计稿生成（`pnpm extract`），不要手改；补充样式写在同名的 `.extra.css`。所有选择器限定在 `.pg-<页面>` 之下。

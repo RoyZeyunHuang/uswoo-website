@@ -62,10 +62,10 @@ const switchLocalePath = useSwitchLocalePath();
 const route = useRoute();
 
 /**
- * 访客上次看的地区，只用来生成导航链接（看过芝加哥的 City Guide，再点 Listings 就直接到芝加哥的房源）。
+ * 访客上次看的地区，用来生成导航链接（看过芝加哥的 City Guide，再点 Listings 就直接到芝加哥的房源）。
  * 记在浏览器本地、挂载后才读取：服务端输出的页面里永远是不带地区的汇总页链接，整页仍可缓存。
+ * 记住的地区、自动换到该地区、新访客按定位选地区的规则都在 useRegionChoice。
  */
-const REGION_KEY = "uswoo_region";
 const lastRegion = ref<string | null>(null);
 
 
@@ -87,51 +87,22 @@ const routeRegion = computed(() => (typeof route.params.region === "string" ? ro
 /** 当前地区：分地区的页面以网址为准，其他页面用访客上次的选择（挂载后才知道） */
 const activeRegion = computed(() => regions.value.find(region => region.slug === (routeRegion.value ?? lastRegion.value)) ?? null);
 
-/** 路由名（去掉语言后缀）→ 分地区的页面类型；不在表里的页面（文章、房源详情页等）没有地区版本 */
-const REGIONAL_ROUTES: Record<string, RegionalPage> = {
-  index: "home",
-  region: "home",
-  services: "services",
-  "region-services": "services",
-  "city-guides": "city-guide",
-  "region-city-guide": "city-guide",
-  listings: "listings",
-  "region-listings": "listings",
-  press: "press",
-  "region-press": "press",
-  partners: "partners",
-  "region-partners": "partners",
-  about: "about",
-  "region-about": "about",
-  contact: "contact",
-  "region-contact": "contact"
-};
 /** 选了某个地区后要去的地址：当前是分地区的页面就换到那个地区的同一类页面，否则留在原地 */
 function regionTarget(slug: string | null) {
-  const page = REGIONAL_ROUTES[String(route.name ?? "").replace(/___[a-z]+$/, "")];
+  const page = regionalPageOf(route.name);
   return page ? localePath(regionPath(page, slug)) : route.fullPath;
 }
 function pickRegion(slug: string | null) {
   regionOpen.value = false;
   open.value = false;
   lastRegion.value = slug;
-  try {
-    if (slug) localStorage.setItem(REGION_KEY, slug);
-    else localStorage.removeItem(REGION_KEY);
-  } catch {
-    // 浏览器禁用了本地存储：这次的选择只在当前页面有效
-  }
+  // 选「全部地区」也要记下来：之后不再自动换到某个地区（见 useRegionChoice）
+  saveRegion(slug);
 }
 
 onMounted(() => {
-  try {
-    const current = typeof route.params.region === "string" ? route.params.region : "";
-    if (/^[a-z-]{2,40}$/.test(current)) localStorage.setItem(REGION_KEY, current);
-    const saved = localStorage.getItem(REGION_KEY);
-    if (saved && /^[a-z-]{2,40}$/.test(saved)) lastRegion.value = saved;
-  } catch {
-    // 浏览器禁用了本地存储：保持汇总页链接
-  }
+  // 网址里有地区就以它为准（并由 useRegionChoice 记下），否则用记住的选择
+  lastRegion.value = routeRegion.value ?? savedRegion();
 });
 
 const el = ref<HTMLElement | null>(null);
