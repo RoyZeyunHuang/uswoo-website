@@ -9,9 +9,9 @@
 </template>
 
 <script setup lang="ts">
-// 联系二维码：图片和说明在 CMS「全站通用」的 contact.qrs 里（全站一份，不随地区变化）
+// 联系二维码：图片和说明在 CMS「全站通用」的 contact.qrs 里；地区页取该地区自己的（没单独设置就用全站默认）
 const { tx } = useTx();
-const { c, img, list } = await useSite({ global: true });
+const { c, img, list } = await useSite();
 </script>
 
 <style scoped>

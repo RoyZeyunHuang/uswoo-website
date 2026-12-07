@@ -215,3 +215,59 @@
   .pg.pg-contact .ct-3 .contact-direct-block .cqr-ph { width: 76px; height: 76px; padding: 0; border: 1px solid var(--line); }
   .pg.pg-contact .ct-3 .contact-direct-block .cqr .cqr-label { color: var(--ink-soft); font-size: 11px; }
 }
+
+/* 联系页：地区选择（城市药丸）与营销邮件同意勾选 */
+.pg.pg-contact .contact-regions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 28px;
+}
+.pg.pg-contact .cr-label {
+  flex: 0 0 100%;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a857e;
+}
+.pg.pg-contact .cr-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid #e0dcd6;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.pg.pg-contact .cr-pill:hover {
+  border-color: #1a1a1a;
+}
+.pg.pg-contact .cr-pill.on {
+  background: #1a1a1a;
+  border-color: #1a1a1a;
+  color: #fff;
+}
+.pg.pg-contact .cf-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #55514b;
+  cursor: pointer;
+}
+.pg.pg-contact .cf-consent input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: #1a1a1a;
+}

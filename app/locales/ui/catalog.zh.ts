@@ -29,6 +29,8 @@ export default {
   "Clear all": "全部清除",
   "Show {n} buildings": "查看 {n} 栋楼盘",
   "Apply": "应用",
+  "Choose your city": "选择城市",
+  "I agree to receive marketing emails from USWOO — promotions, new deals and listing briefings. You can unsubscribe at any time.": "我同意接收美窝的营销邮件，包括优惠活动、新房源动态和房源简报，可随时退订。",
   "Pagination": "分页",
   "Previous page": "上一页",
   "Next page": "下一页",
