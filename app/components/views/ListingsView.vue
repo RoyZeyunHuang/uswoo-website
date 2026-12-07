@@ -99,7 +99,7 @@
               </div>
               <div class="ls-ffoot">
                 <button type="button" class="ls-freset" :disabled="!activeCount" @click="resetFilters">{{ tx("Clear all") }}<svg class="ls-ficon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 5v4h4M4 13a8 8 0 0 0 14 4M20 19v-4h-4" /></svg></button>
-                <button type="button" class="ls-fshow" @click="applyFilters">{{ regionChanged ? tx("Apply") : tx("Show {n} buildings").replace("{n}", String(shownBuildings.length)) }}<svg class="ls-ficon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg></button>
+                <button type="button" class="ls-fshow" @click="applyFilters">{{ regionChanged ? tx("Apply") : tx("Show {n} buildings").replace("{n}", String(shownTotal)) }}<svg class="ls-ficon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg></button>
               </div>
             </div>
             </div>
@@ -120,7 +120,7 @@
       <section class="ls-grid-sec">
         <div class="wrap">
           <!-- 独家楼盘：内容在 CMS 的 buildings 里；「全部」页显示所有，地区页只显示该地区的 -->
-          <div v-for="group in groups" :key="group.key" class="ls-dev" :class="`ls-dev-${group.key}`">
+          <div v-for="group in groups" :key="group.key" class="ls-dev" :class="[`ls-dev-${group.key}`, { 'ls-loading': loading }]" :aria-busy="loading">
             <p class="eyebrow">{{ group.title }}</p>
             <div v-if="group.soon" class="ls-dev-grid">
               <div v-for="n in 3" :key="n" class="ls-dev-card ls-dev-soon" aria-hidden="true">
@@ -131,7 +131,7 @@
               </div>
             </div>
             <div v-else class="ls-dev-grid">
-              <NuxtLink v-for="item in visibleItems(group)" :key="item.slug" class="ls-dev-card" :to="localePath(`/listings/building/${item.slug}`)">
+              <NuxtLink v-for="item in group.items" :key="item.slug" class="ls-dev-card" :to="localePath(`/listings/building/${item.slug}`)">
                 <div class="ls-dev-media">
                   <video v-if="modelRoomVideo(item)" :src="modelRoomVideo(item)" :poster="cover(item)" autoplay muted loop playsinline preload="metadata" />
                   <img v-else-if="cover(item)" :src="cover(item)" :alt="text(item, 'name')" :style="item.position ? { objectPosition: item.position } : undefined" loading="lazy" />
@@ -148,14 +148,14 @@
                 </div>
               </NuxtLink>
             </div>
-            <!-- 公寓合集楼盘多（波士顿近九百栋），分页展示；页码在网址 ?page= 里，可分享、可收录 -->
-            <nav v-if="group.key === 'collection' && pageCount(group) > 1" class="ls-pager" :aria-label="tx('Pagination')">
+            <!-- 公寓合集楼盘多（波士顿近九百栋），由后端分页，一次只取一页；页码在网址 ?page= 里，可分享、可收录 -->
+            <nav v-if="group.key === 'collection' && pageCount > 1" class="ls-pager" :aria-label="tx('Pagination')">
               <button type="button" class="ls-pg" :disabled="page <= 1" :aria-label="tx('Previous page')" @click="goPage(page - 1)">‹</button>
-              <template v-for="n in pageWindow(group)" :key="n">
+              <template v-for="(n, slot) in pageWindow" :key="`${slot}-${n}`">
                 <span v-if="n === 0" class="ls-pg-gap" aria-hidden="true">…</span>
                 <button v-else type="button" class="ls-pg" :class="{ on: n === page }" :aria-current="n === page ? 'page' : undefined" @click="goPage(n)">{{ n }}</button>
               </template>
-              <button type="button" class="ls-pg" :disabled="page >= pageCount(group)" :aria-label="tx('Next page')" @click="goPage(page + 1)">›</button>
+              <button type="button" class="ls-pg" :disabled="page >= pageCount" :aria-label="tx('Next page')" @click="goPage(page + 1)">›</button>
             </nav>
             <p v-if="!group.items.length && groups.length === 1" class="ls-empty" style="display: block">{{ tx("No buildings match these filters.") }}</p>
           </div>
@@ -173,7 +173,7 @@
           </div>
 
           <!-- 列表页只展示合作的大楼 / 开发商；具体房源在点进楼盘之后 -->
-          <p v-if="!buildings.length && !placeholders" id="lsEmpty" class="ls-empty" style="display: block">{{ c("empty") }}</p>
+          <p v-if="!total && !placeholders" id="lsEmpty" class="ls-empty" style="display: block">{{ c("empty") }}</p>
           <p class="ls-note">{{ c("disclaimer") }}</p>
         </div>
       </section>
@@ -199,7 +199,8 @@
 <script setup lang="ts">
 import "~/assets/css/pages/listings.css";
 import "~/assets/css/pages/listings.extra.css";
-import type { BuildingRef } from "~/composables/useBuildings";
+import type { BuildingBrowse } from "~~/shared/types/api";
+import type { BuildingCardRef } from "~/composables/useBuildings";
 
 /** 房源列表：/listings（全部地区）与 /{region}/listings（单个地区）共用。 */
 const props = defineProps<{ region?: string }>();
@@ -208,18 +209,32 @@ const { region, regions } = await useRegion(props.region);
 const { tx, bi, isZh } = useTx();
 const localePath = useLocalePath();
 const absoluteUrl = useAbsoluteUrl();
+const api = useApi();
+const route = useRoute();
+const router = useRouter();
 // 页面上的固定文案：地区页用该地区的版本（没有单独配置的部分沿用全站默认）
 const { c, on } = await usePageContent("listings", props.region);
-const { text, cover, price: priceOf, maxBeds, maxBaths } = await useBuildingFields();
+const { text, cover } = await useBuildingFields();
 const no = useBlockNumbers(["cta"] as const, on);
 
-// 独家楼盘：可以在 CMS 里整体隐藏（buildings.show）；「全部」页显示所有楼盘（含标了 regionOnly 的，让三类都有示意房源），地区页只显示该地区的
-const allBuildings = await useBuildings(props.region);
+// 楼盘由后端筛选、分组、分页（GET /buildings?view=browse），这里一次只拿一页卡片和筛选面板要的统计。
+// 「全部」页显示所有楼盘（含标了 regionOnly 的，让三类都有示意房源），地区页只显示该地区的。
+const PAGE_SIZE = 24;
+const pageFromRoute = () => Math.max(1, Math.floor(Number(route.query.page)) || 1);
+const page = ref(pageFromRoute());
+// 首次渲染（服务端）不带筛选条件。数据的键里带页码：页面数据包按路径缓存、不分 ?page=，键对不上时浏览器会自己重新取
+const first = await useAsyncData(`building-browse:${props.region ?? ""}:${page.value}`, () => fetchBuildingBrowse(api, { region: props.region, page: page.value, pageSize: PAGE_SIZE }));
+// 取不到时不渲染一个没有楼盘的空页面
+if (first.error.value || !first.data.value) throw createError({ statusCode: 503, statusMessage: "Content unavailable", fatal: true });
+const result = shallowRef<BuildingBrowse>(first.data.value);
+const loading = ref(false);
 const filterAreas = await useFilterAreas(props.region);
 const filterAmenities = await useFilterAmenities();
-const collections = await useCollections(props.region);
-const buildings = computed(() => (on("buildings") ? (props.region ? buildingsFor(allBuildings.value, props.region) : allBuildings.value) : []));
-const placeholders = computed(() => Boolean(props.region) && on("buildings") && !buildings.value.length);
+// 独家楼盘可以在 CMS 里整体隐藏（buildings.show）
+const facets = computed(() => result.value.facets);
+/** 这个页面（筛选前）一共有多少栋楼 */
+const total = computed(() => (on("buildings") ? facets.value.total : 0));
+const placeholders = computed(() => Boolean(props.region) && on("buildings") && !total.value);
 // 手机上的筛选面板：价格区间、户型在当前列表里再筛一遍（城市是各自的网址）
 const filterOpen = ref(false);
 // 面板里选的城市先放在这里，点「应用」才跳转
@@ -243,7 +258,7 @@ const fmt = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 // 价格区间：范围取当前列表里楼盘起租价的最低到最高（向外取整到 500），滑块和柱状图都用它；没有楼盘标价时不显示柱子
 const HIST_BARS = 24;
-const prices = computed(() => buildings.value.map(priceOf).filter(value => value > 0));
+const prices = computed(() => (on("buildings") ? facets.value.prices : []));
 const priceBounds = computed<[number, number]>(() => {
   if (!prices.value.length) return [0, 500];
   const lo = Math.floor(Math.min(...prices.value) / 500) * 500;
@@ -252,8 +267,9 @@ const priceBounds = computed<[number, number]>(() => {
 });
 const priceMin = ref(priceBounds.value[0]);
 const priceMax = ref(priceBounds.value[1]);
-// 换城市时楼盘变了，价格范围跟着重置
-watch(priceBounds, ([lo, hi]) => {
+// 价格范围变了（楼盘有增减）时跟着重置；每次取数都会得到一份新的统计，数值没变就不动访客选好的区间
+watch(priceBounds, ([lo, hi], [oldLo, oldHi]) => {
+  if (lo === oldLo && hi === oldHi) return;
   priceMin.value = lo;
   priceMax.value = hi;
 });
@@ -273,8 +289,8 @@ const histogram = computed(() => {
 
 // 房间：0 = 不限，N = 至少 N；上限取当前列表里最大的值
 const ROOM_ROWS = computed(() => [
-  { key: "beds" as const, label: "Bedrooms", max: Math.max(1, ...buildings.value.map(maxBeds)) },
-  { key: "baths" as const, label: "Bathrooms", max: Math.max(1, ...buildings.value.map(maxBaths)) }
+  { key: "beds" as const, label: "Bedrooms", max: Math.max(1, Math.floor(facets.value.maxBeds)) },
+  { key: "baths" as const, label: "Bathrooms", max: Math.max(1, Math.floor(facets.value.maxBaths)) }
 ]);
 const rooms = reactive({ beds: 0, baths: 0 });
 
@@ -306,22 +322,55 @@ const resetFilters = () => {
 const areaOptions = computed(() => filterAreas.value.map(item => item.name.en));
 const areaSplit = computed(() => filterAreas.value.filter(item => item.groupBreak).map(item => item.name.en));
 const area = ref("");
-const shownBuildings = computed(() =>
-  buildings.value.filter((item) => {
-    if (area.value && item.area !== area.value) return false;
-    const price = priceOf(item);
-    if (price && (price < priceMin.value || price > priceMax.value)) return false;
-    if (maxBeds(item) < rooms.beds || maxBaths(item) < rooms.baths) return false;
-    return amenities.value.every(label => AMENITY_OPTIONS.value.find(option => option.label === label)?.keys.some(key => item.amenityKeys.includes(key)));
-  })
-);
-// 房源分三类：独家（楼盘打开 exclusive）/ 本季热门 / 公寓合集，标题在 CMS 的页面文案 collections 里。
-// 热门由楼盘分组实体决定：popular 分组按后台顺序列出成员，其余楼盘放进“其余”类型的分组。
+const priceFiltered = computed(() => priceMin.value > priceBounds.value[0] || priceMax.value < priceBounds.value[1]);
+/** 发给后端的筛选条件（不含页码）。起租价没有标价的楼盘不受价格筛选影响，卧室、卫生间是“至少”，设施每一项都要有 */
+const filterQuery = computed(() => ({
+  region: props.region,
+  area: area.value || undefined,
+  priceMin: priceMin.value > priceBounds.value[0] ? priceMin.value : undefined,
+  priceMax: priceMax.value < priceBounds.value[1] ? priceMax.value : undefined,
+  beds: rooms.beds || undefined,
+  baths: rooms.baths || undefined,
+  amenities: amenities.value.map(label => AMENITY_OPTIONS.value.find(option => option.label === label)?.keys ?? []).filter(keys => keys.length)
+}));
+// 取数：只保留最后一次请求的结果；取的过程中旧卡片留在原处（变淡），不闪成空白。失败时保持现状
+let requestNo = 0;
+async function load() {
+  const mine = ++requestNo;
+  loading.value = true;
+  try {
+    const next = await fetchBuildingBrowse(api, { ...filterQuery.value, page: page.value, pageSize: PAGE_SIZE });
+    if (mine !== requestNo) return;
+    result.value = next;
+    // 页码超出范围时后端给最后一页
+    page.value = next.collection.page;
+  } catch {
+    // 留着上一次的结果
+  } finally {
+    if (mine === requestNo) loading.value = false;
+  }
+}
+// 改筛选条件：回到第 1 页；拖动价格滑块时会连续变化，停下来再取
+let timer: ReturnType<typeof setTimeout> | undefined;
+// 比较的是条件的内容：每次取数后统计会换一份新对象，条件本身没变就不该再取
+watch(() => JSON.stringify(filterQuery.value), () => {
+  clearTimeout(timer);
+  loading.value = true;
+  timer = setTimeout(() => {
+    if (page.value !== 1) setPageQuery(1);
+    page.value = 1;
+    load();
+  }, 250);
+});
+onBeforeUnmount(() => clearTimeout(timer));
+/** 符合条件的楼盘数（筛选面板按钮上的“显示 N 栋”） */
+const shownTotal = computed(() => (on("buildings") ? result.value.total : 0));
+
+// 房源分三类：独家（楼盘打开 exclusive）/ 本季热门 / 公寓合集，标题在 CMS 的页面文案 collections 里；分组在后端做。
 // 当前列表里有独家楼盘才有「独家」这一组；还没有楼盘的城市，另两类下面各放「即将上线」占位卡片（soon）。
-interface Group { key: string; title: string; items: BuildingRef[]; soon?: boolean }
-const hasExclusive = computed(() => buildings.value.some(item => item.exclusive));
-// 有 CRM 订单的地区由后台每晚自动排名，写在 popular-<地区> 分组里，优先用它；没有的地区用全站手动的 popular
-const popularOrder = computed(() => (collections.value.find(item => item.key.startsWith("popular-")) ?? collections.value.find(item => item.key === "popular"))?.buildings ?? []);
+interface Group { key: string; title: string; items: BuildingCardRef[]; soon?: boolean }
+const hasExclusive = computed(() => on("buildings") && facets.value.hasExclusive);
+const refs = (items: BuildingBrowse["exclusive"]): BuildingCardRef[] => items.map(item => ({ ...item, position: item.coverPosition }));
 const groups = computed<Group[]>(() => {
   if (placeholders.value && !hasExclusive.value) {
     return [
@@ -329,52 +378,47 @@ const groups = computed<Group[]>(() => {
       { key: "collection", title: c("collections.collection.title"), items: [], soon: true }
     ];
   }
-  if (!buildings.value.length) return [];
-  const shown = shownBuildings.value;
-  const popular = popularOrder.value.map(slug => shown.find(item => item.slug === slug)).filter((item): item is BuildingRef => Boolean(item));
+  if (!total.value) return [];
   const sets: Group[] = [
-    ...(hasExclusive.value ? [{ key: "exclusive", title: c("collections.exclusive.title"), items: shown.filter(item => item.exclusive) }] : []),
-    { key: "popular", title: c("collections.popular.title"), items: popular },
-    { key: "collection", title: c("collections.collection.title"), items: shown.filter(item => !(hasExclusive.value && item.exclusive) && !popularOrder.value.includes(item.slug)) }
+    ...(hasExclusive.value ? [{ key: "exclusive", title: c("collections.exclusive.title"), items: refs(result.value.exclusive) }] : []),
+    { key: "popular", title: c("collections.popular.title"), items: refs(result.value.popular) },
+    { key: "collection", title: c("collections.collection.title"), items: refs(result.value.collection.list) }
   ];
   // 没筛选时，空的 Popular / Collection 也保留标题，下面放「即将上线」占位卡片，三类（或两类）结构始终完整
-  const filtering = Boolean(area.value) || amenities.value.length > 0 || rooms.beds > 0 || rooms.baths > 0 || priceMin.value > priceBounds.value[0] || priceMax.value < priceBounds.value[1];
+  const filtering = Boolean(area.value) || amenities.value.length > 0 || rooms.beds > 0 || rooms.baths > 0 || priceFiltered.value;
   return sets.filter(set => set.items.length || (!filtering && set.key !== "exclusive")).map(set => (set.items.length ? set : { ...set, soon: true }));
 });
-// 分页：只给「公寓合集」这一组分页（独家、热门本来就少）；换筛选条件回到第 1 页
-const PAGE_SIZE = 24;
-const route = useRoute();
-const router = useRouter();
-const page = ref(Math.max(1, Math.floor(Number(route.query.page)) || 1));
-watch(shownBuildings, () => {
-  if (page.value !== 1) goPage(1, false);
-});
-const pageCount = (group: Group) => Math.max(1, Math.ceil(group.items.length / PAGE_SIZE));
-const visibleItems = (group: Group) => {
-  if (group.key !== "collection") return group.items;
-  const current = Math.min(page.value, pageCount(group));
-  return group.items.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-};
+// 分页：只给「公寓合集」这一组分页（独家、热门本来就少）
+const pageCount = computed(() => Math.max(1, Math.ceil(result.value.collection.total / result.value.collection.pageSize)));
 /** 页码条：首页、末页和当前页前后各一页，中间用 0 表示省略号 */
-const pageWindow = (group: Group) => {
-  const total = pageCount(group);
-  const keep = new Set([1, total, page.value - 1, page.value, page.value + 1]);
+const pageWindow = computed(() => {
+  const keep = new Set([1, pageCount.value, page.value - 1, page.value, page.value + 1]);
   const out: number[] = [];
-  for (let n = 1; n <= total; n++) {
+  for (let n = 1; n <= pageCount.value; n++) {
     if (!keep.has(n)) continue;
     if (out.length && n - out[out.length - 1]! > 1) out.push(0);
     out.push(n);
   }
   return out;
-};
-function goPage(n: number, scroll = true) {
+});
+const setPageQuery = (n: number) => router.replace({ query: { ...route.query, page: n > 1 ? String(n) : undefined } });
+async function goPage(n: number) {
+  if (n === page.value || n < 1 || n > pageCount.value) return;
   page.value = n;
-  router.replace({ query: { ...route.query, page: n > 1 ? String(n) : undefined } });
-  if (scroll && import.meta.client) document.querySelector(".ls-dev-collection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  setPageQuery(n);
+  await load();
+  document.querySelector(".ls-dev-collection")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+// 浏览器前进、后退改了网址里的页码时跟着取
+watch(() => route.query.page, () => {
+  const n = pageFromRoute();
+  if (n === page.value) return;
+  page.value = n;
+  load();
+});
 
 /** 独家楼盘卡片的 AI Model Room 视频：楼盘的 video（视频地址），没填就显示封面图 */
-const modelRoomVideo = (item: BuildingRef) => item.video.trim();
+const modelRoomVideo = (item: BuildingCardRef) => item.video.trim();
 const regionLabel = (slug: string) => {
   const item = regions.value.find(entry => entry.slug === slug);
   return item ? bi(item.name) : "";
@@ -396,7 +440,7 @@ usePageSeo(() => {
     description: region.value ? c("seo.regionDescription").replace("{region}", name) : c("seo.description"),
     keywords: c("seo.keywords"),
     // 还没有房源的地区页只有一句占位说明，不让搜索引擎收录
-    noindex: Boolean(region.value) && !buildings.value.length,
+    noindex: Boolean(region.value) && !total.value,
     jsonLd
   };
 });

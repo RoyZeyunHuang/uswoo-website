@@ -31,10 +31,11 @@
           <button v-for="i in list('aiChat.examples')" :key="i" type="button" @click="sendExample(i)">{{ c(`aiChat.examples.${i}`) }}</button>
         </div>
         <template v-for="(m, i) in messages" :key="i">
-          <div v-if="m.kind === 'cards'" class="ai-cards">
+          <!-- 卡片资料是收到标识后才取的：取到之前这一块先不画 -->
+          <div v-if="m.kind === 'cards'" v-show="cardsFor(m.slugs).length" class="ai-cards">
             <div class="ai-cards-head">
-              <strong>{{ m.slugs.length === 1 ? tx("1 building") : fill(tx("{n} buildings"), { n: String(m.slugs.length) }) }}</strong>
-              <span v-if="m.slugs.length > 1">
+              <strong>{{ cardsFor(m.slugs).length === 1 ? tx("1 building") : fill(tx("{n} buildings"), { n: String(cardsFor(m.slugs).length) }) }}</strong>
+              <span v-if="cardsFor(m.slugs).length > 1">
                 <button type="button" class="ai-arrow prev" :aria-label="tx('Previous')" @click="slide(-1, $event)">‹</button>
                 <button type="button" class="ai-arrow next" :aria-label="tx('Next')" @click="slide(1, $event)">›</button>
               </span>
@@ -111,16 +112,30 @@ const fill = (template: string, values: Record<string, string>) => template.repl
 const cityName = (slug: string) => bi(regions.value.find(item => item.slug === slug)?.name) || slug;
 const bedLabel = (b: NonNullable<ChatCriteria["beds"]>) => (b === "studio" ? tx("Studio") : b === "1" ? tx("1 bedroom") : b === "2" ? tx("2 bedrooms") : tx("3+ bedrooms"));
 
-// ——— 楼盘卡片：后端只给 slug，名称、图片、起租价用官网已有的楼盘数据 ———
-const allBuildings = await useBuildings();
+// ——— 楼盘卡片：后端只给 slug，名称、图片、起租价在对话里出现时才按标识去取（浮窗在每个页面上，不能预先带着全部楼盘） ———
 const { text: buildingText, cover, price: buildingPrice, amenityNames } = await useBuildingFields();
+const chatApi = useApi();
+const known = reactive(new Map<string, BuildingCardRef>());
+const asked = new Set<string>();
+async function loadBuildings(slugs: string[]) {
+  const missing = slugs.filter(slug => slug && !asked.has(slug));
+  if (!missing.length) return;
+  missing.forEach(slug => asked.add(slug));
+  try {
+    for (const item of await fetchBuildingCards(chatApi, missing)) known.set(item.slug, item);
+    scrollDown();
+  } catch {
+    // 取不到时这几栋楼不画卡片；下次再提到时重试
+    missing.forEach(slug => asked.delete(slug));
+  }
+}
 const buildingName = (slug: string) => {
-  const item = allBuildings.value.find(b => b.slug === slug);
+  const item = known.get(slug);
   return item ? buildingText(item, "name") : "";
 };
 function cardsFor(slugs: string[]) {
   return slugs
-    .map(slug => allBuildings.value.find(b => b.slug === slug))
+    .map(slug => known.get(slug))
     .filter((item): item is NonNullable<typeof item> => !!item)
     .map(item => ({
       slug: item.slug,
@@ -246,13 +261,20 @@ async function send(input: string) {
         if (ev.event === "session") sessionId = ev.data.sessionId;
         else if (ev.event === "delta") answer.text += ev.data.text;
         else if (ev.event === "reset") answer.text = "";
-        else if (ev.event === "criteria") criteria.value = ev.data.criteria ?? {};
+        else if (ev.event === "criteria") {
+          criteria.value = ev.data.criteria ?? {};
+          // 条件里记下的楼盘要显示名称
+          if (criteria.value.building) void loadBuildings([criteria.value.building]);
+        }
         else if (ev.event === "buildings") {
           // 和上一组卡片一样就不重复画（连着追问同一栋楼时）
           const previous = [...messages.value].reverse().find((m): m is Extract<Msg, { kind: "cards" }> => m.kind === "cards");
           // 正在看的这栋楼不用再画成卡片
-          const slugs = ev.data.slugs.filter(slug => allBuildings.value.some(b => b.slug === slug) && !(viewingOn.value && viewing.value?.slug === slug));
-          if (slugs.length && previous?.slugs.join() !== slugs.join()) messages.value.push({ kind: "cards", slugs });
+          const slugs = ev.data.slugs.filter(slug => !(viewingOn.value && viewing.value?.slug === slug));
+          if (slugs.length && previous?.slugs.join() !== slugs.join()) {
+            messages.value.push({ kind: "cards", slugs });
+            void loadBuildings(slugs);
+          }
         } else if (ev.event === "contact") messages.value.push({ kind: "contact", region: contactRegion(ev.data.region), reason: ev.data.reason });
         else if (ev.event === "fallback") failed = ev.data.reason;
         scrollDown();

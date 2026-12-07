@@ -32,6 +32,8 @@ export default defineNuxtConfig({
   },
 
   app: {
+    // 页面切换：旧页面淡出、新页面淡入（样式在 base.css 的 .page-*）
+    pageTransition: { name: "page", mode: "out-in" },
     head: {
       meta: [
         { charset: "utf-8" },
@@ -49,6 +51,14 @@ export default defineNuxtConfig({
   },
 
   typescript: { strict: true },
+
+  experimental: {
+    defaults: {
+      // 链接不在出现在屏幕上时就预取（导航、地区菜单、楼盘卡片加起来几十个，会同时下载、互相抢带宽），
+      // 改成鼠标移上去或手指按下时才预取：点击前的一两百毫秒正好用来取下一页的数据
+      nuxtLink: { prefetchOn: { visibility: false, interaction: true } }
+    }
+  },
 
   // 页面缓存（只在构建产物里生效，本地开发不缓存）：整页输出不含访客相关内容，可以直接缓存。
   // 时长只是兜底——CMS 保存内容后后端会通知 /_site/revalidate 立即清空缓存。

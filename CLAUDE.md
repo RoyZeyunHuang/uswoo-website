@@ -40,7 +40,7 @@ on("help")                    // 区块是否展示（CMS 里 help.show 不为 f
 
 - **首页区块底色自动交替**：首屏之后的区块按实际展示的顺序白底（`band-paper`）、浅灰底（`band-raised`）交替，用 `HomeView.vue` 里的 `band(区块键)`，不要给区块写死底色类名。新增区块时把它的键加进 `BLOCKS`。
 - **楼盘和成条的记录是实体，不在页面 JSON 里**：楼盘、街区、设施、楼盘分组、开发商、办公室在 CMS 里各有自己的管理页（「新官网楼盘」以及同组的几个页面），逐条新建、编辑、发布，官网读它们各自的公开接口，返回类型在 `shared/types/api.ts`：
-  - 楼盘：`useBuildings(地区?)`（`/buildings`）取列表，`buildingsFor(全部楼盘, 地区)` 决定某个页面展示哪些（标了 `regionOnly` 的只在所属地区出现），卡片和筛选用的值用 `useBuildingFields()`。户型、起租价、最多卧室和卫浴由后端按户型算好，户型可以跟随内部房源自动更新；独家、Hi City、街区、设施、SEO 都是楼盘自己的字段。示例楼盘（`isSample`）照常展示但不被收录。改过网址的楼盘，旧网址由接口给出 `redirect`，页面 301 过去。
+  - 楼盘（`app/composables/useBuildings.ts`）：楼盘有九百多栋，**每个页面只取自己要展示的，不要取全部楼盘**。房源页用 `fetchBuildingBrowse()`（`/buildings?view=browse`），筛选、分组（独家 / 本季热门 / 公寓合集）和翻页都由后端做，一次只拿一页卡片；首页精选、详情页的“更多楼盘”用 `useBuildingCards({ region, limit, exclude })`；AI 助手用 `fetchBuildingCards()` 按标识取；楼盘详情页单独取这一栋的完整资料（`/buildings/{slug}`）。卡片用的值用 `useBuildingFields()`。户型、起租价、最多卧室和卫浴由后端按户型算好，户型可以跟随内部房源自动更新；独家、Hi City、街区、设施、SEO 都是楼盘自己的字段。示例楼盘（`isSample`）照常展示但不被收录。改过网址的楼盘，旧网址由接口给出 `redirect`，页面 301 过去。房源页要新增筛选条件时，把需求提给后端同事。
   - 其他实体在 `app/composables/useEntities.ts`：房源页街区筛选 `useFilterAreas(地区)`（`/areas`），设施筛选 `useFilterAmenities()`（`/amenities`，按楼盘的 `amenityKeys` 匹配），分组 `useCollections(地区?)`（`/collections`），Partners 页 logo 墙 `useDevelopers()`（`/developers`），页脚办公室 `useFooterOffices()`（`/offices`）。城市指南的片区卡片也读 `/areas`。
   - 这些内容不要再写回页面 JSON 或代码里的列表；新增楼盘直接在 CMS 里录，也可以按上面的分工先把资料写在代码里，由负责人这边录入。需要实体增加字段时，把需求提给后端同事。
   - CMS 里的楼盘编辑抽屉有实时预览，用的是 `app/pages/cms-preview.vue`（只渲染编辑器送来的草稿，不读接口，不收录）；`BuildingView` 在编辑状态下给楼盘字段带标记，改楼盘页时保留这些标记。
@@ -68,6 +68,7 @@ on("help")                    // 区块是否展示（CMS 里 help.show 不为 f
 - **数据只读公开接口** `https://uswoo.com/api/uswoo/public/*`，用 `useApi()`；返回类型在 `shared/types/api.ts`，跟着后端的实际返回走，不要单方面修改。需要接口变化时让用户把需求提给后端同事。
 - **留资与联系方式都进线索收集**（CMS「新官网咨询」）：表单提交用 `useLeads().submitLead()`，楼盘页、房源页这类简短留资直接用 `<LeadForm>` / `<LeadDialog>`（带上来源和关联的楼盘、房源）；页面上新增电话、邮箱链接或二维码弹窗时，点击时调 `useLeads().trackContact()` 记一条匿名记录。页脚订阅不进咨询，用 `useLeads().subscribeNewsletter()` 进 Vectra「邮件营销」的受众（波士顿地区的页面进波士顿美窝，其余进纽约美窝，访客要点确认邮件）。不要用 `mailto:` 表单或第三方表单收集访客信息。
 - **AI 助手浮窗**（`app/components/AiChat.vue`）：回答来自后端的对话接口（`useChatStream()`，流式），模型、提示词、用量上限都在后端和 CMS，不要在这个仓库里写提示词、模型名或密钥，也不要在前端自己拼回答。后端随回答下发记下的找房条件、要展示的楼盘和联系卡；联系卡（`AiChatContact.vue`）里的联系方式取 CMS「全站通用」的 `contact`（可按地区配置），留资用 `<LeadForm source="ai">`。答不了时显示 CMS 的 `aiChat.reply`。需要助手多查一类资料或改回答方式时，把需求提给后端同事。
+- **页面切换**：数据包按页面单独加载，页面之间有淡入淡出（`nuxt.config.ts` 的 `pageTransition`，样式在 `base.css`），等待时顶部有进度条。每个页面组件只能有一个根元素，否则过渡失效。链接在鼠标移上去或手指按下时才预取。只改 `?page=` 这类参数不会重新挂载页面，页面要自己监听参数变化。
 - **路由**：英文无前缀，中文在 `/zh`。分地区的页面在 `app/pages/[region]/`（地区首页是 `/{region}`），与不带地区的页面共用 `app/components/views/` 里的同一个组件。地区列表来自 `useRegions()`，不要在代码里写死地区。
 - **样式**：`app/assets/css/pages/<页面>.css` 由设计稿生成（`pnpm extract`），不要手改；补充样式写在同名的 `.extra.css`。所有选择器限定在 `.pg-<页面>` 之下。
 - **SEO**：每个页面调用一次 `usePageSeo()`，标题、描述、关键词取自该页面在 CMS 里的 `seo` 字段。

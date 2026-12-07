@@ -195,7 +195,7 @@ const statValues = computed(() => list("about.stats").map(index => Number(raw(`a
 const regions = await useRegions();
 // 精选区展示独家楼盘（楼盘实体）；地区首页只展示本地区的，最多三栋
 const { c: lc, on: lOn } = await usePageContent("listings", props.region);
-const allBuildings = await useBuildings(props.region);
+const topBuildings = await useBuildingCards({ region: props.region, limit: 3 });
 const { cover } = await useBuildingFields();
 // 把地址末尾的邮编单独包出来，手机版用样式隐藏（邮编前的逗号、空格一起隐藏）；CMS 文字末尾的隐藏标记留在最后一段里
 const addrParts = (text: string) => {
@@ -203,7 +203,7 @@ const addrParts = (text: string) => {
   if (!m) return [{ t: text, zip: false }];
   return [{ t: m[1] ?? "", zip: false }, { t: m[2] ?? "", zip: true }, { t: m[3] ?? "", zip: false }];
 };
-const buildings = computed(() => (lOn("buildings") ? buildingsFor(allBuildings.value, props.region).slice(0, 3) : []));
+const buildings = computed(() => (lOn("buildings") ? topBuildings.value : []));
 
 /** 地区卡片：顺序和卡片图都以 CMS 的地区设置为准，没配卡片图的地区不出卡片 */
 const locationCards = computed(() =>

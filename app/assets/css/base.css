@@ -228,3 +228,40 @@ header.nav.menu-open .region-toggle {
 /* 页脚订阅框：蜜罐字段不可见；提交后的提示 */
 footer .newsletter-form .newsletter-website { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 footer .newsletter-msg { margin: 8px 0 0; font-size: 0.8rem; color: rgba(255, 255, 255, 0.75); }
+
+/* 页面切换：旧页面很快淡出，新页面淡入。只动透明度——给页面根元素加 transform 会让里面固定定位的导航错位 */
+.page-enter-active { transition: opacity 0.22s ease; }
+.page-leave-active { transition: opacity 0.1s ease; }
+.page-enter-from,
+.page-leave-to { opacity: 0; }
+
+/* 按下反馈：按钮、筛选项、页码按下时略微缩小，卡片缩得更少；触屏上没有悬停状态，全靠这个告诉访客点到了。
+   选择器带 :not(:disabled) 是为了压过各页面 .btn:hover 里的位移 */
+a,
+button { touch-action: manipulation; }
+.pg .btn:active:not(:disabled),
+.pg button:active:not(:disabled),
+.pg .ls-chip:active:not(:disabled),
+.pg .lang-toggle:active:not(:disabled),
+.uswoo-btt:active:not(:disabled),
+.ai-chat button:active:not(:disabled),
+.ai-fab:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; }
+.pg a.ls-dev-card:active,
+.pg a.ls-card:active,
+.ai-chat a.ai-card:active { transform: scale(0.985); opacity: 0.9; }
+/* 双滑块的两个 range 叠在一起，不参与按下缩放 */
+.pg .ls-slider input:active { transform: none; opacity: 1; }
+
+/* 房源页换页、换筛选条件时：旧卡片留在原处变淡，新的一页到了再换 */
+.pg-listings .ls-dev { transition: opacity 0.18s ease; }
+.pg-listings .ls-dev.ls-loading { opacity: 0.5; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .page-leave-active,
+  .pg-listings .ls-dev { transition: none; }
+  .pg .btn:active:not(:disabled),
+  .pg button:active:not(:disabled),
+  .pg a.ls-dev-card:active,
+  .pg a.ls-card:active { transform: none; }
+}

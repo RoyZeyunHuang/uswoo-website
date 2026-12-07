@@ -314,8 +314,8 @@ const amenityGroups = computed(() =>
 );
 
 // 其他楼盘
-const allBuildings = await useBuildings();
-const others = computed(() => allBuildings.value.filter(item => item.slug !== props.building.slug && item.region === props.building.region).slice(0, 4));
+// 可视化编辑预览（cms-preview）里的草稿可能还没有标识和地区，这时不取
+const others = props.building.slug && props.building.region ? await useBuildingCards({ region: props.building.region, exclude: props.building.slug, limit: 4 }) : computed(() => []);
 
 const regionName = computed(() => {
   const item = regions.value.find(entry => entry.slug === props.building.region);
