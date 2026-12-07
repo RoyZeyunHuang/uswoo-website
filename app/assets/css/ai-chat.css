@@ -832,6 +832,8 @@
   display: grid;
   gap: 10px;
   margin: 12px 0 4px;
+  /* 浮窗放大后正文很宽，卡片和里面的输入框不跟着拉满 */
+  max-width: 440px;
   padding: 14px;
   border: 1px solid #ead9e2;
   border-radius: 14px;
@@ -917,4 +919,25 @@
 }
 .ai-contact-cta:hover {
   background: var(--pink, #e6007e);
+}
+/* 留资表单的提交按钮：.btn 的样式是各页面在 .pg-xxx 之下各自定义的，浮窗不在其中，这里给一份完整的 */
+.ai-contact .lead-form .btn {
+  display: inline-flex;
+  align-items: center;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--pink, #e6007e);
+  border-radius: 999px;
+  padding: 9px 22px;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.ai-contact .lead-form .btn:hover {
+  opacity: 0.9;
+}
+.ai-contact .lead-form .btn[disabled] {
+  opacity: 0.6;
+  cursor: default;
 }
