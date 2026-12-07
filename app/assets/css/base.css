@@ -219,9 +219,35 @@ header.nav.menu-open .region-toggle {
 .uswoo-menu .uswoo-menu-chips a.active {
   border-color: #fc8d94;
 }
-@media (max-width: 760px) {
-  .region-switch {
+/* 手机：地区切换留在顶部（语言切换旁边），按钮和语言切换一样收小；下拉菜单不超出屏幕 */
+@media (max-width: 640px) {
+  .nav-tools {
+    gap: 6px;
+  }
+  header.nav .region-switch .region-toggle {
+    gap: 4px;
+    padding: 6px 7px 6px 9px;
+    font-size: 0.72rem;
+  }
+  .region-menu {
+    min-width: 0;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+  }
+  .region-menu a {
+    padding: 12px;
+    white-space: normal;
+  }
+}
+/* 很窄的手机（≤360px）：语言切换只显示要切过去的那种语言，给地区切换和菜单按钮让出位置 */
+@media (max-width: 360px) {
+  .nav-tools .lang-toggle .sep,
+  html[data-lang="en"] .nav-tools .lang-toggle [data-l="en"],
+  html[data-lang="zh"] .nav-tools .lang-toggle [data-l="zh"] {
     display: none;
+  }
+  .nav-tools .lang-toggle span {
+    opacity: 1;
   }
 }
 
