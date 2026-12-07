@@ -299,8 +299,10 @@ watch(openRequest, () => openPanel());
 // 进到房源页（/listings、/{地区}/listings，英文无前缀、中文在 /zh）时自动弹出对话窗：每次打开网站只弹一次，关掉后在站内跳转不会再弹；楼盘详情页不弹
 const autoShown = useState("ai-auto-opened", () => false);
 const isListingsPage = (path: string) => /^(\/zh)?(\/[a-z-]+)?\/listings\/?$/.test(path);
+// 手机上对话窗是全屏的，自动弹出会盖住页面、打断浏览，所以只在桌面自动弹；手机靠右下角按钮手动打开
+const isMobile = () => window.matchMedia("(max-width: 768px)").matches;
 function autoOpenOnListings() {
-  if (autoShown.value || open.value || !isListingsPage(route.path)) return;
+  if (autoShown.value || open.value || !isListingsPage(route.path) || isMobile()) return;
   autoShown.value = true;
   window.setTimeout(() => {
     if (!open.value) openPanel();
@@ -311,7 +313,8 @@ watch(() => route.path, autoOpenOnListings);
 
 function openPanel() {
   open.value = true;
-  nextTick(() => inputEl.value?.focus({ preventScroll: true }));
+  // 手机上不自动聚焦输入框，否则键盘会立刻弹出来
+  if (!isMobile()) nextTick(() => inputEl.value?.focus({ preventScroll: true }));
 }
 function closePanel() {
   open.value = false;
