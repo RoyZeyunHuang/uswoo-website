@@ -1476,3 +1476,80 @@
   padding: 0 4px;
   color: #8a857e;
 }
+
+/* 列表 / 地图切换：城市标签那一行的最右边；灰色底槽里的分段按钮 */
+.pg.pg-listings .ls-viewswitch {
+  display: inline-flex;
+  margin-left: auto;
+  padding: 3px;
+  border-radius: 999px;
+  background: #f1efec;
+}
+.pg.pg-listings .ls-viewswitch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #656260;
+  font: 600 0.86rem "Inter", sans-serif;
+  cursor: pointer;
+}
+.pg.pg-listings .ls-viewswitch button.on {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+.pg.pg-listings .ls-viewswitch svg {
+  width: 16px;
+  height: 16px;
+}
+.pg.pg-listings .ls-map-sec {
+  padding: 8px 0 56px;
+}
+.pg.pg-listings .ls-map-ph {
+  height: min(72vh, 720px);
+  min-height: 420px;
+  border-radius: 16px;
+  background: #f6f5f3;
+}
+
+/* 楼盘页逐套单元表：表头和每一行用同一套列宽（最后一列「户型图」按钮定宽），所有单元格靠左，表头和数据才对得齐 */
+.pg.pg-building .bd-units .bd-un-head,
+.pg.pg-building .bd-units .bd-un-row {
+  grid-template-columns: repeat(var(--bd-un-cols, 4), minmax(0, 1fr)) 96px;
+}
+.pg.pg-building .bd-units .bd-un-head > span,
+.pg.pg-building .bd-units .bd-un-row > span {
+  justify-self: start;
+  text-align: left;
+  min-width: 0;
+}
+.pg.pg-building .bd-units .bd-un-head span:last-child {
+  min-width: 0;
+}
+.pg.pg-building .bd-units .bd-un-row .bd-pl-btn {
+  justify-self: end;
+}
+@media (max-width: 720px) {
+  .pg.pg-building .bd-units .bd-un-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pg.pg-building .bd-units .bd-un-row .bd-pl-btn {
+    justify-self: start;
+  }
+}
+
+/* 楼盘页位置：地址一行，下面是地图 */
+.pg.pg-building .bd-location .bd-loc-addr {
+  margin: -6px 0 16px;
+  font-size: 15px;
+  color: #656260;
+}
+.pg.pg-building .bd-location .bd-loc-ph {
+  height: 380px;
+  border-radius: 16px;
+  background: #f6f5f3;
+}

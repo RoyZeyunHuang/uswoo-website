@@ -88,7 +88,7 @@
               </div>
               <div class="cg-map">
                 <div class="cg-leaflet">
-                  <!-- 地图画布只在浏览器里生成；这个容器不带任何绑定，Vue 不会去动 MapLibre 放进来的节点 -->
+                  <!-- 地图画布只在浏览器里生成；这个容器不带任何绑定，Vue 不会去动 Mapbox 放进来的节点 -->
                   <div id="cg-leaflet-container" ref="mapEl" style="position: absolute; inset: 0" />
                 </div>
               </div>
@@ -342,6 +342,7 @@ usePageSeo(() => {
 const root = ref<HTMLElement | null>(null);
 const lead = ref<HTMLElement | null>(null);
 const mapEl = ref<HTMLElement | null>(null);
+const loadMapbox = useMapbox();
 const areaGrid = ref<HTMLElement | null>(null);
 const leadMotion = ref(false);
 const leadIn = ref(false);
@@ -427,7 +428,7 @@ onMounted(() => {
     });
   }
 
-  // 地图：MapLibre 只在这个页面按需加载
+  // 地图：Mapbox 只在这个页面按需加载
   const config = payload.value.map;
   if (mapEl.value && root.value && config?.center && config.bounds) {
     guideMap = createGuideMap({
@@ -438,7 +439,8 @@ onMounted(() => {
       filters: () => activeFilters.value,
       label: c,
       bi,
-      isZh: () => isZh.value
+      isZh: () => isZh.value,
+      loadLib: loadMapbox
     });
   }
 });

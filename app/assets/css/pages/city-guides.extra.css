@@ -44,3 +44,13 @@
     overflow: hidden;
   }
 }
+
+/* 地图换成 Mapbox 之后的控件样式（与原来的 MapLibre 控件一致；city-guides.css 是生成文件，不改它） */
+.pg-city-guides .cg-leaflet .mapboxgl-ctrl-attrib {
+  font-size: 0.62rem;
+  background: rgba(255, 255, 255, 0.8);
+}
+.pg-city-guides .cg-leaflet .mapboxgl-ctrl-group {
+  border-radius: 2px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}

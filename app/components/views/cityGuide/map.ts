@@ -1,12 +1,12 @@
 /**
- * City Guide 的地图：MapLibre GL + OpenFreeMap 矢量瓦片（免费、无需密钥、可商用）。
+ * City Guide 的地图：Mapbox GL（与全站其他地图一样，库和公钥由 useMapbox 提供）+ Mapbox 浅色底图，再按 USWOO 配色重新上色。
  * 逻辑移植自原站页面脚本，数据源、图层、绘制参数与事件保持一致；区别只在数据来自 CMS 的点位而不是写死的常量。
  * 只在浏览器里使用（由视图的 onMounted 调用）。
  */
 import type { Bi, GuidePlace } from "~~/shared/types/api";
 import type { GuideFilter, GuideMapConfig, PlaceExtra } from "../cityGuide.types";
 
-// ---- MapLibre 用到的那部分类型（库从 CDN 按需加载，项目里没有装它的类型包）----
+// ---- Mapbox GL 用到的那部分类型（库从 CDN 按需加载，项目里没有装它的类型包）----
 
 type LngLat = [number, number];
 type Expression = unknown[];
@@ -40,7 +40,7 @@ interface MlStyle {
   [key: string]: unknown;
 }
 interface MlMap {
-  on(type: "load" | "move", listener: () => void): void;
+  on(type: "load" | "move" | "style.load", listener: () => void): void;
   on(type: "mousemove" | "click", listener: (event: MlMouseEvent) => void): void;
   remove(): void;
   resize(): void;
@@ -52,6 +52,7 @@ interface MlMap {
   addLayer(layer: MlLayer, beforeId?: string): void;
   getLayer(id: string): unknown;
   setLayoutProperty(layerId: string, name: string, value: unknown): void;
+  setPaintProperty(layerId: string, name: string, value: unknown): void;
   getLayoutProperty(layerId: string, name: string): unknown;
   setFilter(layerId: string, filter: Expression): void;
   setFeatureState(target: { source: string; id: number | string }, state: Record<string, unknown>): void;
@@ -68,10 +69,11 @@ interface MlMarker {
   addTo(map: MlMap): MlMarker;
   remove(): void;
 }
-interface MapLibre {
+interface GlLib {
   Map: new (options: Record<string, unknown>) => MlMap;
   Marker: new (options: { element: HTMLElement; anchor?: string; offset?: [number, number] }) => MlMarker;
   NavigationControl: new (options: { showCompass: boolean }) => unknown;
+  AttributionControl: new (options: { compact: boolean }) => unknown;
 }
 
 interface GeoFeature {
@@ -87,12 +89,7 @@ interface GeoCollection {
 
 // ---- 常量（与原站一致）----
 
-/** 与原站相同的版本与来源 */
-const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
-const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
-
-/** 底图用 OpenFreeMap 的 positron 样式，再按 USWOO 的配色重新上色 */
-const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+/** 底图（Mapbox 浅色经典样式，见 utils/mapbox.ts）按 USWOO 的配色重新上色 */
 const MAP_PALETTE = {
   land: "#F6F5F3",
   residential: "#F1EFEC",
@@ -167,49 +164,50 @@ const ROW_ICON = {
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const escHtml = (text: unknown) => String(text ?? "").replace(/[&<>"']/g, char => ESCAPES[char] ?? char);
 
-function brandStyle(style: MlStyle): MlStyle {
+/** 底图按 USWOO 配色重新上色：Mapbox 浅色样式的图层 ID 是固定的，按类型和 ID 套色；改不动的图层保持原样 */
+function brandMap(target: MlMap) {
   const P = MAP_PALETTE;
-  const paint: Record<string, Record<string, string>> = {
-    background: { "background-color": P.land },
-    park: { "fill-color": P.park },
-    water: { "fill-color": P.water },
-    landuse_residential: { "fill-color": P.residential },
-    landcover_wood: { "fill-color": P.wood },
-    waterway: { "line-color": P.waterway },
-    building: { "fill-color": P.building, "fill-outline-color": P.buildingLine },
-    road_area_pier: { "fill-color": P.land },
-    road_pier: { "line-color": P.land },
-    highway_path: { "line-color": P.path },
-    highway_minor: { "line-color": P.minor },
-    highway_major_casing: { "line-color": P.roadCasing },
-    highway_major_inner: { "line-color": P.road },
-    highway_major_subtle: { "line-color": P.roadCasing },
-    highway_motorway_casing: { "line-color": P.motorwayCasing },
-    highway_motorway_inner: { "line-color": P.motorway },
-    highway_motorway_subtle: { "line-color": P.motorwayCasing },
-    highway_motorway_bridge_casing: { "line-color": P.motorwayCasing },
-    highway_motorway_bridge_inner: { "line-color": P.motorway },
-    tunnel_motorway_casing: { "line-color": P.roadCasing },
-    tunnel_motorway_inner: { "line-color": P.road },
-    railway_transit: { "line-color": P.rail },
-    railway_service: { "line-color": P.rail },
-    railway: { "line-color": P.rail },
-    boundary_2: { "line-color": P.boundary },
-    boundary_3: { "line-color": P.boundary },
-    water_name_point_label: { "text-color": P.waterLabel },
-    water_name_line_label: { "text-color": P.waterLabel },
-    waterway_line_label: { "text-color": P.waterLabel }
+  const set = (id: string, name: string, value: unknown) => {
+    try {
+      target.setPaintProperty(id, name, value);
+    } catch {
+      /* 这个图层没有该属性 */
+    }
   };
-  style.layers.forEach(layer => {
-    if (layer.id === "ne2_shaded" || layer.source === "ne2_shaded") layer.layout = { ...layer.layout, visibility: "none" };
-    const recolor = paint[layer.id];
-    if (recolor) layer.paint = { ...layer.paint, ...recolor };
-    if (layer.type === "symbol" && !recolor && layer.paint && "text-color" in layer.paint) {
-      const strong = /^label_(city|town|state|country)/.test(layer.id);
-      layer.paint = { ...layer.paint, "text-color": strong ? P.labelStrong : P.label, "text-halo-color": P.halo, "text-halo-width": 1.2, "text-halo-blur": 0.4 };
+  target.getStyle().layers.forEach(layer => {
+    const id = layer.id;
+    if (layer.type === "background") set(id, "background-color", P.land);
+    else if (layer.type === "fill") {
+      if (id === "water" || id.startsWith("water-")) set(id, "fill-color", P.water);
+      else if (id === "national-park" || id === "landuse") set(id, "fill-color", P.park);
+      else if (id === "landcover") set(id, "fill-color", P.wood);
+      else if (id === "building") set(id, "fill-color", P.building);
+      else if (id === "land-structure-polygon") set(id, "fill-color", P.land);
+    } else if (layer.type === "line") {
+      if (id.startsWith("waterway")) set(id, "line-color", P.waterway);
+      else if (id.startsWith("admin") && !id.endsWith("-bg")) set(id, "line-color", P.boundary);
+      else if (id === "building-outline") set(id, "line-color", P.buildingLine);
+      else if (id.includes("rail")) set(id, "line-color", P.rail);
+      else if (/^(road|bridge|tunnel)-/.test(id)) {
+        const major = /motorway|trunk/.test(id);
+        if (id.includes("case")) set(id, "line-color", major ? P.motorwayCasing : P.roadCasing);
+        else if (/path|steps|pedestrian/.test(id)) set(id, "line-color", P.path);
+        else set(id, "line-color", major ? P.motorway : P.road);
+      }
+    } else if (layer.type === "symbol") {
+      // 底图自带的兴趣点不显示：地标和企业由本页自己的徽标表达
+      if (id === "poi-label" || id === "transit-label") {
+        target.setLayoutProperty(id, "visibility", "none");
+        return;
+      }
+      const water = /^(water|waterway)/.test(id);
+      const strong = /^(settlement-major|state|country|continent)-label/.test(id);
+      set(id, "text-color", water ? P.waterLabel : strong ? P.labelStrong : P.label);
+      set(id, "text-halo-color", P.halo);
+      set(id, "text-halo-width", 1.2);
+      set(id, "text-halo-blur", 0.4);
     }
   });
-  return style;
 }
 
 const fetchJson = <T>(url: string): Promise<T> =>
@@ -218,52 +216,9 @@ const fetchJson = <T>(url: string): Promise<T> =>
     return response.json() as Promise<T>;
   });
 
-let brandStylePromise: Promise<MlStyle> | null = null;
-function loadBrandStyle(): Promise<MlStyle> {
-  if (!brandStylePromise) {
-    brandStylePromise = fetchJson<MlStyle>(MAP_STYLE_URL)
-      .then(brandStyle)
-      .catch((error: unknown) => {
-        brandStylePromise = null;
-        throw error;
-      });
-  }
-  return brandStylePromise;
-}
-
-const globalLib = () => (window as unknown as { maplibregl?: MapLibre }).maplibregl;
-let libPromise: Promise<MapLibre> | null = null;
-/** 按需加载 MapLibre：与原站一样从 unpkg 取脚本和样式，但只在进入本页面后才加载 */
-function loadMapLibre(): Promise<MapLibre> {
-  const ready = globalLib();
-  if (ready) return Promise.resolve(ready);
-  if (!libPromise) {
-    libPromise = new Promise<MapLibre>((resolve, reject) => {
-      if (!document.querySelector(`link[href="${MAPLIBRE_CSS}"]`)) {
-        const link = document.createElement("link");
-        link.rel = "stylesheet";
-        link.href = MAPLIBRE_CSS;
-        document.head.appendChild(link);
-      }
-      const script = document.createElement("script");
-      script.src = MAPLIBRE_JS;
-      script.async = true;
-      script.onload = () => {
-        const lib = globalLib();
-        if (lib) resolve(lib);
-        else reject(new Error("maplibre-gl"));
-      };
-      script.onerror = () => {
-        // 允许下次进入页面时重试
-        libPromise = null;
-        script.remove();
-        reject(new Error("maplibre-gl"));
-      };
-      document.head.appendChild(script);
-    });
-  }
-  return libPromise;
-}
+/** 地图上自己那几层用的字体：必须是 Mapbox 字形服务里有的；中文字形由 Arial Unicode MS 补上 */
+const FONT_REGULAR = ["DIN Pro Regular", "Arial Unicode MS Regular"];
+const FONT_BOLD = ["DIN Pro Bold", "Arial Unicode MS Bold"];
 
 /** 任意 GeoJSON 几何的外包框 [[西, 南], [东, 北]]；没有坐标时返回 null */
 function geoBounds(features: GeoFeature[]): [LngLat, LngLat] | null {
@@ -408,6 +363,8 @@ export interface GuideMapOptions {
   label: (path: string) => string;
   bi: (value: Bi | null | undefined) => string;
   isZh: () => boolean;
+  /** 取一个设好公钥的 Mapbox GL（useMapbox()）；拿不到时为 null */
+  loadLib: () => Promise<unknown>;
 }
 
 export interface GuideMapHandle {
@@ -429,7 +386,7 @@ export function createGuideMap(options: GuideMapOptions): GuideMapHandle {
   const creditLabel = () => label("map.photoCredit");
 
   let destroyed = false;
-  let lib: MapLibre | null = null;
+  let lib: GlLib | null = null;
   let map: MlMap | null = null;
   let mapLoaded = false;
   let markerLayer: MlMarker[] = [];
@@ -635,7 +592,7 @@ export function createGuideMap(options: GuideMapOptions): GuideMapHandle {
       source: "cg-tr",
       filter: isStation,
       minzoom: 13,
-      layout: { visibility, "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 10, "text-anchor": "left", "text-offset": [0.7, 0], "text-optional": true },
+      layout: { visibility, "text-field": ["get", "name"], "text-font": FONT_REGULAR, "text-size": 10, "text-anchor": "left", "text-offset": [0.7, 0], "text-optional": true },
       paint: { "text-color": "#3B3936", "text-halo-color": "#FFFFFF", "text-halo-width": 1.3 }
     });
   }
@@ -696,7 +653,7 @@ export function createGuideMap(options: GuideMapOptions): GuideMapHandle {
         source: source + "-label",
         layout: {
           "text-field": ["get", "name"],
-          "text-font": ["Noto Sans Bold"],
+          "text-font": FONT_BOLD,
           "text-size": ["interpolate", ["linear"], ["zoom"], 9, 9.5, 13, 12.5],
           "text-transform": "uppercase",
           "text-letter-spacing": 0.06,
@@ -741,7 +698,7 @@ export function createGuideMap(options: GuideMapOptions): GuideMapHandle {
           "icon-padding": 1,
           "symbol-sort-key": ["get", "rank"],
           "text-field": ["step", ["zoom"], "", 12.4, ["get", "name"]],
-          "text-font": ["Noto Sans Regular"],
+          "text-font": FONT_REGULAR,
           "text-size": 10.5,
           "text-anchor": "top",
           "text-offset": [0, 1.25],
@@ -770,7 +727,7 @@ export function createGuideMap(options: GuideMapOptions): GuideMapHandle {
     const onMove = (event: MlMouseEvent) => {
       // DOM 标记（学校、兜底图钉）的鼠标事件会冒泡到地图上；它们自己会显示卡片
       const origin = event.originalEvent?.target;
-      if (origin instanceof Element && origin.closest(".maplibregl-marker")) {
+      if (origin instanceof Element && origin.closest(".mapboxgl-marker")) {
         unhover();
         shownKey = null;
         target.getCanvas().style.cursor = "";
@@ -911,19 +868,21 @@ export function createGuideMap(options: GuideMapOptions): GuideMapHandle {
     });
   }
 
-  function initMap(ml: MapLibre, style: MlStyle) {
+  function initMap(ml: GlLib) {
     if (map || destroyed) return;
     // 以社区边界为准取景（手工填写的中心点可能偏向一侧）
     const nbBounds = geoBounds(nbData?.features ?? []);
     const [[south, west], [north, east]] = config.bounds;
-    // MapLibre 把整个视口（不只是中心点）限制在 maxBounds 之内，所以要把城市范围向外放大，否则视图会被挤偏
+    // 地图把整个视口（不只是中心点）限制在 maxBounds 之内，所以要把城市范围向外放大，否则视图会被挤偏
     const padY = (north - south) * 1.2;
     const padX = (east - west) * 1.5;
     try {
-      // MapLibre 用 512px 瓦片，同样的视野比 Leaflet 的层级小 1
+      // Mapbox 用 512px 瓦片，同样的视野比 Leaflet 的层级小 1
       map = new ml.Map({
         container,
-        style,
+        style: MAPBOX_STYLE,
+        projection: "mercator",
+        language: mapLanguage(options.isZh()),
         center: [config.center.lng, config.center.lat],
         zoom: config.zoom - 1,
         minZoom: config.minZoom - 1,
@@ -935,15 +894,17 @@ export function createGuideMap(options: GuideMapOptions): GuideMapHandle {
         scrollZoom: false,
         dragRotate: false,
         pitchWithRotate: false,
-        attributionControl: { compact: true }
+        attributionControl: false
       });
       const created = map;
       if (nbBounds) created.fitBounds(nbBounds, { padding: 36, duration: 0, maxZoom: 13 });
       created.touchZoomRotate.disableRotation();
       created.addControl(new ml.NavigationControl({ showCompass: false }), "top-left");
+      created.addControl(new ml.AttributionControl({ compact: true }), "bottom-right");
       created.on("move", positionTip);
       created.on("load", () => {
         if (destroyed) return;
+        brandMap(created);
         addOverlayLayers(created);
         mapLoaded = true;
         paint();
@@ -972,15 +933,17 @@ export function createGuideMap(options: GuideMapOptions): GuideMapHandle {
       loadBoundary(config.neighborhoods?.url).then(data => (nbData = data)),
       loadBoundary(config.businessDistricts?.url).then(data => (bdData = data))
     ]);
-    const [ml, style] = await Promise.all([loadMapLibre(), loadBrandStyle()]);
+    // 这里只用到库的一小部分，按本文件的类型来用
+    const ml = (await options.loadLib()) as GlLib | null;
+    // 没有公钥或浏览器不支持：保留空白的地图框
+    if (!ml) return;
     lib = ml;
     // 边界数据最多等 4 秒，等不到就先出图（区域会画成近似圆）
     await Promise.race([dataReady, wait(4000)]);
     // 容器要有尺寸才能初始化（例如还在被隐藏的面板里）
     for (let attempt = 0; attempt < 100 && !destroyed && !(container.offsetWidth > 0 && container.offsetHeight > 0); attempt++) await wait(100);
     if (destroyed || !(container.offsetWidth > 0 && container.offsetHeight > 0)) return;
-    // 样式对象全页共用一份缓存，交给地图前复制一份
-    initMap(ml, JSON.parse(JSON.stringify(style)) as MlStyle);
+    initMap(ml);
   }
 
   start().catch(() => {

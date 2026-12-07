@@ -136,6 +136,7 @@
             <nav class="bd-subnav-links" :aria-label="tx('On this page')">
               <a href="#bd-overview" :class="{ on: activeSection === 'bd-overview' }">{{ c("detail.overview") }}</a>
               <a v-if="amenityGroups.length" href="#bd-amenities" :class="{ on: activeSection === 'bd-amenities' }">{{ c("building.amenitiesTitle") }}</a>
+              <a v-if="hasLocation" href="#bd-location" :class="{ on: activeSection === 'bd-location' }">{{ tx("Location") }}</a>
               <a v-if="others.length" href="#bd-more" :class="{ on: activeSection === 'bd-more' }">{{ c("building.moreTitle") }}</a>
             </nav>
             <div class="bd-subnav-cta">
@@ -233,6 +234,16 @@
             </div>
           </div>
 
+          <!-- 位置：楼盘有坐标才显示；地址没勾选「展示地址」时只有地图，不写门牌 -->
+          <div v-if="hasLocation" id="bd-location" class="bd-section bd-location">
+            <h2>{{ tx("Location") }}</h2>
+            <p v-if="building.address" class="bd-loc-addr">{{ building.address }}<template v-if="building.area"> · {{ building.area }}</template></p>
+            <ClientOnly>
+              <BuildingLocationMap :lat="building.lat!" :lng="building.lng!" :label="name" />
+              <template #fallback><div class="bd-loc-ph" /></template>
+            </ClientOnly>
+          </div>
+
           <!-- 其他楼盘（同一地区里除了本栋以外的） -->
           <div v-if="others.length" id="bd-more" class="bd-section bd-others">
             <h2>{{ c("building.moreTitle") }}</h2>
@@ -313,6 +324,9 @@ const amenityGroups = computed(() =>
     .filter(group => group.items.length)
 );
 
+// 位置地图：有坐标才显示
+const hasLocation = computed(() => typeof props.building.lat === "number" && typeof props.building.lng === "number");
+
 // 其他楼盘
 // 可视化编辑预览（cms-preview）里的草稿可能还没有标识和地区，这时不取
 const others = props.building.slug && props.building.region ? await useBuildingCards({ region: props.building.region, exclude: props.building.slug, limit: 4 }) : computed(() => []);
@@ -358,7 +372,7 @@ const activeSection = ref("bd-overview");
 function updateActive() {
   const line = window.innerHeight * 0.33;
   let current = "bd-overview";
-  for (const id of ["bd-overview", "bd-amenities", "bd-more"]) {
+  for (const id of ["bd-overview", "bd-amenities", "bd-location", "bd-more"]) {
     const el = document.getElementById(id);
     if (el && el.getBoundingClientRect().top <= line) current = id;
   }
