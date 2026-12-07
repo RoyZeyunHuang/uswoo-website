@@ -7,6 +7,11 @@
       <section v-if="on('hero') || on('form')" class="contact" :class="{ 'contact-solo': !on('hero') }">
         <div v-if="on('hero')" class="contact-photo"><img :src="img('hero.image')" alt="" /></div>
         <div class="contact-pane">
+          <!-- 地区选择：每个城市有自己的联系页（电话、二维码、配图可以各不相同），放在最醒目的位置 -->
+          <nav v-if="regions.length > 1" class="contact-regions" :aria-label="tx('Choose your city')">
+            <span class="cr-label">{{ tx("Choose your city") }}</span>
+            <NuxtLink v-for="item in regions" :key="item.slug" class="cr-pill" :class="{ on: props.region === item.slug }" :aria-current="props.region === item.slug ? 'page' : undefined" :to="localePath(regionPath('contact', item.slug))">{{ bi(item.name) }}</NuxtLink>
+          </nav>
           <div v-if="on('hero')" class="contact-top">
             <!-- 标题后半截是粉色的，拆成两段文字（英文两段之间有空格，中文没有） -->
             <h1>
@@ -28,6 +33,11 @@
               <label for="cf-message">{{ c("form.messageLabel") }}</label>
               <textarea id="cf-message" v-model="form.message" name="message" :placeholder="c('form.messagePlaceholder')" required :maxlength="MESSAGE_MAX" />
             </div>
+            <!-- 营销邮件同意：勾选后邮箱直接进对应分公司的营销受众（波士顿进波士顿美窝，其余进纽约美窝），不需要再确认邮件；默认不勾选 -->
+            <label class="cf-consent">
+              <input v-model="form.marketing" type="checkbox" name="marketing" />
+              <span>{{ tx("I agree to receive marketing emails from USWOO — promotions, new deals and listing briefings. You can unsubscribe at any time.") }}</span>
+            </label>
             <!-- 蜜罐：真人看不到也不会填，自动填表的程序会填 -->
             <input v-model="form.website" class="cf-website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <div class="submit-row">
@@ -85,10 +95,10 @@ const props = defineProps<{ region?: string }>();
 // 用到 useRoute、useTx，要在第一个 await 之前调用
 const { submitLead, trackContact } = useLeads();
 // 先校验地区：不存在的地区是真实的 404
-await useRegion(props.region);
+const { regions } = await useRegion(props.region);
 const contact = await useContactInfo();
 
-const { tx, isZh } = useTx();
+const { tx, bi, isZh } = useTx();
 const localePath = useLocalePath();
 const route = useRoute();
 const { c, img, raw, on, page } = await usePageContent("contact", props.region);
@@ -119,7 +129,7 @@ usePageSeo(() => ({
 const MESSAGE_MAX = 5000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const form = reactive({ name: "", email: "", message: "", website: "" });
+const form = reactive({ name: "", email: "", message: "", website: "", marketing: false });
 const sending = ref(false);
 const status = ref<"idle" | "sent" | "error">("idle");
 /** 错误类型存代号而不是文字，切换语言后提示跟着变 */
@@ -184,7 +194,8 @@ async function submit() {
     // 设计稿的表单没有“咨询类型”一项，统一按租客咨询提交
     type: "renter",
     ...(leadRegion.value ? { region: leadRegion.value } : {}),
-    website: form.website
+    website: form.website,
+    ...(form.marketing ? { marketingConsent: true as const } : {})
   };
 
   sending.value = true;
@@ -195,6 +206,7 @@ async function submit() {
     form.name = "";
     form.email = "";
     form.message = "";
+    form.marketing = false;
   } catch (error) {
     errorKind.value = error instanceof ApiError && error.status === 429 ? "rate" : "server";
     status.value = "error";

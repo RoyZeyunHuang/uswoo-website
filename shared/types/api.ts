@@ -137,6 +137,8 @@ export interface LeadInput {
   locale: "en" | "zh";
   /** 蜜罐字段，真人不会填 */
   website?: string;
+  /** 联系页勾选“同意接收营销邮件”：后端同时把邮箱直接加进对应分公司的营销受众（不发确认邮件） */
+  marketingConsent?: true;
 }
 
 /**
