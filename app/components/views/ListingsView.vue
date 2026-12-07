@@ -36,7 +36,8 @@
               <div class="ls-fbody">
               <p class="ls-flabel">{{ tx("City") }}</p>
               <div class="ls-fgrid">
-                <NuxtLink v-for="item in cityOptions" :key="item.slug" class="ls-fopt" :class="{ on: props.region === item.slug }" :to="localePath(regionPath('listings', item.slug))">{{ bi(item.name) }}</NuxtLink>
+                <!-- 城市只是先选中，点下面的按钮才真正切换（关闭面板则放弃），避免一点就跳走 -->
+                <button v-for="item in cityOptions" :key="item.slug" type="button" class="ls-fopt" :class="{ on: pendingRegion === item.slug }" @click="pendingRegion = item.slug">{{ bi(item.name) }}</button>
               </div>
               <!-- 手机上的街区筛选（纽约、洛杉矶）：桌面是城市下面的分段切换，手机收进这个面板 -->
               <template v-if="areaOptions.length">
@@ -98,7 +99,7 @@
               </div>
               <div class="ls-ffoot">
                 <button type="button" class="ls-freset" :disabled="!activeCount" @click="resetFilters">{{ tx("Clear all") }}<svg class="ls-ficon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 5v4h4M4 13a8 8 0 0 0 14 4M20 19v-4h-4" /></svg></button>
-                <button type="button" class="ls-fshow" @click="filterOpen = false">{{ tx("Show {n} buildings").replace("{n}", String(shownBuildings.length)) }}<svg class="ls-ficon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg></button>
+                <button type="button" class="ls-fshow" @click="applyFilters">{{ regionChanged ? tx("Apply") : tx("Show {n} buildings").replace("{n}", String(shownBuildings.length)) }}<svg class="ls-ficon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg></button>
               </div>
             </div>
             </div>
@@ -119,7 +120,7 @@
       <section class="ls-grid-sec">
         <div class="wrap">
           <!-- 独家楼盘：内容在 CMS 的 buildings 里；「全部」页显示所有，地区页只显示该地区的 -->
-          <div v-for="group in groups" :key="group.key" class="ls-dev">
+          <div v-for="group in groups" :key="group.key" class="ls-dev" :class="`ls-dev-${group.key}`">
             <p class="eyebrow">{{ group.title }}</p>
             <div v-if="group.soon" class="ls-dev-grid">
               <div v-for="n in 3" :key="n" class="ls-dev-card ls-dev-soon" aria-hidden="true">
@@ -130,7 +131,7 @@
               </div>
             </div>
             <div v-else class="ls-dev-grid">
-              <NuxtLink v-for="item in group.items" :key="item.slug" class="ls-dev-card" :to="localePath(`/listings/building/${item.slug}`)">
+              <NuxtLink v-for="item in visibleItems(group)" :key="item.slug" class="ls-dev-card" :to="localePath(`/listings/building/${item.slug}`)">
                 <div class="ls-dev-media">
                   <video v-if="modelRoomVideo(item)" :src="modelRoomVideo(item)" :poster="cover(item)" autoplay muted loop playsinline preload="metadata" />
                   <img v-else-if="cover(item)" :src="cover(item)" :alt="text(item, 'name')" :style="item.position ? { objectPosition: item.position } : undefined" loading="lazy" />
@@ -147,6 +148,15 @@
                 </div>
               </NuxtLink>
             </div>
+            <!-- 公寓合集楼盘多（波士顿近九百栋），分页展示；页码在网址 ?page= 里，可分享、可收录 -->
+            <nav v-if="group.key === 'collection' && pageCount(group) > 1" class="ls-pager" :aria-label="tx('Pagination')">
+              <button type="button" class="ls-pg" :disabled="page <= 1" :aria-label="tx('Previous page')" @click="goPage(page - 1)">‹</button>
+              <template v-for="n in pageWindow(group)" :key="n">
+                <span v-if="n === 0" class="ls-pg-gap" aria-hidden="true">…</span>
+                <button v-else type="button" class="ls-pg" :class="{ on: n === page }" :aria-current="n === page ? 'page' : undefined" @click="goPage(n)">{{ n }}</button>
+              </template>
+              <button type="button" class="ls-pg" :disabled="page >= pageCount(group)" :aria-label="tx('Next page')" @click="goPage(page + 1)">›</button>
+            </nav>
             <p v-if="!group.items.length && groups.length === 1" class="ls-empty" style="display: block">{{ tx("No buildings match these filters.") }}</p>
           </div>
 
@@ -212,10 +222,18 @@ const buildings = computed(() => (on("buildings") ? (props.region ? buildingsFor
 const placeholders = computed(() => Boolean(props.region) && on("buildings") && !buildings.value.length);
 // 手机上的筛选面板：价格区间、户型在当前列表里再筛一遍（城市是各自的网址）
 const filterOpen = ref(false);
+// 面板里选的城市先放在这里，点「应用」才跳转
+const pendingRegion = ref(props.region ?? "");
+const regionChanged = computed(() => pendingRegion.value !== (props.region ?? ""));
+const applyFilters = () => {
+  filterOpen.value = false;
+  if (regionChanged.value) navigateTo(localePath(regionPath("listings", pendingRegion.value)));
+};
 // 城市选项的顺序：全站统一（useRegions 已按 NY → BOS → LA → PHI → DC → CHI 排好）
 const cityOptions = computed(() => regions.value);
 // 弹窗打开时锁住页面滚动
 watch(filterOpen, (open) => {
+  if (open) pendingRegion.value = props.region ?? "";
   if (import.meta.client) document.body.style.overflow = open ? "hidden" : "";
 });
 onBeforeUnmount(() => {
@@ -323,6 +341,38 @@ const groups = computed<Group[]>(() => {
   const filtering = Boolean(area.value) || amenities.value.length > 0 || rooms.beds > 0 || rooms.baths > 0 || priceMin.value > priceBounds.value[0] || priceMax.value < priceBounds.value[1];
   return sets.filter(set => set.items.length || (!filtering && set.key !== "exclusive")).map(set => (set.items.length ? set : { ...set, soon: true }));
 });
+// 分页：只给「公寓合集」这一组分页（独家、热门本来就少）；换筛选条件回到第 1 页
+const PAGE_SIZE = 24;
+const route = useRoute();
+const router = useRouter();
+const page = ref(Math.max(1, Math.floor(Number(route.query.page)) || 1));
+watch(shownBuildings, () => {
+  if (page.value !== 1) goPage(1, false);
+});
+const pageCount = (group: Group) => Math.max(1, Math.ceil(group.items.length / PAGE_SIZE));
+const visibleItems = (group: Group) => {
+  if (group.key !== "collection") return group.items;
+  const current = Math.min(page.value, pageCount(group));
+  return group.items.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+};
+/** 页码条：首页、末页和当前页前后各一页，中间用 0 表示省略号 */
+const pageWindow = (group: Group) => {
+  const total = pageCount(group);
+  const keep = new Set([1, total, page.value - 1, page.value, page.value + 1]);
+  const out: number[] = [];
+  for (let n = 1; n <= total; n++) {
+    if (!keep.has(n)) continue;
+    if (out.length && n - out[out.length - 1]! > 1) out.push(0);
+    out.push(n);
+  }
+  return out;
+};
+function goPage(n: number, scroll = true) {
+  page.value = n;
+  router.replace({ query: { ...route.query, page: n > 1 ? String(n) : undefined } });
+  if (scroll && import.meta.client) document.querySelector(".ls-dev-collection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 /** 独家楼盘卡片的 AI Model Room 视频：楼盘的 video（视频地址），没填就显示封面图 */
 const modelRoomVideo = (item: BuildingRef) => item.video.trim();
 const regionLabel = (slug: string) => {
