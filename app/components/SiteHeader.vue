@@ -30,7 +30,7 @@
           <div class="region-menu">
             <NuxtLink :to="regionTarget(null)" :class="{ active: !activeRegion }" @click="pickRegion(null)">{{ c("nav.allRegions") }}</NuxtLink>
             <NuxtLink v-for="region in regions" :key="region.slug" :to="regionTarget(region.slug)" :class="{ active: activeRegion?.slug === region.slug }" @click="pickRegion(region.slug)">
-              <span class="region-emoji" aria-hidden="true">{{ region.emoji }}</span>{{ bi(region.name) }}
+              {{ bi(region.name) }}
             </NuxtLink>
           </div>
         </div>
@@ -41,7 +41,7 @@
       <NuxtLink v-for="item in items" :key="item.key" :to="localePath(item.path)" :class="{ active: active === item.key }" @click="open = false">
         {{ c(item.label) }}
       </NuxtLink>
-      <!-- 手机菜单里不放城市切换（产品要求）；城市通过各页面自己的入口选择 -->
+      <!-- 城市切换不在这个菜单里：手机上它和语言切换一起留在顶部 -->
       <NuxtLink class="uswoo-menu-cta" :to="localePath(regionPath('contact', lastRegion))" @click="open = false">{{ c("nav.contact") }}</NuxtLink>
     </div>
   </header>
