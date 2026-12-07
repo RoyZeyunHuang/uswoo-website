@@ -65,17 +65,17 @@
  */
 const { tx, bi } = useTx();
 // 用到 useRoute、useTx，要在第一个 await 之前调用
-const { submitLead, trackContact } = useLeads();
+const { subscribeNewsletter, trackContact } = useLeads();
 const { c, raw, img, list } = await useSite();
 
-// ---- 订阅框：邮箱提交到线索接口（CMS「新官网咨询」，来源“邮件订阅”） ----
+// ---- 订阅框：进 Vectra「邮件营销」的受众（波士顿地区的页面进波士顿美窝，其余进纽约美窝），访客点确认邮件里的链接后才算订阅 ----
 const newsEmail = ref("");
 const newsWebsite = ref("");
 const newsState = ref<"idle" | "sending" | "sent" | "invalid" | "rate" | "error">("idle");
 const newsMessage = computed(() => {
   switch (newsState.value) {
     case "sent":
-      return tx("Thanks — you're subscribed.");
+      return tx("Almost done — check your inbox and confirm your subscription.");
     case "invalid":
       return tx("Please enter a valid email address.");
     case "rate":
@@ -95,11 +95,11 @@ async function subscribe() {
   }
   newsState.value = "sending";
   try {
-    await submitLead({ source: "newsletter", name: "", email, message: "", type: "other", website: newsWebsite.value });
+    await subscribeNewsletter(email, newsWebsite.value);
     newsState.value = "sent";
     newsEmail.value = "";
   } catch (error) {
-    newsState.value = error instanceof ApiError && error.status === 429 ? "rate" : "error";
+    newsState.value = error instanceof ApiError && error.status === 429 ? "rate" : error instanceof ApiError && error.status === 400 ? "invalid" : "error";
   }
 }
 

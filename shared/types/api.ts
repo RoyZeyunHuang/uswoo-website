@@ -114,11 +114,11 @@ export interface Guide {
 }
 
 /**
- * POST /leads 的请求体。source 是线索来源：form 联系页表单、building 楼盘页、listing 房源页、newsletter 页脚订阅、ai AI 助手。
- * 联系页表单和订阅必须有邮箱；其余来源邮箱、电话、微信留一项即可。订阅不要求姓名，只有联系页表单要求留言。
+ * POST /leads 的请求体。source 是线索来源：form 联系页表单、building 楼盘页、listing 房源页、ai AI 助手。
+ * 联系页表单必须有邮箱和留言；其余来源邮箱、电话、微信留一项即可。页脚订阅不是线索，见 SubscribeInput。
  */
 export interface LeadInput {
-  source: "form" | "building" | "listing" | "newsletter" | "ai";
+  source: "form" | "building" | "listing" | "ai";
   name: string;
   email: string;
   phone?: string;
@@ -135,6 +135,20 @@ export interface LeadInput {
   sourcePath: string;
   sourceEnv: "staging" | "production";
   locale: "en" | "zh";
+  /** 蜜罐字段，真人不会填 */
+  website?: string;
+}
+
+/**
+ * POST /subscribe 的请求体：页脚订阅。进 Vectra「邮件营销」的受众（波士顿地区的页面进波士顿美窝，其余进纽约美窝），
+ * 访客会先收到一封确认邮件，点确认后才算订阅。返回 { status: "pending" }。
+ */
+export interface SubscribeInput {
+  email: string;
+  /** 当前页面所在的地区；不带地区的页面不传 */
+  region?: string;
+  /** 访客主动提交订阅即为同意，固定传 true */
+  consent: true;
   /** 蜜罐字段，真人不会填 */
   website?: string;
 }

@@ -48,7 +48,7 @@ export default {
   "Please enter a valid WeChat ID.": "请填写有效的微信号。",
   "Thank you — we've got your details. A local advisor will be in touch soon.": "已收到，当地顾问会尽快联系你。",
   "Something went wrong and your details were not sent. Please try again.": "提交失败，请稍后再试。",
-  "Thanks — you're subscribed.": "订阅成功。",
+  "Almost done — check your inbox and confirm your subscription.": "就差一步：请到邮箱里点确认链接完成订阅。",
   "Something went wrong. Please try again.": "出错了，请稍后再试。",
   Phone: "电话",
   Email: "邮箱",
