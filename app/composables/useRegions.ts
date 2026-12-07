@@ -11,6 +11,30 @@ export function regionPath(page: RegionalPage, region?: string | null): string {
   return REGIONAL[page] ? `/${region}/${REGIONAL[page]}` : `/${region}`;
 }
 
+/** 路由名（去掉语言后缀）→ 分地区的页面类型；不在表里的页面（文章、房源详情页等）没有地区版本 */
+const REGIONAL_ROUTES: Record<string, RegionalPage> = {
+  index: "home",
+  region: "home",
+  services: "services",
+  "region-services": "services",
+  "city-guides": "city-guide",
+  "region-city-guide": "city-guide",
+  listings: "listings",
+  "region-listings": "listings",
+  press: "press",
+  "region-press": "press",
+  partners: "partners",
+  "region-partners": "partners",
+  about: "about",
+  "region-about": "about",
+  contact: "contact",
+  "region-contact": "contact"
+};
+/** 当前路由属于哪一类分地区的页面；没有地区版本的页面返回 null */
+export function regionalPageOf(routeName: unknown): RegionalPage | null {
+  return REGIONAL_ROUTES[String(routeName ?? "").replace(/___[a-z]+$/, "")] ?? null;
+}
+
 /** 已上线的地区（全站共用一次请求） */
 export async function useRegions() {
   const api = useApi();

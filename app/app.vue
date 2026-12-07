@@ -20,6 +20,9 @@ const pageKey = (route: { path: string }) => `${route.path}#${epoch.value}`;
 // 这里先取好，usePageSeo 直接读这份数据。导航、页脚在地区页上另取该地区的版本
 const { img: siteImage } = await useSite({ global: true });
 
+// 把访客带到他的地区：记住的地区自动进入，新访客按浏览器定位选一次（规则见 useRegionChoice）
+useRegionAutoSelect(await useRegions());
+
 useHead({
   // data-lang 供沿用自原站的样式使用（html[data-lang="zh"] …）
   htmlAttrs: { lang: () => head.value.htmlAttrs?.lang ?? "en", "data-lang": () => locale.value },
