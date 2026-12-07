@@ -32,8 +32,9 @@ export default defineNuxtConfig({
   },
 
   app: {
-    // 页面切换：旧页面淡出、新页面淡入（样式在 base.css 的 .page-*）
-    pageTransition: { name: "page", mode: "out-in" },
+    // 页面切换：导航以下的内容淡出、新页面淡入，导航不动（样式在 base.css 的 .page-*）。
+    // 过渡只加在根元素的子元素上，根元素自己没有，所以要写明时长；只换语言、地区时不淡入淡出（plugins/page-switch.ts）
+    pageTransition: { name: "page", mode: "out-in", duration: { enter: 220, leave: 100 } },
     head: {
       meta: [
         { charset: "utf-8" },

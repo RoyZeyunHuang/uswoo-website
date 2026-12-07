@@ -263,11 +263,30 @@ header.nav.menu-open .region-toggle {
 footer .newsletter-form .newsletter-website { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 footer .newsletter-msg { margin: 8px 0 0; font-size: 0.8rem; color: rgba(255, 255, 255, 0.75); }
 
-/* 页面切换：旧页面很快淡出，新页面淡入。只动透明度——给页面根元素加 transform 会让里面固定定位的导航错位 */
-.page-enter-active { transition: opacity 0.22s ease; }
-.page-leave-active { transition: opacity 0.1s ease; }
-.page-enter-from,
-.page-leave-to { opacity: 0; }
+/* 页面切换：导航以下的内容淡出、淡入，导航本身不动（每页都有一份一样的导航，跟着淡出会整屏闪一下）。
+   时长写在 nuxt.config 的 pageTransition.duration（根元素自己没有过渡，Vue 要靠它知道何时结束）。
+   只动透明度——给页面根元素加 transform 会让里面固定定位的导航错位。只换语言、地区时不走这里，见 plugins/page-switch.ts */
+.page-enter-active > :not(.nav) { transition: opacity 0.22s ease; }
+.page-leave-active > :not(.nav) { transition: opacity 0.1s ease; }
+.page-enter-from > :not(.nav),
+.page-leave-to > :not(.nav) { opacity: 0; }
+/* 只换语言、地区：旧页面留在原处直到新页面换上，新页面直接出现 */
+.quiet-switch .page-leave-active > *,
+.quiet-switch .page-enter-active > * { transition: none; }
+.quiet-switch .page-leave-to > *,
+.quiet-switch .page-enter-from > * { opacity: 1; }
+
+/* 选中项的滑动标记（useSlideMark）：滑动期间临时盖上，选中项自己的下划线、底色先藏起来，滑完再显示 */
+.slide-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.slide-mark.is-moving { transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1), width 0.32s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.pg .nav nav.links.is-sliding a.active { border-bottom-color: transparent; transition: none; }
+.pg.pg-contact .contact-regions .cr-pill { position: relative; z-index: 1; }
+.pg.pg-contact .contact-regions.is-sliding .cr-pill.on { background: transparent; border-color: #e0dcd6; color: inherit; transition: none; }
 
 /* 按下反馈：按钮、筛选项、页码按下时略微缩小，卡片缩得更少；触屏上没有悬停状态，全靠这个告诉访客点到了。
    选择器带 :not(:disabled) 是为了压过各页面 .btn:hover 里的位移 */
@@ -291,8 +310,8 @@ button { touch-action: manipulation; }
 .pg-listings .ls-dev.ls-loading { opacity: 0.5; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-enter-active,
-  .page-leave-active,
+  .page-enter-active > :not(.nav),
+  .page-leave-active > :not(.nav),
   .pg-listings .ls-dev { transition: none; }
   .pg .btn:active:not(:disabled),
   .pg button:active:not(:disabled),

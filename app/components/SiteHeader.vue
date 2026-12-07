@@ -6,7 +6,7 @@
         <img v-if="img('brand.logo')" class="wordmark-logo" :src="img('brand.logo')" :alt="c('brand.siteName')" />
         <template v-else>{{ c("brand.wordmark") }}</template>
       </NuxtLink>
-      <nav class="links">
+      <nav ref="links" class="links">
         <NuxtLink v-for="item in items" :key="item.key" :to="localePath(item.path)" :class="{ active: active === item.key }">{{ c(item.label) }}</NuxtLink>
       </nav>
       <NuxtLink class="nav-cta" :to="localePath(regionPath('contact', lastRegion))">{{ c("nav.contact") }}</NuxtLink>
@@ -106,6 +106,9 @@ onMounted(() => {
 });
 
 const el = ref<HTMLElement | null>(null);
+const links = ref<HTMLElement | null>(null);
+// 换页时粉色下划线从上一页的选中项滑到这一页的（导航随页面重新挂载，见 useSlideMark）
+useSlideMark({ key: "nav", container: links, active: "a.active", kind: "underline" });
 const open = ref(false);
 const solid = ref(false);
 const toggleColor = ref<string>();

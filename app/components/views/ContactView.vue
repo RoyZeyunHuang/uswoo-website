@@ -8,7 +8,7 @@
         <div v-if="on('hero')" class="contact-photo"><img :src="img('hero.image')" alt="" /></div>
         <div class="contact-pane">
           <!-- 地区选择：每个城市有自己的联系页（电话、二维码、配图可以各不相同），放在最醒目的位置 -->
-          <nav v-if="regions.length > 1" class="contact-regions" :aria-label="tx('Choose your city')">
+          <nav v-if="regions.length > 1" ref="regionNav" class="contact-regions" :aria-label="tx('Choose your city')">
             <span class="cr-label">{{ tx("Choose your city") }}</span>
             <NuxtLink v-for="item in regions" :key="item.slug" class="cr-pill" :class="{ on: props.region === item.slug }" :aria-current="props.region === item.slug ? 'page' : undefined" :to="localePath(regionPath('contact', item.slug))">{{ bi(item.name) }}</NuxtLink>
           </nav>
@@ -94,6 +94,9 @@ import type { LeadInput } from "~~/shared/types/api";
 const props = defineProps<{ region?: string }>();
 // 用到 useRoute、useTx，要在第一个 await 之前调用
 const { submitLead, trackContact } = useLeads();
+// 换城市时黑色选中块从原来的城市滑到新城市（换城市是换到另一个网址，页面会重新挂载，见 useSlideMark）
+const regionNav = ref<HTMLElement | null>(null);
+useSlideMark({ key: "contact-region", container: regionNav, active: ".cr-pill.on", kind: "fill" });
 // 先校验地区：不存在的地区是真实的 404
 const { regions } = await useRegion(props.region);
 const contact = await useContactInfo();
