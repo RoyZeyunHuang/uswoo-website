@@ -70,7 +70,7 @@ on("help")                    // 区块是否展示（CMS 里 help.show 不为 f
 - **AI 助手浮窗**（`app/components/AiChat.vue`）：回答来自后端的对话接口（`useChatStream()`，流式），模型、提示词、用量上限都在后端和 CMS，不要在这个仓库里写提示词、模型名或密钥，也不要在前端自己拼回答。后端随回答下发记下的找房条件、要展示的楼盘和联系卡；联系卡（`AiChatContact.vue`）里的联系方式取 CMS「全站通用」的 `contact`（可按地区配置），留资用 `<LeadForm source="ai">`。答不了时显示 CMS 的 `aiChat.reply`。需要助手多查一类资料或改回答方式时，把需求提给后端同事。
 - **地图**：全站地图（房源页地图模式、楼盘页位置、城市指南）都用 Mapbox：`useMapbox()` 按需从 Mapbox CDN 加载库，公钥由公开接口 `/settings` 的 `map.mapboxToken` 下发，不写进本仓库；底图、加载方式和用到的类型在 `app/utils/mapbox.ts`。房源页地图模式按视野取点位（`/buildings?view=map&bbox=西,南,东,北`，一次最多 100 栋），点开一栋再用 `fetchBuildingCards()` 取卡片。不要再引入其他地图库或免费瓦片源。
 - **访客的地区**（`app/composables/useRegionChoice.ts`）：看过或选过的地区记在浏览器里，之后打开不带地区的页面会自动换到该地区的同一类页面，所以导航右上角的地区和页面内容始终一致；选了「全部地区」就不再自动换。新访客会被请求一次浏览器定位，落在某个地区附近就替他选上（坐标暂时写在 `app/utils/regionCenters.ts`，新增地区时补上）。这些都只在浏览器里做，服务端输出不变。
-- **页面切换**：数据包按页面单独加载，页面之间有淡入淡出（`nuxt.config.ts` 的 `pageTransition`，样式在 `base.css`），等待时顶部有进度条。每个页面组件只能有一个根元素，否则过渡失效。链接在鼠标移上去或手指按下时才预取。只改 `?page=` 这类参数不会重新挂载页面，页面要自己监听参数变化。
+- **页面切换**：数据包按页面单独加载，页面之间导航以下的内容淡入淡出，导航本身不动（`nuxt.config.ts` 的 `pageTransition`，样式在 `base.css`），等待时顶部有进度条。只换语言或地区（同一类页面）时不淡入淡出、不回到顶部，新内容到了直接换上（`app/plugins/page-switch.ts`）。导航下划线、联系页城市这类选中项用 `useSlideMark()` 从旧位置滑到新位置；新增这类选中样式时照此处理。页面根元素的第一个子元素是 `<SiteHeader>`。每个页面组件只能有一个根元素，否则过渡失效。链接在鼠标移上去或手指按下时才预取。只改 `?page=` 这类参数不会重新挂载页面，页面要自己监听参数变化。
 - **路由**：英文无前缀，中文在 `/zh`。分地区的页面在 `app/pages/[region]/`（地区首页是 `/{region}`），与不带地区的页面共用 `app/components/views/` 里的同一个组件。地区列表来自 `useRegions()`，不要在代码里写死地区。
 - **样式**：`app/assets/css/pages/<页面>.css` 由设计稿生成（`pnpm extract`），不要手改；补充样式写在同名的 `.extra.css`。所有选择器限定在 `.pg-<页面>` 之下。
 - **SEO**：每个页面调用一次 `usePageSeo()`，标题、描述、关键词取自该页面在 CMS 里的 `seo` 字段。
