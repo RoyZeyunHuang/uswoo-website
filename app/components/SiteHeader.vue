@@ -30,7 +30,7 @@
           <div class="region-menu">
             <NuxtLink :to="regionTarget(null)" :class="{ active: !activeRegion }" @click="pickRegion(null)">{{ c("nav.allRegions") }}</NuxtLink>
             <NuxtLink v-for="region in regions" :key="region.slug" :to="regionTarget(region.slug)" :class="{ active: activeRegion?.slug === region.slug }" @click="pickRegion(region.slug)">
-              <span class="region-emoji" aria-hidden="true">{{ region.emoji }}</span>{{ bi(region.name) }}
+              {{ bi(region.name) }}
             </NuxtLink>
           </div>
         </div>

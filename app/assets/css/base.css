@@ -111,11 +111,19 @@ footer .footer-qr img {
   gap: 8px;
   flex: none;
 }
+/* 两个按钮定同一个高度：一个里面有中文字、一个里面有图标，按内容撑开会差出半个像素 */
+.nav-tools .lang-toggle,
+header.nav .region-switch .region-toggle {
+  box-sizing: border-box;
+  height: 28px;
+}
 .nav-tools .lang-toggle {
   margin-left: 0;
 }
+/* flex：按钮直接贴齐容器；按行内元素排的话会被行高垫低一点，和语言切换对不齐 */
 .region-switch {
   position: relative;
+  display: flex;
   flex: none;
 }
 /* 选择器写得比较重：各页面样式里对 button 的通用规则会盖掉字号与字重 */
@@ -190,10 +198,6 @@ header.nav.menu-open .region-toggle {
 .region-menu a.active {
   color: #fc8d94;
 }
-.region-emoji {
-  width: 1.3em;
-  text-align: center;
-}
 /* 手机：顶部放不下，地区切换收进菜单 */
 .uswoo-menu-regions {
   padding: 16px 0 4px;
@@ -224,9 +228,13 @@ header.nav.menu-open .region-toggle {
   .nav-tools {
     gap: 6px;
   }
+  .nav-tools .lang-toggle,
+  header.nav .region-switch .region-toggle {
+    height: 26px;
+  }
   header.nav .region-switch .region-toggle {
     gap: 4px;
-    padding: 6px 7px 6px 9px;
+    padding: 0 7px 0 9px;
     font-size: 0.72rem;
   }
   .region-menu {
