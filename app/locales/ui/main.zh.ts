@@ -56,5 +56,27 @@ export default {
   "Base rent": "基础租金",
   Bedrooms: "卧室",
   "Scan to get in touch": "扫码联系我们",
-  "Hi, I'd like to ask about this listing: {link}": "你好，我想咨询这套房源：{link}"
+  "Hi, I'd like to ask about this listing: {link}": "你好，我想咨询这套房源：{link}",
+  // AI 助手浮窗（标题、开场白、示例问题等内容在 CMS 里，这里只有控件和状态文字）
+  "Start over": "重新开始",
+  Shrink: "缩小",
+  Enlarge: "放大",
+  "What I have noted": "已记下的条件",
+  Remove: "去掉",
+  "Example questions": "示例问题",
+  "1 building": "1 栋楼盘",
+  "{n} buildings": "{n} 栋楼盘",
+  Previous: "上一个",
+  Next: "下一个",
+  "You're sending messages too quickly. Please wait a moment and try again.": "提问太频繁了，请稍等一会儿再试。",
+  "This conversation has gotten long. Start a new one, or leave your details and an advisor will follow up.": "这段对话有点长了。可以重新开始，或者留下联系方式，顾问会跟进。",
+  "The assistant is typing": "助手正在回答",
+  "Ask a question…": "输入你的问题…",
+  "1 bedroom": "一居室",
+  "2 bedrooms": "两居室",
+  "3+ bedrooms": "三居室及以上",
+  "Viewing: {name}": "正在看：{name}",
+  "Under ${amount}/mo": "月租 ${amount} 以内",
+  "Move-in: {date}": "入住：{date}",
+  "Enlarge QR code": "放大二维码"
 } as Record<string, string>;
