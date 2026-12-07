@@ -37,7 +37,7 @@ export interface GuideClosing {
 
 export interface GuideMapConfig {
   center: { lat: number; lng: number };
-  /** 按 256px 瓦片（Leaflet）口径填写，地图初始化时会减 1 换算成 MapLibre 的层级 */
+  /** 按 256px 瓦片（Leaflet）口径填写，地图初始化时会减 1 换算成 Mapbox 的层级 */
   zoom: number;
   minZoom: number;
   /** 城市范围 [[南, 西], [北, 东]]，地图只能在它周围一定范围内拖动 */

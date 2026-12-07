@@ -107,6 +107,15 @@
           <nav v-if="regions.length" class="ls-filters" :aria-label="tx('Filter by city')">
             <NuxtLink v-for="item in cityOptions" :key="item.slug" class="ls-chip" :class="{ on: props.region === item.slug }" :to="localePath(regionPath('listings', item.slug))">{{ bi(item.name) }}</NuxtLink>
           </nav>
+          <!-- 列表 / 地图切换：地图模式记在网址的 ?view=map 里，可分享 -->
+          <div class="ls-viewswitch" role="group" :aria-label="tx('View')">
+            <button type="button" :class="{ on: mode === 'list' }" :aria-pressed="mode === 'list'" @click="setMode('list')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg>{{ tx("List") }}
+            </button>
+            <button type="button" :class="{ on: mode === 'map' }" :aria-pressed="mode === 'map'" @click="setMode('map')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" /></svg>{{ tx("Map") }}
+            </button>
+          </div>
           </div>
           <!-- 城市下面的二级筛选：街区列表在该地区的 CMS 设置 filters.areaOrder 里（目前纽约、洛杉矶有）；灰色底槽里的分段切换，选中的是白色滑块（再点已选中的取消） -->
           <div v-if="areaOptions.length" class="ls-seg" role="group" :aria-label="tx('Filter by area')">
@@ -117,7 +126,18 @@
         </div>
       </section>
 
-      <section class="ls-grid-sec">
+      <!-- 地图模式：只画当前视野里的楼盘，筛选条件与列表相同 -->
+      <section v-if="mode === 'map'" class="ls-map-sec">
+        <div class="wrap">
+          <ClientOnly>
+            <BuildingsMap :key="props.region ?? ''" :region="props.region" :filters="mapFilters" />
+            <template #fallback><div class="ls-map-ph" /></template>
+          </ClientOnly>
+          <p class="ls-note">{{ c("disclaimer") }}</p>
+        </div>
+      </section>
+
+      <section v-else class="ls-grid-sec">
         <div class="wrap">
           <!-- 独家楼盘：内容在 CMS 的 buildings 里；「全部」页显示所有，地区页只显示该地区的 -->
           <div v-for="group in groups" :key="group.key" class="ls-dev" :class="[`ls-dev-${group.key}`, { 'ls-loading': loading }]" :aria-busy="loading">
@@ -333,6 +353,21 @@ const filterQuery = computed(() => ({
   baths: rooms.baths || undefined,
   amenities: amenities.value.map(label => AMENITY_OPTIONS.value.find(option => option.label === label)?.keys ?? []).filter(keys => keys.length)
 }));
+// 列表 / 地图：网址带 ?view=map 时是地图模式（地图只在浏览器里画）
+// 首次渲染一律是列表（整页会被缓存，不能因网址参数输出不同内容），挂载后再按网址切到地图
+const mode = ref<"list" | "map">("list");
+onMounted(() => (mode.value = route.query.view === "map" ? "map" : "list"));
+watch(() => route.query.view, value => (mode.value = value === "map" ? "map" : "list"));
+const setMode = (next: "list" | "map") => {
+  if (next === mode.value) return;
+  mode.value = next;
+  router.replace({ query: { ...route.query, view: next === "map" ? "map" : undefined, page: next === "map" ? undefined : route.query.page } });
+};
+/** 地图模式的筛选条件（地区单独传给地图） */
+const mapFilters = computed(() => {
+  const { region: _region, ...rest } = filterQuery.value;
+  return rest;
+});
 // 取数：只保留最后一次请求的结果；取的过程中旧卡片留在原处（变淡），不闪成空白。失败时保持现状
 let requestNo = 0;
 async function load() {
