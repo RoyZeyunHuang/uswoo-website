@@ -302,7 +302,8 @@ const shownBuildings = computed(() =>
 // 当前列表里有独家楼盘才有「独家」这一组；还没有楼盘的城市，另两类下面各放「即将上线」占位卡片（soon）。
 interface Group { key: string; title: string; items: BuildingRef[]; soon?: boolean }
 const hasExclusive = computed(() => buildings.value.some(item => item.exclusive));
-const popularOrder = computed(() => collections.value.find(item => item.key === "popular")?.buildings ?? []);
+// 有 CRM 订单的地区由后台每晚自动排名，写在 popular-<地区> 分组里，优先用它；没有的地区用全站手动的 popular
+const popularOrder = computed(() => (collections.value.find(item => item.key.startsWith("popular-")) ?? collections.value.find(item => item.key === "popular"))?.buildings ?? []);
 const groups = computed<Group[]>(() => {
   if (placeholders.value && !hasExclusive.value) {
     return [
