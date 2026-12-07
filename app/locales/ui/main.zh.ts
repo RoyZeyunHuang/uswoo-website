@@ -15,6 +15,7 @@ export default {
   Size: "面积",
   Room: "房间号",
   "Floor plan": "户型图",
+  "Video / virtual tour": "视频 / 虚拟看房",
   "Apt": "房号",
   "Exposure": "朝向",
   "Available": "可入住",
