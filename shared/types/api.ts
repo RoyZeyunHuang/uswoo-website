@@ -113,18 +113,56 @@ export interface Guide {
   updatedAt: string | null;
 }
 
-/** POST /leads 的请求体 */
+/**
+ * POST /leads 的请求体。source 是线索来源：form 联系页表单、building 楼盘页、listing 房源页、ai AI 助手。
+ * 联系页表单必须有邮箱和留言；其余来源邮箱、电话、微信留一项即可。页脚订阅不是线索，见 SubscribeInput。
+ */
 export interface LeadInput {
+  source: "form" | "building" | "listing" | "ai";
   name: string;
   email: string;
+  phone?: string;
+  wechat?: string;
   message: string;
   type: "renter" | "partner" | "press" | "other";
   region?: string;
+  /** 关联的楼盘（refKey 是 slug）或房源（refKey 是 id）；refLabel 是页面上的名称 */
+  refType?: "building" | "listing";
+  refKey?: string;
+  refLabel?: string;
+  /** 仅 AI 助手来源：留资时的对话条件 */
+  context?: Record<string, unknown>;
   sourcePath: string;
   sourceEnv: "staging" | "production";
   locale: "en" | "zh";
   /** 蜜罐字段，真人不会填 */
   website?: string;
+}
+
+/**
+ * POST /subscribe 的请求体：页脚订阅。进 Vectra「邮件营销」的受众（波士顿地区的页面进波士顿美窝，其余进纽约美窝），
+ * 访客会先收到一封确认邮件，点确认后才算订阅。返回 { status: "pending" }。
+ */
+export interface SubscribeInput {
+  email: string;
+  /** 当前页面所在的地区；不带地区的页面不传 */
+  region?: string;
+  /** 访客主动提交订阅即为同意，固定传 true */
+  consent: true;
+  /** 蜜罐字段，真人不会填 */
+  website?: string;
+}
+
+/** POST /contact-events 的请求体：访客点电话、点邮箱、打开二维码的匿名记录，不含个人信息 */
+export interface ContactEventInput {
+  kind: "tel" | "email" | "qr";
+  region?: string;
+  refType?: "building" | "listing";
+  refKey?: string;
+  refLabel?: string;
+  sourcePath: string;
+  sourceEnv: "staging" | "production";
+  locale: "en" | "zh";
 }
 
 // ---- 楼盘与其关联实体（GET /buildings、/areas、/amenities、/developers、/offices、/collections） ----

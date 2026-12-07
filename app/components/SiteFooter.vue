@@ -5,10 +5,13 @@
       <div v-if="newsletter || offices.length || linkGroups.length || qrcode || follow" class="footer-more">
         <div v-if="newsletter" class="footer-col footer-newsletter">
           <div class="ft-label">{{ c("footer.newsletterLabel") }}</div>
-          <form class="newsletter-form" @submit.prevent>
-            <input type="email" :placeholder="tx('Email address')" :aria-label="tx('Email address')" />
-            <button type="submit" :aria-label="tx('Subscribe')">→</button>
+          <form class="newsletter-form" novalidate @submit.prevent="subscribe">
+            <input v-model="newsEmail" type="email" maxlength="200" autocomplete="email" :placeholder="tx('Email address')" :aria-label="tx('Email address')" />
+            <!-- 蜜罐：真人看不到也不会填 -->
+            <input v-model="newsWebsite" class="newsletter-website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <button type="submit" :aria-label="tx('Subscribe')" :disabled="newsState === 'sending'">→</button>
           </form>
+          <p v-if="newsMessage" class="newsletter-msg" :role="newsState === 'sent' ? 'status' : 'alert'">{{ newsMessage }}</p>
         </div>
         <div v-if="follow" class="footer-col footer-follow">
           <div class="ft-label">{{ c("footer.followLabel") }}</div>
@@ -38,10 +41,10 @@
           <div v-if="bi(office.address)" class="footer-office-addr">
             <span v-for="(line, n) in addressLines(bi(office.address))" :key="n">{{ line }}</span>
           </div>
-          <a v-if="office.phone" :href="`tel:${office.phone.replace(/[^+\d]/g, '')}`">
+          <a v-if="office.phone" :href="`tel:${office.phone.replace(/[^+\d]/g, '')}`" @click="trackContact('tel', null, office.region ?? undefined)">
             {{ office.phone }}
           </a>
-          <a v-if="office.email" :href="`mailto:${office.email}`">
+          <a v-if="office.email" :href="`mailto:${office.email}`" @click="trackContact('email', null, office.region ?? undefined)">
             {{ office.email }}
           </a>
         </div>
@@ -61,7 +64,44 @@
  * 订阅框、社交链接、办公室（来自办公室实体）、旗下平台、留学生网、二维码各有 show 开关，列表里的每一项也有自己的 show。
  */
 const { tx, bi } = useTx();
+// 用到 useRoute、useTx，要在第一个 await 之前调用
+const { subscribeNewsletter, trackContact } = useLeads();
 const { c, raw, img, list } = await useSite();
+
+// ---- 订阅框：进 Vectra「邮件营销」的受众（波士顿地区的页面进波士顿美窝，其余进纽约美窝），访客点确认邮件里的链接后才算订阅 ----
+const newsEmail = ref("");
+const newsWebsite = ref("");
+const newsState = ref<"idle" | "sending" | "sent" | "invalid" | "rate" | "error">("idle");
+const newsMessage = computed(() => {
+  switch (newsState.value) {
+    case "sent":
+      return tx("Almost done — check your inbox and confirm your subscription.");
+    case "invalid":
+      return tx("Please enter a valid email address.");
+    case "rate":
+      return tx("Too many submissions, please try again later.");
+    case "error":
+      return tx("Something went wrong. Please try again.");
+    default:
+      return "";
+  }
+});
+async function subscribe() {
+  if (newsState.value === "sending") return;
+  const email = newsEmail.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    newsState.value = "invalid";
+    return;
+  }
+  newsState.value = "sending";
+  try {
+    await subscribeNewsletter(email, newsWebsite.value);
+    newsState.value = "sent";
+    newsEmail.value = "";
+  } catch (error) {
+    newsState.value = error instanceof ApiError && error.status === 429 ? "rate" : error instanceof ApiError && error.status === 400 ? "invalid" : "error";
+  }
+}
 
 /** 开关没填时视为展示，只有明确设为 false 才隐藏 */
 const on = (path: string) => raw<boolean>(`${path}.show`) !== false;

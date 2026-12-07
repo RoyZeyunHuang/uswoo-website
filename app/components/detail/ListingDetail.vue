@@ -74,10 +74,12 @@
               <h3>{{ c("building.contact") }}</h3>
               <ContactQr />
               <h3>{{ c("building.tour") }}</h3>
-              <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value">{{ contact.phone.value }}</a></p>
-              <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value">{{ contact.email.value }}</a></p>
+              <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value" @click="trackContact('tel', subject, listing.region)">{{ contact.phone.value }}</a></p>
+              <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value" @click="trackContact('email', subject, listing.region)">{{ contact.email.value }}</a></p>
+              <button type="button" class="btn btn-pink bd-lead-btn" @click="leadOpen = true">{{ tx("Leave your details") }}</button>
             </aside>
           </div>
+          <LeadDialog v-model="leadOpen" source="listing" :title="tx('Leave your details')" :region="listing.region" :subject="subject" />
 
           <p class="ls-note">{{ c("disclaimer") }}</p>
         </div>
@@ -104,6 +106,8 @@ import type { Listing } from "~~/shared/types/api";
 
 /** 房源详情。原站没有这个页面，版式沿用房源列表页的字体、颜色与圆角。 */
 const { tx, bi, isZh } = useTx();
+// 用到 useRoute、useTx，要在第一个 await 之前调用
+const { trackContact } = useLeads();
 const contact = await useContactInfo();
 const localePath = useLocalePath();
 const absoluteUrl = useAbsoluteUrl();
@@ -119,6 +123,9 @@ const title = computed(() => bi(listing.value.title));
 const neighborhood = computed(() => bi(listing.value.neighborhood));
 const location = computed(() => [neighborhood.value, listing.value.address].filter(Boolean).join(" · "));
 const description = computed(() => bi(listing.value.description).trim());
+// 线索收集：留资表单和点击记录带上这套房源
+const subject = computed<LeadRef>(() => ({ refType: "listing", refKey: id.value, refLabel: listing.value.title.en || listing.value.title.zh || id.value }));
+const leadOpen = ref(false);
 
 // 所属地区已下线时，返回链接退到全部房源
 const region = computed(() => regions.value.find(item => item.slug === listing.value.region) ?? null);

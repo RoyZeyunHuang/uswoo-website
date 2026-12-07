@@ -66,6 +66,7 @@ on("help")                    // 区块是否展示（CMS 里 help.show 不为 f
 ## 其他约定
 
 - **数据只读公开接口** `https://uswoo.com/api/uswoo/public/*`，用 `useApi()`；返回类型在 `shared/types/api.ts`，跟着后端的实际返回走，不要单方面修改。需要接口变化时让用户把需求提给后端同事。
+- **留资与联系方式都进线索收集**（CMS「新官网咨询」）：表单提交用 `useLeads().submitLead()`，楼盘页、房源页这类简短留资直接用 `<LeadForm>` / `<LeadDialog>`（带上来源和关联的楼盘、房源）；页面上新增电话、邮箱链接或二维码弹窗时，点击时调 `useLeads().trackContact()` 记一条匿名记录。页脚订阅不进咨询，用 `useLeads().subscribeNewsletter()` 进 Vectra「邮件营销」的受众（波士顿地区的页面进波士顿美窝，其余进纽约美窝，访客要点确认邮件）。不要用 `mailto:` 表单或第三方表单收集访客信息。
 - **路由**：英文无前缀，中文在 `/zh`。分地区的页面在 `app/pages/[region]/`（地区首页是 `/{region}`），与不带地区的页面共用 `app/components/views/` 里的同一个组件。地区列表来自 `useRegions()`，不要在代码里写死地区。
 - **样式**：`app/assets/css/pages/<页面>.css` 由设计稿生成（`pnpm extract`），不要手改；补充样式写在同名的 `.extra.css`。所有选择器限定在 `.pg-<页面>` 之下。
 - **SEO**：每个页面调用一次 `usePageSeo()`，标题、描述、关键词取自该页面在 CMS 里的 `seo` 字段。

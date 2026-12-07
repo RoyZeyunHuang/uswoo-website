@@ -224,3 +224,7 @@ header.nav.menu-open .region-toggle {
     display: none;
   }
 }
+
+/* 页脚订阅框：蜜罐字段不可见；提交后的提示 */
+footer .newsletter-form .newsletter-website { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+footer .newsletter-msg { margin: 8px 0 0; font-size: 0.8rem; color: rgba(255, 255, 255, 0.75); }

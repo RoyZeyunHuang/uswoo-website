@@ -52,11 +52,11 @@
           <div class="contact-direct-block">
             <div class="cd-row">
               <div class="cd-info">
-                <a v-if="contact.phone.value" class="cd-line" :href="contact.tel.value">
+                <a v-if="contact.phone.value" class="cd-line" :href="contact.tel.value" @click="trackContact('tel', null, leadRegion)">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
                   {{ contact.phone.value }}
                 </a>
-                <a v-if="contact.email.value" class="cd-line" :href="contact.mailto.value">
+                <a v-if="contact.email.value" class="cd-line" :href="contact.mailto.value" @click="trackContact('email', null, leadRegion)">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
                   {{ contact.email.value }}
                 </a>
@@ -82,6 +82,8 @@ import type { LeadInput } from "~~/shared/types/api";
  * 内容来自 CMS 的 contact 页面：地区可以只改其中一部分，其余沿用全站默认。
  */
 const props = defineProps<{ region?: string }>();
+// 用到 useRoute、useTx，要在第一个 await 之前调用
+const { submitLead, trackContact } = useLeads();
 // 先校验地区：不存在的地区是真实的 404
 await useRegion(props.region);
 const contact = await useContactInfo();
@@ -89,8 +91,6 @@ const contact = await useContactInfo();
 const { tx, isZh } = useTx();
 const localePath = useLocalePath();
 const route = useRoute();
-const config = useRuntimeConfig();
-const api = useApi();
 const { c, img, raw, on, page } = await usePageContent("contact", props.region);
 /** 接口出错时给出的备用联系邮箱 */
 const contactEmail = computed(() => raw<string>("email"));
@@ -176,23 +176,21 @@ async function submit() {
     return;
   }
 
-  const lead: LeadInput = {
+  const lead: Omit<LeadInput, "sourcePath" | "sourceEnv" | "locale"> = {
+    source: "form",
     name: form.name.trim(),
     email: form.email.trim(),
     message: form.message.trim(),
     // 设计稿的表单没有“咨询类型”一项，统一按租客咨询提交
     type: "renter",
     ...(leadRegion.value ? { region: leadRegion.value } : {}),
-    sourcePath: route.path,
-    sourceEnv: config.public.deployEnv === "production" ? "production" : "staging",
-    locale: isZh.value ? "zh" : "en",
     website: form.website
   };
 
   sending.value = true;
   status.value = "idle";
   try {
-    await api<unknown>("/leads", { method: "POST", body: { ...lead } });
+    await submitLead(lead);
     status.value = "sent";
     form.name = "";
     form.email = "";
