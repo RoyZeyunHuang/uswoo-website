@@ -10,27 +10,22 @@ const route = useRoute();
 const api = useApi();
 const localePath = useLocalePath();
 const slug = String(route.params.slug);
-const buildings = await useBuildings();
-const listed = computed(() => buildings.value.find(item => item.slug === slug));
-// 列表接口不带单元（505 Summit 有几百套），逐套展示的楼盘再单独取一次详情
-const detail = listed.value?.unitDisplay === "units"
-  ? (await useAsyncData(`building-units:${slug}`, () => api<Building>(`/buildings/${encodeURIComponent(slug)}`).catch(() => null))).data
-  : ref<Building | null>(null);
-const building = computed(() => {
-  const item = listed.value;
-  if (!item) return item;
-  // 取详情失败时退回按户型合并
-  return detail.value?.units?.length ? { ...item, unitFields: detail.value.unitFields ?? [], units: detail.value.units } : { ...item, unitDisplay: "plans" as const };
-});
-if (!building.value) {
-  // 楼盘改过网址时，旧网址 301 到新网址；查不到就 404
-  const found = await api<{ redirect?: string }>(`/buildings/${encodeURIComponent(slug)}`).catch(() => null);
-  const target = found?.redirect;
-  if (target) {
-    const path = target.startsWith("/") ? target : `/listings/building/${target}`;
-    await navigateTo(localePath(path), { redirectCode: 301 });
-  } else {
-    throw createError({ statusCode: 404, statusMessage: "Page Not Found", fatal: true });
-  }
+// 只取这一栋楼的完整资料（含相册、户型；逐套展示的楼盘还带单元）。改过网址的楼盘，接口返回 { redirect: 新网址 }
+const { data, error } = await useAsyncData(`building:${slug}`, () => orNull(api<Building | { redirect: string }>(`/buildings/${encodeURIComponent(slug)}`)));
+// 接口故障时不当成“楼盘不存在”
+if (error.value) throw createError({ statusCode: 503, statusMessage: "Content unavailable", fatal: true });
+const found = data.value;
+if (found && "redirect" in found) {
+  // 旧网址 301 到新网址
+  const target = found.redirect;
+  await navigateTo(localePath(target.startsWith("/") ? target : `/listings/building/${target}`), { redirectCode: 301 });
+} else if (!found) {
+  throw createError({ statusCode: 404, statusMessage: "Page Not Found", fatal: true });
 }
+const building = computed(() => {
+  const item = data.value;
+  if (!item || "redirect" in item) return null;
+  // 没有可展示的单元时按户型合并
+  return { ...item, position: item.coverPosition, unitDisplay: item.units?.length ? item.unitDisplay : ("plans" as const) };
+});
 </script>

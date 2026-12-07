@@ -257,6 +257,23 @@ export interface Building {
   updatedAt: string | null;
 }
 
+/** 楼盘卡片：列表、首页精选、AI 助手用的精简资料（GET /buildings?view=cards 与 view=browse），字段含义与 Building 的同名字段相同 */
+export type BuildingCard = Pick<
+  Building,
+  "id" | "slug" | "region" | "name" | "tag" | "state" | "address" | "area" | "summary" | "amenities" | "video" | "cover" | "coverPosition" | "startingPrice" | "maxBeds" | "maxBaths" | "exclusive" | "hiCity" | "regionOnly" | "isSample"
+>;
+
+/** 房源页的楼盘（GET /buildings?view=browse）：筛选后分三组，只有公寓合集分页 */
+export interface BuildingBrowse {
+  exclusive: BuildingCard[];
+  popular: BuildingCard[];
+  collection: { list: BuildingCard[]; total: number; page: number; pageSize: number };
+  /** 符合筛选条件的楼盘数 */
+  total: number;
+  /** 筛选前的统计，给筛选面板用 */
+  facets: { total: number; hasExclusive: boolean; prices: number[]; maxBeds: number; maxBaths: number };
+}
+
 export interface Area {
   slug: string;
   region: string;
