@@ -1419,3 +1419,9 @@
   .pg.pg-building .bd-units .bd-un-row > span::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8682; }
   .pg.pg-building .bd-units .bd-un-row .bd-pl-btn { grid-column: 1 / -1; justify-self: start; }
 }
+
+/* 线索收集：侧栏里的「留下联系方式」按钮（侧栏窄屏是粉色底、宽屏是白底，按钮用深色底白字，两种底色上都看得清），和「预约看房」弹窗里电话、邮箱下面的留资表单 */
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-side .bd-lead-btn { margin-top: 20px; border: 0; cursor: pointer; background: #1a1a1a; color: #fff; }
+.pg.pg-building .bd-pop-card .bd-pop-lead { margin-top: 22px; padding-top: 20px; border-top: 1px solid #e7e4e0; text-align: left; width: min(360px, 100%); }
+.pg.pg-building .bd-pop-card .bd-pop-lead h4 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+.pg.pg-building .bd-pop-card { max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box; }

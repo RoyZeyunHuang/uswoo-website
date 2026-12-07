@@ -133,7 +133,7 @@
               <a v-if="others.length" href="#bd-more" :class="{ on: activeSection === 'bd-more' }">{{ c("building.moreTitle") }}</a>
             </nav>
             <div class="bd-subnav-cta">
-              <button type="button" class="btn btn-outline on-paper" @click="panel = 'qr'">{{ c("building.contact") }}</button>
+              <button type="button" class="btn btn-outline on-paper" @click="openQr">{{ c("building.contact") }}</button>
               <button type="button" class="btn btn-pink" @click="panel = 'call'">{{ c("building.tour") }}</button>
             </div>
           </div>
@@ -148,11 +148,17 @@
               </template>
               <template v-else>
                 <h3>{{ c("building.tour") }}</h3>
-                <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value">{{ contact.phone.value }}</a></p>
-                <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value">{{ contact.email.value }}</a></p>
+                <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value" @click="trackContact('tel', subject, building.region)">{{ contact.phone.value }}</a></p>
+                <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value" @click="trackContact('email', subject, building.region)">{{ contact.email.value }}</a></p>
+                <div class="bd-pop-lead">
+                  <h4>{{ tx("Or leave your details and we'll reach out") }}</h4>
+                  <LeadForm source="building" :region="building.region" :subject="subject" />
+                </div>
               </template>
             </div>
           </div>
+
+          <LeadDialog v-model="leadOpen" source="building" :title="tx('Leave your details')" :region="building.region" :subject="subject" />
 
           <!-- 户型图弹窗：没有户型图时显示占位 -->
           <div v-if="plan_" class="bd-pop" @click.self="plan_ = null">
@@ -198,8 +204,9 @@
                 <h3>{{ c("building.contact") }}</h3>
                 <ContactQr />
                 <h3>{{ c("building.tour") }}</h3>
-                <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value">{{ contact.phone.value }}</a></p>
-                <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value">{{ contact.email.value }}</a></p>
+                <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value" @click="trackContact('tel', subject, building.region)">{{ contact.phone.value }}</a></p>
+                <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value" @click="trackContact('email', subject, building.region)">{{ contact.email.value }}</a></p>
+                <button type="button" class="btn btn-pink bd-lead-btn" @click="leadOpen = true">{{ tx("Leave your details") }}</button>
               </aside>
             </div>
           </div>
@@ -265,6 +272,8 @@ import type { BuildingPlan, BuildingUnit, BuildingUnitField } from "~~/shared/ty
 /** 楼盘页：介绍这栋楼，版式与房源详情页一致（相册、标题、概览表）。楼盘内容来自楼盘实体（CMS「新官网楼盘」）。 */
 const props = defineProps<{ building: BuildingRef }>();
 const { tx, bi } = useTx();
+// 用到 useRoute、useTx，要在第一个 await 之前调用
+const { trackContact } = useLeads();
 const { c, list, on } = await usePageContent("listings");
 const contact = await useContactInfo();
 
@@ -472,6 +481,13 @@ const unit_ = ref<BuildingUnit | null>(null);
 
 /** 咨询弹窗：二维码 / 电话 + 邮箱 */
 const panel = ref<"qr" | "call" | null>(null);
+// ---- 线索收集：留资表单带上这栋楼；点电话、点邮箱、打开二维码各记一条匿名记录 ----
+const subject = computed<LeadRef>(() => ({ refType: "building", refKey: props.building.slug, refLabel: props.building.name.en || props.building.name.zh || props.building.slug }));
+const leadOpen = ref(false);
+function openQr() {
+  panel.value = "qr";
+  trackContact("qr", subject.value, props.building.region);
+}
 /** 当前打开的户型图弹窗 */
 const plan_ = ref<BuildingPlan | null>(null);
 
