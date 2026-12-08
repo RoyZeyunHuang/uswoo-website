@@ -162,7 +162,7 @@
                 <div class="ls-dev-body">
                   <div>
                     <h3>{{ text(item, "name") }}</h3>
-                    <p>{{ text(item, "state") || regionLabel(item.region) }}</p>
+                    <p>{{ item.area || text(item, "state") || regionLabel(item.region) }}</p>
                   </div>
                   <span class="ls-dev-cta">{{ c("buildings.cardCta") }} <span aria-hidden="true">→</span></span>
                 </div>
