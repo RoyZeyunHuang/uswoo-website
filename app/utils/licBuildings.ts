@@ -589,6 +589,47 @@ const AREA_ZH: Record<string, string> = { "Long Island City": "长岛市", Astor
 export const licAreaGroup = (building: LicBuilding) => building.areaGroup ?? (building.area === "Long Island City" ? "Long Island City" : "Queens");
 
 /**
+ * 设施筛选用：把楼盘设施文字对到后端设施字典的 key（GET /amenities），这样勾了设施筛选时代码里的楼盘也能匹配。
+ * 按关键字匹配英文设施名；匹配不到的设施不影响显示，只是不参与筛选。
+ */
+const AMENITY_KEY_RULES: [string, RegExp][] = [
+  ["fitness-center", /fitness|gym|athletic club|training stud/i],
+  ["rooftop-terrace", /roof ?(top|deck|terrace|garden|lounge|park|area)|sky ?(deck|lounge)/i],
+  ["coworking-spaces", /cowork|co-work|work ?space|business cent|solarium/i],
+  ["outdoor-pool", /(outdoor|rooftop|saltwater).*pool|pool.*(outdoor|rooftop)/i],
+  ["pet-friendly", /pet.?friendly|pets? (allowed|welcome)|dog run|pet spa|pet wash/i],
+  ["doorman", /doorman|attended lobby|concierge/i],
+  ["24-hour-concierge", /concierge/i],
+  ["resident-lounge", /lounge/i],
+  ["laundry", /laundry|washer/i],
+  ["package-room", /package/i],
+  ["mail-room", /mail ?room/i],
+  ["game-room", /game room|billiard|arcade|recreation room|poker/i],
+  ["dog-run", /dog run/i],
+  ["pet-spa", /pet spa|pet wash/i],
+  ["basketball-court", /basketball/i],
+  ["golf-simulator", /golf/i],
+  ["yoga-and-wellness", /yoga|wellness|spa\b/i],
+  ["bike-room", /bike|bicycle/i],
+  ["bbq-grills", /bbq|grill/i],
+  ["elevator", /elevator/i],
+  ["parking", /parking|garage/i],
+  ["storage", /storage/i],
+  ["garden", /garden|courtyard|green space/i],
+  ["screening-room", /screening|theat(er|re) room|media room/i],
+  ["meeting-room", /meeting|conference/i],
+  ["kids-playroom", /kids|children|playroom/i],
+  ["sauna-spa", /sauna|\bspa\b/i],
+  ["shuttle", /shuttle/i],
+  ["access-control", /controlled access|keycard|key fob|cctv/i]
+];
+
+export function licAmenityKeys(building: LicBuilding): string[] {
+  const texts = [...building.amenities, building.pets ?? ""];
+  return AMENITY_KEY_RULES.filter(([, rule]) => texts.some(text => rule.test(text))).map(([key]) => key);
+}
+
+/**
  * 转成后端楼盘（Building / BuildingCard）的样子，房源页和楼盘页不用改读取方式（合并见 useBuildings.ts、pages/listings/building/[slug].vue）。
  * 每套房源当成一个手工户型：room 是房号，价格就是官网看到的租金。没有照片的楼盘封面用城市封面图。
  * regionOnly：只在纽约页展示，不进「全部」房源页。迁进后端「新官网楼盘」后，这些转换连同本文件一起删掉。
@@ -621,7 +662,7 @@ export function licToBuilding(building: LicBuilding): Building {
     description: bi(building.description),
     summary: maxBeds ? [bi(`Studio – ${maxBeds} ${maxBeds === 1 ? "bed" : "beds"}`, `开间 – ${maxBeds} 居室`)] : [],
     amenities: [{ title: bi("Building", "楼内设施"), items: building.amenities.map(item => bi(item)) }],
-    amenityKeys: [],
+    amenityKeys: licAmenityKeys(building),
     video: "",
     cover: photos.length ? photo(photos[0]!, building.name) : null,
     coverPosition: "center",

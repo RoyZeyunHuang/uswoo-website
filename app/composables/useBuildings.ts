@@ -61,7 +61,7 @@ function fetchBackendBrowse(api: Api, query: BuildingBrowseQuery) {
 /**
  * 临时内容：纽约页把写在代码里的楼盘（app/utils/licBuildings.ts 等）并进公寓合集，迁进后端「新官网楼盘」后删掉这段。
  * 后端的公寓合集一页放得下时，这里把两边合在一起重新按页切；后端数据多到要分页时不再混入（避免翻页重复）。
- * 代码里的楼盘按筛选条件自己过滤：街区、价格、卧室、卫浴；选了设施筛选时不显示（它们没有设施字典的 key）。
+ * 代码里的楼盘按筛选条件自己过滤：街区、价格、卧室、卫浴、设施；设施按名称关键字对到后端设施字典的 key（licAmenityKeys）。
  */
 export async function fetchBuildingBrowse(api: Api, query: BuildingBrowseQuery): Promise<BuildingBrowse> {
   if (query.region !== "new-york") return fetchBackendBrowse(api, query);
@@ -70,14 +70,21 @@ export async function fetchBuildingBrowse(api: Api, query: BuildingBrowseQuery):
   const base = await fetchBackendBrowse(api, { ...query, page: 1, pageSize: 60 });
   if (base.collection.total > base.collection.list.length) return fetchBackendBrowse(api, query);
   const taken = new Set([...base.exclusive, ...base.popular, ...base.collection.list].map(item => item.slug));
-  const extra = LIC_BUILDINGS.filter(item => !taken.has(item.slug)).map(licToCard);
-  const matched = extra.filter(card => {
-    if (query.amenities?.length) return false;
+  const own = LIC_BUILDINGS.filter(item => !taken.has(item.slug));
+  const extra = own.map(licToCard);
+  // 设施筛选：每一项是一组等价的设施 key，楼盘有其中之一就算有；各项之间要都满足
+  const hasAmenities = (item: LicBuilding) => {
+    const keys = licAmenityKeys(item);
+    return (query.amenities ?? []).every(group => group.some(key => keys.includes(key)));
+  };
+  const matched = own.filter((item, index) => {
+    const card = extra[index]!;
+    if (!hasAmenities(item)) return false;
     if (query.area && card.area.toLowerCase() !== query.area.toLowerCase()) return false;
     const price = card.startingPrice ?? 0;
     if (price && ((query.priceMin && price < query.priceMin) || (query.priceMax && price > query.priceMax))) return false;
     return (card.maxBeds ?? 0) >= (query.beds ?? 0) && (card.maxBaths ?? 0) >= (query.baths ?? 0);
-  });
+  }).map(item => licToCard(item));
   const list = [...base.collection.list, ...matched];
   return {
     ...base,
