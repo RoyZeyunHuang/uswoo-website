@@ -40,8 +40,8 @@ export interface BuildingBrowseQuery {
 
 type Api = ReturnType<typeof useApi>;
 
-/** 房源页的一页楼盘（已按条件筛选、分组） */
-export function fetchBuildingBrowse(api: Api, query: BuildingBrowseQuery) {
+/** 房源页的一页楼盘（已按条件筛选、分组）：后端的 */
+function fetchBackendBrowse(api: Api, query: BuildingBrowseQuery) {
   return api<BuildingBrowse>("/buildings", {
     query: {
       view: "browse",
@@ -56,6 +56,41 @@ export function fetchBuildingBrowse(api: Api, query: BuildingBrowseQuery) {
       pageSize: query.pageSize
     }
   });
+}
+
+/**
+ * 临时内容：纽约页把写在代码里的楼盘（app/utils/licBuildings.ts 等）并进公寓合集，迁进后端「新官网楼盘」后删掉这段。
+ * 后端的公寓合集一页放得下时，这里把两边合在一起重新按页切；后端数据多到要分页时不再混入（避免翻页重复）。
+ * 代码里的楼盘按筛选条件自己过滤：街区、价格、卧室、卫浴；选了设施筛选时不显示（它们没有设施字典的 key）。
+ */
+export async function fetchBuildingBrowse(api: Api, query: BuildingBrowseQuery): Promise<BuildingBrowse> {
+  if (query.region !== "new-york") return fetchBackendBrowse(api, query);
+  const page = query.page && query.page > 1 ? query.page : 1;
+  const pageSize = query.pageSize ?? 24;
+  const base = await fetchBackendBrowse(api, { ...query, page: 1, pageSize: 60 });
+  if (base.collection.total > base.collection.list.length) return fetchBackendBrowse(api, query);
+  const taken = new Set([...base.exclusive, ...base.popular, ...base.collection.list].map(item => item.slug));
+  const extra = LIC_BUILDINGS.filter(item => !taken.has(item.slug)).map(licToCard);
+  const matched = extra.filter(card => {
+    if (query.amenities?.length) return false;
+    if (query.area && card.area.toLowerCase() !== query.area.toLowerCase()) return false;
+    const price = card.startingPrice ?? 0;
+    if (price && ((query.priceMin && price < query.priceMin) || (query.priceMax && price > query.priceMax))) return false;
+    return (card.maxBeds ?? 0) >= (query.beds ?? 0) && (card.maxBaths ?? 0) >= (query.baths ?? 0);
+  });
+  const list = [...base.collection.list, ...matched];
+  return {
+    ...base,
+    total: base.total + matched.length,
+    collection: { list: list.slice((page - 1) * pageSize, page * pageSize), total: list.length, page, pageSize },
+    facets: {
+      ...base.facets,
+      total: base.facets.total + extra.length,
+      prices: [...base.facets.prices, ...extra.map(card => card.startingPrice ?? 0).filter(Boolean)].sort((a, b) => a - b),
+      maxBeds: Math.max(base.facets.maxBeds, ...extra.map(card => card.maxBeds ?? 0)),
+      maxBaths: Math.max(base.facets.maxBaths, ...extra.map(card => card.maxBaths ?? 0))
+    }
+  };
 }
 
 /** 按标识取楼盘卡片（一次最多 30 个）；查不到的不在结果里 */
