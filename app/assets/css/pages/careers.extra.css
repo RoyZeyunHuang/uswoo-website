@@ -1,0 +1,462 @@
+/* 加入我们（Careers）页的样式。这个页面没有设计稿，手工维护：配色、字体、按钮、区块底色沿用其他页面（about.css、contact.css）的取值。 */
+.pg-careers {
+  --paper: #ffffff;
+  --paper-raised: #f6f5f3;
+  --ink: #141414;
+  --ink-soft: #656260;
+  --ink-faint: #9c9894;
+  --line: #e7e4e0;
+  --black: #0f0f0f;
+  --pink: #fc8d94;
+  --pink-tint: #fedfe1;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Inter", -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.pg-careers * {
+  box-sizing: border-box;
+}
+.pg-careers h1,
+.pg-careers h2,
+.pg-careers h3,
+.pg-careers h4 {
+  font-family: "Poppins", "Inter", sans-serif;
+  font-weight: 600;
+  text-wrap: balance;
+  margin: 0;
+  line-height: 1.15;
+}
+.pg-careers img {
+  max-width: 100%;
+  display: block;
+}
+.pg-careers .wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 40px);
+}
+.pg-careers .eyebrow {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  margin: 0;
+}
+.pg-careers .eyebrow .idx {
+  color: var(--pink);
+  font-weight: 700;
+}
+.pg-careers .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 14px 26px;
+  border-radius: 2px;
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+  transition:
+    transform 0.15s ease,
+    opacity 0.15s ease;
+}
+.pg-careers .btn:hover {
+  transform: translateY(-1px);
+}
+.pg-careers .btn-pink {
+  background: var(--pink);
+  color: #fff;
+}
+.pg-careers .btn-pink:hover {
+  opacity: 0.9;
+}
+.pg-careers .btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+.pg-careers .band-paper {
+  background: var(--paper);
+}
+.pg-careers .band-raised {
+  background: var(--paper-raised);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.pg-careers .cr-lede {
+  color: var(--ink-soft);
+  max-width: 62ch;
+  margin: 14px 0 0;
+}
+
+/* 首屏：照片铺底 + 渐变遮罩，文字在左下 */
+.pg-careers .cr-hero {
+  position: relative;
+  min-height: clamp(380px, 56vh, 560px);
+  display: flex;
+  align-items: flex-end;
+  color: #fff;
+  overflow: hidden;
+}
+.pg-careers .cr-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pg-careers .cr-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 15, 15, 0.15) 0%, rgba(15, 15, 15, 0.7) 100%);
+}
+.pg-careers .cr-hero-inner {
+  position: relative;
+  width: 100%;
+  padding-top: 96px;
+  padding-bottom: clamp(40px, 7vh, 72px);
+}
+.pg-careers .cr-hero .eyebrow {
+  color: #e7e3de;
+}
+.pg-careers .cr-hero h1 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  margin-top: 12px;
+}
+.pg-careers .cr-hero .cr-lede {
+  color: #e7e3de;
+  margin-bottom: 26px;
+}
+
+.pg-careers .cr-band {
+  padding: clamp(56px, 9vw, 112px) 0;
+}
+.pg-careers .cr-head h2 {
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  margin-top: 12px;
+}
+
+/* 为什么加入：三张卡片 */
+.pg-careers .cr-why {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: clamp(20px, 3vw, 36px);
+  margin-top: 40px;
+}
+.pg-careers .cr-why-media {
+  aspect-ratio: 3 / 2;
+  margin-bottom: 18px;
+}
+.pg-careers .cr-why-media .image-slot {
+  height: 100%;
+}
+.pg-careers .cr-why-item h3 {
+  font-size: 1.15rem;
+}
+.pg-careers .cr-why-item p {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  margin: 10px 0 0;
+}
+
+/* 在招职位：城市切换、按部门分组的折叠列表 */
+.pg-careers .cr-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+}
+.pg-careers .cr-pill {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 7px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.pg-careers .cr-pill.on {
+  background: var(--black);
+  border-color: var(--black);
+  color: #fff;
+}
+.pg-careers .cr-empty {
+  margin-top: 32px;
+  color: var(--ink-soft);
+}
+.pg-careers .cr-dept {
+  margin-top: 36px;
+}
+.pg-careers .cr-dept-name {
+  font-size: 0.8rem;
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.pg-careers .cr-city {
+  margin-left: 10px;
+  color: var(--pink);
+}
+.pg-careers .cr-role {
+  border-bottom: 1px solid var(--line);
+}
+.pg-careers .cr-role summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  cursor: pointer;
+}
+.pg-careers .cr-role summary::-webkit-details-marker {
+  display: none;
+}
+.pg-careers .cr-role-title {
+  font-family: "Poppins", "Inter", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.pg-careers .cr-role summary:hover .cr-role-title {
+  color: var(--pink);
+}
+/* 加号，展开后变减号 */
+.pg-careers .cr-role-toggle {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.pg-careers .cr-role-toggle::before,
+.pg-careers .cr-role-toggle::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 14px;
+  height: 2px;
+  background: currentColor;
+  transition: transform 0.2s ease;
+}
+.pg-careers .cr-role-toggle::after {
+  transform: rotate(90deg);
+}
+.pg-careers .cr-role[open] .cr-role-toggle::after {
+  transform: rotate(0deg);
+}
+.pg-careers .cr-role-body {
+  padding: 0 0 28px;
+  max-width: 820px;
+}
+.pg-careers .cr-role-body h4 {
+  font-size: 0.95rem;
+  margin: 14px 0 6px;
+}
+.pg-careers .cr-role-body ul {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+.pg-careers .cr-role-body li {
+  margin: 4px 0;
+}
+.pg-careers .cr-apply-btn {
+  margin-top: 22px;
+}
+
+/* 办公室：图文两栏，手机上上下排 */
+.pg-careers .cr-office {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+.pg-careers .cr-office-media {
+  aspect-ratio: 3 / 2;
+}
+.pg-careers .cr-office-media .image-slot {
+  height: 100%;
+}
+.pg-careers .cr-office h2 {
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  margin-top: 12px;
+}
+
+/* 申请表 */
+.pg-careers .cr-apply {
+  max-width: 860px;
+}
+.pg-careers .cr-form {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 28px;
+  margin-top: 36px;
+}
+.pg-careers .cr-wide {
+  grid-column: 1 / -1;
+}
+.pg-careers .cr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.pg-careers .cr-field > span {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.pg-careers .cr-field input,
+.pg-careers .cr-field textarea,
+.pg-careers .cr-field select {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ink-faint);
+  border-radius: 0;
+  padding: 8px 0;
+  width: 100%;
+}
+.pg-careers .cr-field input:focus,
+.pg-careers .cr-field textarea:focus,
+.pg-careers .cr-field select:focus {
+  outline: none;
+  border-bottom-color: var(--pink);
+}
+.pg-careers .cr-field textarea {
+  resize: vertical;
+}
+/* 蜜罐：视觉上隐藏，也不占表单网格的位置（不用 display:none，部分自动填表程序会跳过） */
+.pg-careers .cr-website {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.pg-careers .cr-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.pg-careers .cr-msg {
+  margin: 0;
+  font-size: 0.92rem;
+}
+.pg-careers .cr-ok {
+  margin-top: 32px;
+  padding: 18px 20px;
+  background: var(--pink-tint);
+  border-radius: 4px;
+}
+.pg-careers .cr-err {
+  color: #c2410c;
+}
+
+/* 简历上传框 */
+.pg-careers .resume-upload {
+  margin-top: 6px;
+}
+.pg-careers .ru-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 26px 18px;
+  border: 1.5px dashed var(--ink-faint);
+  border-radius: 6px;
+  background: var(--paper);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+.pg-careers .ru-drop:hover,
+.pg-careers .is-over .ru-drop {
+  border-color: var(--pink);
+  background: color-mix(in srgb, var(--pink-tint) 40%, var(--paper));
+}
+.pg-careers .is-error .ru-drop {
+  border-color: #c2410c;
+}
+.pg-careers .ru-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pg-careers .ru-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  word-break: break-all;
+}
+.pg-careers .ru-meta {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.pg-careers .ru-action {
+  font-size: 0.82rem;
+  color: var(--pink);
+  font-weight: 600;
+}
+.pg-careers .ru-bar {
+  display: block;
+  width: min(320px, 100%);
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.pg-careers .ru-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--pink);
+  transition: width 0.2s ease;
+}
+.pg-careers .ru-error {
+  margin: 8px 0 0;
+  font-size: 0.88rem;
+  color: #c2410c;
+}
+.pg-careers .ru-retry {
+  margin-left: 8px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (width <= 760px) {
+  .pg-careers .cr-office,
+  .pg-careers .cr-form {
+    grid-template-columns: 1fr;
+  }
+}
