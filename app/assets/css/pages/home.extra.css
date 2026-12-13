@@ -404,3 +404,105 @@ html.m-reveal .pg-home #locations .location-card.m-in:nth-child(6) {
   .pg-home .hero-credit-short { display: none; }
   .pg-home .hero-credit-btn svg { width: 16px; height: 16px; }
 }
+
+/* ---- 全站首页：标题正下方一排城市按钮（白色描边胶囊，半透明底；悬停变实心白） ---- */
+.pg-home .hero-cities {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  max-width: 720px;
+  margin: 18px auto 0;
+}
+.pg-home .hero-city-btn {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.pg-home .hero-city-btn:hover,
+.pg-home .hero-city-btn:focus-visible {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #fff;
+  color: #0f0f0f;
+  text-shadow: none;
+}
+@media (max-width: 760px) {
+  .pg-home .hero-cities { gap: 6px 8px; margin-top: 14px; padding: 0 12px; }
+  .pg-home .hero-city-btn { padding: 6px 13px; font-size: 12.5px; }
+}
+
+/* 标题里的「the City」：粉色下划线加向下的小箭头，表示可以点（点了提示下面的城市按钮） */
+.pg-home .city-word {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.14em;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(var(--pink), var(--pink)) left 96% / 100% 0.11em no-repeat;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-shadow: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease, background-size 0.2s ease;
+}
+.pg-home .city-word svg {
+  width: 0.56em;
+  height: 0.56em;
+  align-self: center;
+  color: var(--pink);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+  animation: city-word-hint 2.4s ease-in-out 1.6s infinite;
+}
+.pg-home .city-word:hover { color: #ffe3e5; background-size: 100% 0.17em; }
+.pg-home .city-word:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; border-radius: 4px; }
+@keyframes city-word-hint {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(0.12em); }
+}
+.pg-home .city-word svg { transition: transform 0.3s ease; }
+.pg-home .city-word.open svg { animation: none; transform: rotate(180deg); }
+.pg-home .city-word.open { color: #ffe3e5; }
+
+/* 城市按钮的展开：高度从 0 平滑撑开，按钮依次淡入上移；收起时反过来 */
+.pg-home .hero-cities-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 100%;
+  transition: grid-template-rows 0.4s cubic-bezier(0.22, 0.61, 0.36, 1), margin-top 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.pg-home .hero-cities-fold.open { grid-template-rows: 1fr; margin-top: 18px; }
+/* 收起时整排高度为 0：间距放在外层随展开出现，里面不留外边距 */
+.pg-home .hero-cities-fold > .hero-cities { min-height: 0; margin-top: 0; overflow: hidden; }
+.pg-home .hero-cities-fold .hero-city-btn {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.pg-home .hero-cities-fold.open .hero-city-btn { opacity: 1; transform: none; }
+.pg-home .hero-cities-fold.open .hero-city-btn:nth-child(2) { transition-delay: 0.04s, 0.04s, 0s, 0s, 0s; }
+.pg-home .hero-cities-fold.open .hero-city-btn:nth-child(3) { transition-delay: 0.08s, 0.08s, 0s, 0s, 0s; }
+.pg-home .hero-cities-fold.open .hero-city-btn:nth-child(4) { transition-delay: 0.12s, 0.12s, 0s, 0s, 0s; }
+.pg-home .hero-cities-fold.open .hero-city-btn:nth-child(5) { transition-delay: 0.16s, 0.16s, 0s, 0s, 0s; }
+.pg-home .hero-cities-fold.open .hero-city-btn:nth-child(n + 6) { transition-delay: 0.2s, 0.2s, 0s, 0s, 0s; }
+@media (prefers-reduced-motion: reduce) {
+  .pg-home .hero-cities-fold,
+  .pg-home .hero-cities-fold .hero-city-btn { transition: none; }
+  .pg-home .city-word svg { animation: none; }
+}
+
+/* 中文的城市标题在桌面上也按 CMS 里的 <br class=m-br> 断成两行（「在{城市}的新篇章 / 从安心安家开始」），
+   否则城市名变长或带箭头后会在奇怪的位置折行 */
+html[data-lang="zh"] .pg-home .hero h1.city-title { max-width: none; }
+html[data-lang="zh"] .pg-home .hero h1.city-title .m-br { display: inline; }
