@@ -1,10 +1,10 @@
 /* Phone-only type scale (<=560px). Desktop is untouched.
-   h1 29 / h2 26 / h3-h4 17 / body 14.4 / small label 12 / footer & form label 10.6 */
+   h1 29 / h2 23 / eyebrow 13 / h3-h4 17 / body 14.4 / small label 12 / footer & form label 10.6 */
 @media (max-width:560px){
   /* h1 */
   html body main h1, html body main h1 span{ font-size:29px !important; }
   /* h2 (Home "Help" title stays 22.8px so it fits on one line) */
-  html body main h2{ font-size:26px !important; }
+  html body main h2{ font-size:23px !important; }
   html body #help h2{ font-size:22.8px !important; }
   /* h3 / h4 */
   html body main h3, html body main h4{ font-size:17px !important; }
@@ -16,14 +16,17 @@
   html body main .story-narrow p{ font-size:17px !important; }
   html body main .story-narrow p.story-dek{ font-size:14.4px !important; }
   html body main .story-narrow.story-body p{ font-size:15.4px !important; }
+  /* 分区名比其他小标签大一号，和大标题拉开层级（见 section-head.css） */
+  html body main p.eyebrow{ font-size:13px !important; }
+  html body main p.eyebrow .idx{ font-size:11.5px !important; }
   /* small labels */
-  html body main p.eyebrow, html body main p.eyebrow .idx,
   html body main p.cg-filters-label,
   html body .lang-toggle span, html body .ft-label,
   html body main .offer-num, html body main .m-num,
   html body main .press-side-tags span, html body main .press-feature-meta span,
   html body main .story-card-meta span, html body main .story-meta span,
-  html body main .location-label span:not(.loc-icon), html body main .tags span{ font-size:12px !important; }
+  html body main .tags span{ font-size:12px !important; }
+  html body main .location-label span:not(.loc-icon){ font-size:12.5px !important; }
   /* form labels */
   html body main label{ font-size:10.6px !important; }
   html body main .media-card-body h3{ line-height:1.3 !important; }

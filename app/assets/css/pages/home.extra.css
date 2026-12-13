@@ -506,3 +506,70 @@ html.m-reveal .pg-home #locations .location-card.m-in:nth-child(6) {
    否则城市名变长或带箭头后会在奇怪的位置折行 */
 html[data-lang="zh"] .pg-home .hero h1.city-title { max-width: none; }
 html[data-lang="zh"] .pg-home .hero h1.city-title .m-br { display: inline; }
+
+/* ---- 「Where We Operate」城市卡片 ---- */
+
+/* 城市全名用打字机字体（字体在 HomeView 里按城市名按需加载），与右下角 Poppins 细体缩写形成对比 */
+.pg-home .location-label {
+  font-family: "Courier Prime", "ZCOOL XiaoWei", "Courier New", serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  /* 打字机字体笔画细，落在亮天空上（洛杉矶、芝加哥）看不清，加一层柔和阴影 */
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+
+/*
+ * 手机上原来是黑白交替、没有图片的胶囊按钮，和电脑版的城市照片卡片割裂，纯黑也太重。
+ * 改成两列图片方块：同一张城市照片、底部渐变压暗，城市全名在左上、缩写在左下，和电脑版是同一套卡片；
+ * 城市数为单数时最后一张占满一行。
+ */
+@media (max-width: 560px) {
+  .pg-home .locations-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pg-home .location-card,
+  .pg-home .location-card:nth-child(even),
+  .pg-home .band-raised .location-card:nth-child(even) {
+    width: auto;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    border: 0;
+    border-radius: 14px;
+    background: var(--paper-raised);
+  }
+  .pg-home .location-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    aspect-ratio: 2 / 1;
+  }
+  .pg-home .location-card::after {
+    content: none;
+  }
+  .pg-home .location-media,
+  .pg-home .location-code {
+    display: block;
+  }
+  /* 原来的整片黑色遮罩换成上下两头的渐变，照片主体保持原色，文字仍然看得清 */
+  .pg-home .location-dark-overlay {
+    display: block;
+    opacity: 1;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 34%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.5) 100%);
+  }
+  .pg-home .location-card .location-label,
+  .pg-home .location-card:nth-child(even) .location-label {
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    transform: none;
+    color: #fff;
+    line-height: 1.25;
+  }
+  .pg-home .location-card .location-code {
+    left: 12px;
+    bottom: 6px;
+    font-size: 2.6rem;
+    color: #fff;
+  }
+}
