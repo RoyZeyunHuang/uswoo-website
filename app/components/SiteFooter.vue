@@ -1,8 +1,8 @@
 <template>
   <footer>
     <div class="wrap">
-      <!-- 订阅框、社交链接（Follow）、旗下平台、留学生网、二维码、办公室排在同一行，各栏平均撑满整行：每一组和组里的每一项都可以在 CMS 里单独开关，全部关闭时这一行不出现 -->
-      <div v-if="newsletter || offices.length || linkGroups.length || qrcode || follow" class="footer-more">
+      <!-- 订阅框、社交链接（Follow）、公司（关于我们 / 加入我们 / 联系我们）、旗下平台、留学生网、二维码、办公室排在同一行，各栏平均撑满整行：每一组和组里的每一项都可以在 CMS 里单独开关，全部关闭时这一行不出现 -->
+      <div v-if="newsletter || company || offices.length || linkGroups.length || qrcode || follow" class="footer-more">
         <div v-if="newsletter" class="footer-col footer-newsletter">
           <div class="ft-label">{{ c("footer.newsletterLabel") }}</div>
           <form class="newsletter-form" novalidate @submit.prevent="subscribe">
@@ -18,6 +18,14 @@
           <ul class="footer-links">
             <li v-for="i in list('footer.social')" :key="i">
               <a :href="raw<string>(`footer.social.${i}.url`)" target="_blank" rel="noopener noreferrer">{{ c(`footer.social.${i}.label`) }} →</a>
+            </li>
+          </ul>
+        </div>
+        <div v-if="company" class="footer-col footer-company">
+          <div class="ft-label">{{ c("footer.company.title") }}</div>
+          <ul class="footer-links">
+            <li v-for="item in companyLinks" :key="item.page">
+              <NuxtLink :to="localePath(regionPath(item.page, routeRegion))">{{ c(item.label) }}</NuxtLink>
             </li>
           </ul>
         </div>
@@ -61,11 +69,13 @@
 <script setup lang="ts">
 /**
  * 页脚。内容与每一块是否展示都来自 CMS「新官网页面 → 全站通用」的 footer：
- * 订阅框、社交链接、办公室（来自办公室实体）、旗下平台、留学生网、二维码各有 show 开关，列表里的每一项也有自己的 show。
+ * 订阅框、社交链接、公司栏（站内链接）、办公室（来自办公室实体）、旗下平台、留学生网、二维码各有 show 开关，列表里的每一项也有自己的 show。
  */
 const { tx, bi } = useTx();
 // 用到 useRoute、useTx，要在第一个 await 之前调用
 const { subscribeNewsletter, trackContact } = useLeads();
+const localePath = useLocalePath();
+const route = useRoute();
 const { c, raw, img, list } = await useSite();
 
 // ---- 订阅框：进 Vectra「邮件营销」的受众（波士顿地区的页面进波士顿美窝，其余进纽约美窝），访客点确认邮件里的链接后才算订阅 ----
@@ -122,5 +132,13 @@ const offices = computed(() => (on("footer.offices") ? officeList.value : []));
 const linkGroups = computed(() => ["footer.platforms", "footer.network"].map(path => ({ path, items: shown(path) })).filter(group => group.items.length));
 const newsletter = computed(() => on("footer.newsletter"));
 const follow = computed(() => on("footer.follow") && list("footer.social").length > 0);
+// 公司栏：站内页面，文字沿用导航的；分地区的页面上链到同一地区（网址里就有，服务端能确定，整页仍可缓存）
+const routeRegion = computed(() => (typeof route.params.region === "string" ? route.params.region : null));
+const company = computed(() => on("footer.company"));
+const companyLinks = [
+  { page: "about", label: "nav.about" },
+  { page: "careers", label: "nav.careers" },
+  { page: "contact", label: "nav.contact" }
+] as const;
 const qrcode = computed(() => on("footer.qrcode") && Boolean(img("footer.qrcode.image")));
 </script>
