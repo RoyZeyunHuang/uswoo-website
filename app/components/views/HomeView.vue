@@ -151,7 +151,7 @@
                 <div class="location-media"><SlotImage :src="region.image" :radius="14" :alt="region.name" /></div>
                 <div class="location-dark-overlay" />
                 <div class="location-label">
-                  <span class="loc-icon" aria-hidden="true">{{ region.emoji }}</span><span>{{ region.name }}</span>
+                  <span>{{ region.name }}</span>
                 </div>
                 <div class="location-code">{{ region.shortCode }}</div>
               </NuxtLink>
@@ -265,7 +265,7 @@ const buildings = computed(() => (lOn("buildings") ? topBuildings.value : []));
 /** 地区卡片：顺序和卡片图都以 CMS 的地区设置为准，没配卡片图的地区不出卡片 */
 const locationCards = computed(() =>
   (regions.value ?? [])
-    .map(region => ({ slug: region.slug, name: bi(region.name), emoji: region.emoji, shortCode: region.shortCode, image: region.cover?.url }))
+    .map(region => ({ slug: region.slug, name: bi(region.name), shortCode: region.shortCode, image: region.cover?.url }))
     .filter(region => region.image)
 );
 

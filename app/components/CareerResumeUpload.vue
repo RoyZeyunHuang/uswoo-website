@@ -1,6 +1,6 @@
 <template>
   <div class="resume-upload" :class="{ 'is-over': dragging, 'is-error': !!errorText }">
-    <!-- 整块都能点、能拖进来；也可以在页面上直接粘贴文件 -->
+    <!-- 整块都能点、能拖进来。提示里不写「粘贴」：多数浏览器读不到从访达 / 资源管理器复制的文件（见 onPaste） -->
     <label
       class="ru-drop"
       @dragenter.prevent="dragging = true"
@@ -20,7 +20,7 @@
         <span class="ru-meta">{{ tx("Uploading… {n}%").replace("{n}", String(progress)) }}</span>
       </template>
       <template v-else>
-        <span class="ru-name">{{ tx("Drop your resume here, paste it, or click to choose") }}</span>
+        <span class="ru-name">{{ tx("Drop your resume here or click to choose") }}</span>
         <span class="ru-meta">{{ tx("PDF, DOC or DOCX, up to 10 MB") }}</span>
       </template>
     </label>
@@ -142,9 +142,13 @@ function onDrop(event: DragEvent) {
   accept(event.dataTransfer?.files?.[0]);
 }
 
-/** 在页面上粘贴文件（例如从访达复制）也算选择；粘贴到输入框里的文字不受影响 */
+/**
+ * 粘贴文件作为额外的便利，不写进提示：只有部分浏览器（如 Safari）能拿到从访达复制的文件，
+ * Chrome 往往只给文件图标或文件名。所以只接受简历格式的文件，其余（图标、截图、文字）一律忽略、不报错；
+ * 粘贴到输入框里的文字不受影响。
+ */
 function onPaste(event: ClipboardEvent) {
-  const pasted = Array.from(event.clipboardData?.files ?? [])[0];
+  const pasted = Array.from(event.clipboardData?.files ?? []).find(item => EXTENSIONS.includes(item.name.split(".").pop()?.toLowerCase() ?? ""));
   if (!pasted) return;
   event.preventDefault();
   accept(pasted);

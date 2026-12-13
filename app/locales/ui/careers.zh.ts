@@ -11,7 +11,7 @@ export default {
   "Please upload your resume.": "请上传简历。",
   "This position is no longer open. Please choose another one.": "这个职位已停止招聘，请选择其他职位。",
   "Something went wrong and your application was not sent. Please try again.": "申请没有提交成功，请重试。",
-  "Drop your resume here, paste it, or click to choose": "把简历拖到这里、直接粘贴，或点击选择文件",
+  "Drop your resume here or click to choose": "把简历拖到这里，或点击选择文件",
   "PDF, DOC or DOCX, up to 10 MB": "支持 PDF、DOC、DOCX，不超过 10 MB",
   "Uploading… {n}%": "上传中… {n}%",
   Uploaded: "已上传",

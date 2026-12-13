@@ -144,7 +144,7 @@
           <div class="wrap">
             <div class="cg-areas-head">
               <p class="eyebrow"><span class="idx">{{ no("areas") }}</span>{{ c("areas.eyebrow") }}</p>
-              <h2>{{ cityEmoji }} {{ cityName }}</h2>
+              <h2>{{ cityName }}</h2>
               <p v-if="areas.length">{{ bi(payload.intro) }}</p>
               <p v-else style="text-align: center">{{ c("areas.empty") }}</p>
             </div>
@@ -165,10 +165,7 @@
               <article v-for="(area, index) in areas" :key="index" class="cg-area" :class="{ in: cardsIn[index] }" :style="{ '--i': index % 3 }" :data-card="index">
                 <div class="art"><img :src="area.image?.url" :alt="bi(area.name)" /></div>
                 <div class="body">
-                  <h3>
-                    <span class="em">{{ area.emoji }}</span
-                    >{{ bi(area.name) }}
-                  </h3>
+                  <h3>{{ bi(area.name) }}</h3>
                   <p class="cg-full">{{ bi(area.text) }}</p>
                   <p v-if="bi(area.short)" class="cg-short">{{ bi(area.short) }}</p>
                   <div class="tags">
@@ -185,10 +182,7 @@
               >
                 <div class="art"><img :src="closing.image?.url" alt="" /></div>
                 <div class="body">
-                  <h3>
-                    <span class="em">{{ closing.emoji || raw("closing.emoji") }}</span
-                    >{{ bi(closing.title) || c("closing.title") }}
-                  </h3>
+                  <h3>{{ bi(closing.title) || c("closing.title") }}</h3>
                   <p class="cg-full">{{ bi(closing.text) }}</p>
                   <p class="cg-short">{{ bi(closing.short) || c("closing.short") }}</p>
                   <NuxtLink class="btn" :to="localePath(regionPath('contact', props.region))">{{ c("closing.cta") }}</NuxtLink>
@@ -263,14 +257,14 @@ const places = computed<GuidePlace[]>(() => guide.value?.places ?? []);
 
 /** 标题里的城市：地区页用地区自己的名称（占位地区显示的是别处复制来的内容，名称仍是它自己的） */
 const cityName = computed(() => (region.value ? bi(region.value.name) : bi(payload.value.cityName)));
-const cityEmoji = computed(() => (region.value ? region.value.emoji : (payload.value.emoji ?? "")));
 /** CMS 文案里的 {city} 换成当前城市名 */
 const withCity = (path: string) => c(path).replace("{city}", cityName.value);
 
+/** 全站不显示 emoji：地区、街区、收尾卡片在 CMS 里的 emoji 字段不再输出 */
 /** 城市切换：顺序是全站统一的（useRegions 按 CMS 里的 settings.cityOrder 排好）；每个城市是独立的网址 */
 const cities = computed(() =>
   regions.value
-    .map(item => ({ slug: item.slug, label: `${item.emoji} ${bi(item.name)}`.trim(), active: item.slug === slug, path: localePath(regionPath("city-guide", item.slug)) }))
+    .map(item => ({ slug: item.slug, label: bi(item.name), active: item.slug === slug, path: localePath(regionPath("city-guide", item.slug)) }))
 );
 
 const FILTER_ICONS: Record<GuideFilter, string> = {
