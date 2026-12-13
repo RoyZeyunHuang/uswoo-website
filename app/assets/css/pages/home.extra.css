@@ -573,3 +573,34 @@ html[data-lang="zh"] .pg-home .hero h1.city-title .m-br { display: inline; }
     color: #fff;
   }
 }
+
+/*
+ * 城市卡片统一调色：六张城市照片来自不同摄影师，时间、色调各不相同（日落、长曝光夜景、蓝天），并排放在一起很散。
+ * 在照片上叠同一套处理，让它们看起来是一个系列：略降饱和、收一点对比、整体偏暖，
+ * 上暖下冷的柔光色调，四周压暗角，再加一层很淡的胶片颗粒。只作用在照片层，文字和缩写不受影响。
+ * 滤镜加在 img 上，不加在 .image-slot 上：.image-slot 的 filter 被出场动画（模糊到清晰）占用了。
+ */
+.pg-home .location-media img {
+  filter: saturate(0.74) contrast(0.92) brightness(1.03) sepia(0.16);
+}
+.pg-home .location-media::after,
+.pg-home .location-media::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 1;
+}
+.pg-home .location-media::after {
+  background:
+    radial-gradient(120% 90% at 50% 45%, rgba(0, 0, 0, 0) 55%, rgba(20, 14, 10, 0.38) 100%),
+    linear-gradient(180deg, rgba(255, 176, 120, 0.32) 0%, rgba(255, 190, 150, 0.08) 45%, rgba(46, 40, 72, 0.3) 100%);
+  mix-blend-mode: soft-light;
+}
+.pg-home .location-media::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  z-index: 2;
+}
