@@ -318,3 +318,8 @@ button { touch-action: manipulation; }
   .pg a.ls-dev-card:active,
   .pg a.ls-card:active { transform: none; }
 }
+
+/* 顶部导航放不下第七项「加入我们」的中等宽度（约 1150px 以下，到 760px 换成菜单按钮为止）只在顶栏隐藏它，菜单按钮的下拉菜单和页脚「公司」栏里仍有 */
+@media (min-width: 761px) and (max-width: 1150px) {
+  .pg .nav nav.links a.nav-wide-only { display: none; }
+}

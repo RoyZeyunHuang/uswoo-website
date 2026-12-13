@@ -7,7 +7,7 @@
         <template v-else>{{ c("brand.wordmark") }}</template>
       </NuxtLink>
       <nav ref="links" class="links">
-        <NuxtLink v-for="item in items" :key="item.key" :to="localePath(item.path)" :class="{ active: active === item.key }">{{ c(item.label) }}</NuxtLink>
+        <NuxtLink v-for="item in items" :key="item.key" :to="localePath(item.path)" :class="{ active: active === item.key, 'nav-wide-only': item.key === 'careers' }">{{ c(item.label) }}</NuxtLink>
       </nav>
       <NuxtLink class="nav-cta" :to="localePath(regionPath('contact', lastRegion))">{{ c("nav.contact") }}</NuxtLink>
       <!-- 语言与地区两个切换放在一组里，尺寸一致、间距固定 -->
@@ -75,7 +75,8 @@ const items = computed(() => [
   { key: "city-guides", label: "nav.cityGuides", path: regionPath("city-guide", lastRegion.value) },
   { key: "press", label: "nav.press", path: regionPath("press", lastRegion.value) },
   { key: "partners", label: "nav.partners", path: regionPath("partners", lastRegion.value) },
-  { key: "about", label: "nav.about", path: regionPath("about", lastRegion.value) }
+  { key: "about", label: "nav.about", path: regionPath("about", lastRegion.value) },
+  { key: "careers", label: "nav.careers", path: regionPath("careers", lastRegion.value) }
 ]);
 
 // ---- 地区切换 ----
