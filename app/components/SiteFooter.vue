@@ -58,11 +58,7 @@
         </div>
       </div>
 
-      <p v-for="i in list('footer.legal')" :key="i" class="footer-legal">{{ c(`footer.legal.${i}`) }}</p>
-      <div class="footer-word">
-        <div class="wm">{{ c("brand.wordmark") }}</div>
-      </div>
-      <!-- 客户关怀：页脚最后一行，CMS「全站通用」footer.care（文字 + 邮箱，可按地区配置、可关闭）；邮箱点击记一条匿名联系记录 -->
+      <!-- 客户关怀：放在法律声明之上，和声明同一栏、同样左对齐，是页脚的一部分而不是单独一块；CMS「全站通用」footer.care（文字 + 邮箱，可按地区配置、可关闭）；邮箱点击记一条匿名联系记录 -->
       <div v-if="care" class="footer-care">
         <svg class="footer-care-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.4 3.6 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 16.4 12 21 12 21z" />
@@ -70,6 +66,10 @@
         <p>
           {{ c("footer.care.text") }}<a :href="`mailto:${careEmail}`" @click="trackContact('email', null, routeRegion ?? undefined)">{{ careEmail }}</a>
         </p>
+      </div>
+      <p v-for="i in list('footer.legal')" :key="i" class="footer-legal">{{ c(`footer.legal.${i}`) }}</p>
+      <div class="footer-word">
+        <div class="wm">{{ c("brand.wordmark") }}</div>
       </div>
     </div>
   </footer>
@@ -158,23 +158,20 @@ const qrcode = computed(() => on("footer.qrcode") && Boolean(img("footer.qrcode.
 <style>
 /* 页脚自成一个块级格式化上下文：最后一块（客户关怀）的下边距留在黑底里面，不会穿出去在页面最底下露一条白边 */
 .pg footer { display: flow-root; }
-/* 客户关怀：页脚最底部单独一块，粉色描边与图标，比法律声明醒目，但不抢上面品牌字的风头 */
+/* 客户关怀：和法律声明同一栏（与 .footer-legal 同宽、左对齐），用更大更亮的字和粉色邮箱让它比声明醒目，
+   不加底色和边框，读起来是页脚的一部分 */
 .footer-care {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  max-width: 880px;
-  margin: 8px auto 44px;
-  padding: 16px 22px;
-  border: 1px solid rgba(252, 141, 148, 0.45);
-  border-radius: 14px;
-  background: rgba(252, 141, 148, 0.08);
-  color: rgba(255, 255, 255, 0.88);
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 0 4px;
+  color: rgba(255, 255, 255, 0.86);
   text-align: left;
 }
-.footer-care-icon { flex: none; width: 22px; height: 22px; color: #fc8d94; }
-.footer-care p { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.6; }
+.footer-care-icon { flex: none; width: 18px; height: 18px; margin-top: 2px; color: #fc8d94; }
+.footer-care p { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.6; }
 .footer-care a {
   color: #fc8d94;
   font-weight: 600;
@@ -183,10 +180,8 @@ const qrcode = computed(() => on("footer.qrcode") && Boolean(img("footer.qrcode.
   overflow-wrap: anywhere;
 }
 .footer-care a:hover { color: #fff; }
+.pg .footer-care + .footer-legal { padding-top: 14px; }
 @media (max-width: 760px) {
-  /* 底部多留一些，免得右下角的 AI 按钮和左下角的回到顶部按钮压住邮箱 */
-  .footer-care { align-items: flex-start; gap: 10px; margin: 4px 0 72px; padding: 14px 16px; }
-  .footer-care-icon { width: 20px; height: 20px; margin-top: 2px; }
-  .footer-care p { font-size: 13.5px; }
+  .footer-care p { font-size: 13px; }
 }
 </style>
