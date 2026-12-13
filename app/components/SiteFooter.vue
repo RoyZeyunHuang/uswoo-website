@@ -156,6 +156,8 @@ const qrcode = computed(() => on("footer.qrcode") && Boolean(img("footer.qrcode.
 </script>
 
 <style>
+/* 页脚自成一个块级格式化上下文：最后一块（客户关怀）的下边距留在黑底里面，不会穿出去在页面最底下露一条白边 */
+.pg footer { display: flow-root; }
 /* 客户关怀：页脚最底部单独一块，粉色描边与图标，比法律声明醒目，但不抢上面品牌字的风头 */
 .footer-care {
   display: flex;
@@ -163,7 +165,7 @@ const qrcode = computed(() => on("footer.qrcode") && Boolean(img("footer.qrcode.
   justify-content: center;
   gap: 12px;
   max-width: 880px;
-  margin: 8px auto 28px;
+  margin: 8px auto 44px;
   padding: 16px 22px;
   border: 1px solid rgba(252, 141, 148, 0.45);
   border-radius: 14px;
