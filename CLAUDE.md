@@ -59,9 +59,10 @@ on("help")                    // 区块是否展示（CMS 里 help.show 不为 f
 |---|---|
 | `home`、`services`、`about`、`partners`、`contact` | 首页、Services、About、Partners、Contact（`/{region}/contact` 与 `/contact`） |
 | `listings`、`press`、`city-guides` | 这三类页面上的固定文案（列表条目来自各自的内容表） |
+| `careers` | 加入我们（`/careers` 与 `/{region}/careers`）；职位与部门不在页面 JSON 里，读公开接口 `/careers`（旧官网的职位表，纽约、波士顿页只有本城市），申请先传简历（`/careers/resume`）再提交（`/careers/apply`），进 CMS「招聘 → 入职申请」 |
 | `site` | 全站通用：站点名称、logo、favicon、导航、页脚、默认分享图 |
 
-九个页面都有一份全站默认，并且**都可以按地区配置**：`usePageContent("home", region)`，接口把该地区的内容盖在全站默认之上返回（`page.resolvedFrom` 为 `"region"` 或 `"global"`）。地区页一律把地区传进去，不带地区的页面和详情页用全站默认。`useSite()` 在带地区的网址上自动取该地区的版本；站点名称、favicon、默认分享图固定用全站默认（`useSite({ global: true })`）。
+十个页面都有一份全站默认，并且**都可以按地区配置**：`usePageContent("home", region)`，接口把该地区的内容盖在全站默认之上返回（`page.resolvedFrom` 为 `"region"` 或 `"global"`）。地区页一律把地区传进去，不带地区的页面和详情页用全站默认。`useSite()` 在带地区的网址上自动取该地区的版本；站点名称、favicon、默认分享图固定用全站默认（`useSite({ global: true })`）。
 
 ## 其他约定
 

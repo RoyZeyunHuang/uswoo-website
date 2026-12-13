@@ -1,3 +1,5 @@
+import type { CareersListing } from "~~/shared/types/api";
+
 interface SitemapData {
   regions: { slug: string; guide: { updatedAt: string | null } | null; pages: Record<string, string | null> }[];
   pages: Record<string, string | null>;
@@ -29,10 +31,22 @@ export default defineEventHandler(async event => {
     { path: "/services", lastmod: data.pages.services },
     { path: "/contact", lastmod: data.pages.contact },
     { path: "/about", lastmod: data.pages.about },
+    { path: "/careers", lastmod: data.pages.careers },
     { path: "/partners", lastmod: data.pages.partners },
     { path: "/press" },
     { path: "/listings" }
   ];
+  // 加入我们：只有本城市职位的地区页（scope=region）内容与汇总页不同，单独配置过内容的地区页也列入
+  const careerScopes = await Promise.all(
+    data.regions.map(region =>
+      publicApi<CareersListing>(event, `/careers?region=${encodeURIComponent(region.slug)}`)
+        .then(listing => listing.scope)
+        .catch(() => null)
+    )
+  );
+  data.regions.forEach((region, index) => {
+    if (careerScopes[index] === "region" || "careers" in region.pages) entries.push({ path: `/${region.slug}/careers`, lastmod: region.pages.careers });
+  });
   for (const region of data.regions) {
     if (region.guide) entries.push({ path: `/${region.slug}/city-guide`, lastmod: region.guide.updatedAt });
     entries.push({ path: `/${region.slug}/listings` }, { path: `/${region.slug}/press` });

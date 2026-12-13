@@ -365,3 +365,56 @@ export type ChatEvent =
   | { event: "contact"; data: { region: string; reason: string } }
   | { event: "fallback"; data: { reason: string } }
   | { event: "done"; data: { truncated: boolean } };
+
+// ---- 加入我们（/careers）：旧官网的职位与部门原表，按地区给出 ----
+
+/** 职位说明的一段：小标题（岗位职责、任职要求）或一条内容 */
+export interface CareerTextBlock {
+  type: "heading" | "item";
+  text: string;
+}
+
+export interface CareerPosition {
+  id: number;
+  cityId: number;
+  region: string | null;
+  title: Bi;
+  description: { zh: CareerTextBlock[]; en: CareerTextBlock[] };
+  image: string | null;
+  updatedAt: string | null;
+}
+
+export interface CareerDepartment {
+  id: number;
+  cityId: number;
+  region: string | null;
+  name: Bi;
+  positions: CareerPosition[];
+}
+
+/** GET /careers?region=：纽约、波士顿页只给本城市（scope=region），其余给全部城市（scope=all） */
+export interface CareersListing {
+  scope: "region" | "all";
+  cities: { id: number; region: string | null; name: Bi }[];
+  departments: CareerDepartment[];
+}
+
+/** POST /careers/resume 的返回：提交申请时带上 token */
+export interface CareerResumeUpload {
+  token: string;
+  name: string;
+  size: number;
+}
+
+/** POST /careers/apply；website 是蜜罐 */
+export interface CareerApplyInput {
+  name: string;
+  email: string;
+  phone?: string;
+  wechat?: string;
+  message?: string;
+  positionId: number;
+  resumeToken: string;
+  region?: string;
+  website?: string;
+}
