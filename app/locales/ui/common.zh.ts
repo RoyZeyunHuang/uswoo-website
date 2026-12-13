@@ -14,4 +14,5 @@ export default {
   Home: "首页",
   "Type your question…": "输入你的问题…",
   Send: "发送",
+  "Image credit": "图片署名",
 } as Record<string, string>;

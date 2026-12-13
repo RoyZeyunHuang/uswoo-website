@@ -3,9 +3,10 @@
     <SiteHeader ref="header" :scrolled="navScrolled || !on('hero')" />
 
     <main id="top">
-      <section v-if="on('hero')" id="heroSection" ref="hero" class="hero on-hero">
+      <section v-if="on('hero')" id="heroSection" ref="hero" class="hero on-hero" :class="`hero--${heroLayout}`">
         <div class="hero-bg" aria-hidden="true">
-          <div class="hero-frame">
+          <HomeHeroHarbor v-if="heroLayout === 'harbor'" :image="img('hero.harbor.image')" :placeholder="img('hero.harbor.placeholder')" />
+          <div v-else class="hero-frame">
             <video ref="heroVideo" autoplay muted loop playsinline preload="auto" :poster="img('hero.poster')">
               <source :src="raw<string>('hero.video')" type="video/mp4" />
             </video>
@@ -22,6 +23,16 @@
           </div>
         </div>
         <div class="hero-scrim" aria-hidden="true" />
+        <HomeHeroCredit
+          v-if="heroLayout === 'harbor' && c('hero.credit.short')"
+          :short="c('hero.credit.short')"
+          :author="c('hero.credit.author')"
+          :title="c('hero.credit.title')"
+          :note="c('hero.credit.note')"
+          :license="c('hero.credit.license')"
+          :source-url="raw<string>('hero.credit.sourceUrl')"
+          :license-url="raw<string>('hero.credit.licenseUrl')"
+        />
         <div class="wrap">
           <h1 v-html="ch('hero.title')" />
           <p class="sub">{{ c("hero.sub") }}</p>
@@ -188,6 +199,14 @@ const band = (key: Block) => (shownBlocks.value.indexOf(key) % 2 === 1 ? "band-r
  */
 const HELP_LAYOUTS = ["image", "text", "compact"] as const;
 const helpLayout = computed(() => HELP_LAYOUTS.find(layout => layout === raw<string>("help.layout")) ?? "image");
+
+/**
+ * 首屏的版式，各地区在 CMS 里选（hero.layout）：
+ * video 视频背景加天际线抠图（默认，纽约等地区）、harbor 隔港天际线加实时海面（波士顿）。没填或填了别的值按 video 处理。
+ * harbor 版式不输出视频，也就不会下载视频。
+ */
+const HERO_LAYOUTS = ["video", "harbor"] as const;
+const heroLayout = computed(() => HERO_LAYOUTS.find(layout => layout === raw<string>("hero.layout")) ?? "video");
 
 /** 统计数字的数值，顺序与 CMS 里 about.stats 列表一致 */
 const statValues = computed(() => list("about.stats").map(index => Number(raw(`about.stats.${index}.value`)) || 0));
