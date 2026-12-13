@@ -62,6 +62,15 @@
       <div class="footer-word">
         <div class="wm">{{ c("brand.wordmark") }}</div>
       </div>
+      <!-- 客户关怀：页脚最后一行，CMS「全站通用」footer.care（文字 + 邮箱，可按地区配置、可关闭）；邮箱点击记一条匿名联系记录 -->
+      <div v-if="care" class="footer-care">
+        <svg class="footer-care-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.4 3.6 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 16.4 12 21 12 21z" />
+        </svg>
+        <p>
+          {{ c("footer.care.text") }}<a :href="`mailto:${careEmail}`" @click="trackContact('email', null, routeRegion ?? undefined)">{{ careEmail }}</a>
+        </p>
+      </div>
     </div>
   </footer>
 </template>
@@ -140,5 +149,42 @@ const companyLinks = [
   { page: "careers", label: "nav.careers" },
   { page: "contact", label: "nav.contact" }
 ] as const;
+/** 客户关怀那一行：文字和邮箱都填了、且没有关闭时才展示 */
+const careEmail = computed(() => raw<string>("footer.care.email")?.trim() ?? "");
+const care = computed(() => on("footer.care") && Boolean(c("footer.care.text") && careEmail.value));
 const qrcode = computed(() => on("footer.qrcode") && Boolean(img("footer.qrcode.image")));
 </script>
+
+<style>
+/* 客户关怀：页脚最底部单独一块，粉色描边与图标，比法律声明醒目，但不抢上面品牌字的风头 */
+.footer-care {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 880px;
+  margin: 8px auto 28px;
+  padding: 16px 22px;
+  border: 1px solid rgba(252, 141, 148, 0.45);
+  border-radius: 14px;
+  background: rgba(252, 141, 148, 0.08);
+  color: rgba(255, 255, 255, 0.88);
+  text-align: left;
+}
+.footer-care-icon { flex: none; width: 22px; height: 22px; color: #fc8d94; }
+.footer-care p { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.6; }
+.footer-care a {
+  color: #fc8d94;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.footer-care a:hover { color: #fff; }
+@media (max-width: 760px) {
+  /* 底部多留一些，免得右下角的 AI 按钮和左下角的回到顶部按钮压住邮箱 */
+  .footer-care { align-items: flex-start; gap: 10px; margin: 4px 0 72px; padding: 14px 16px; }
+  .footer-care-icon { width: 20px; height: 20px; margin-top: 2px; }
+  .footer-care p { font-size: 13.5px; }
+}
+</style>
