@@ -34,13 +34,49 @@
           :license-url="raw<string>('hero.credit.licenseUrl')"
         />
         <div class="wrap">
-          <h1 v-html="ch('hero.title')" />
+          <!-- 标题里的城市（CMS 里 hero.cityTitle 的 {city}）：地区首页是地区名，全站首页是 hero.cityAll（如「the City」），下面一排城市按钮 -->
+          <h1 v-if="cityTitle" class="city-title">
+            <span v-html="cityTitle[0]" /><template v-if="regionName">{{ regionName }}</template><button v-else-if="showCities" type="button" class="city-word" :class="{ open: citiesOpen }" aria-controls="heroCities" :aria-expanded="citiesOpen" @click="citiesOpen = !citiesOpen">{{ c("hero.cityAll") }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button><template v-else>{{ c("hero.cityAll") }}</template><span v-html="cityTitle[1]" />
+          </h1>
+          <h1 v-else v-html="ch('hero.title')" />
+          <!-- 城市按钮默认收起，点「the City」从标题下方展开；链接一直在服务端输出里，搜索引擎能找到各地区首页 -->
+          <div v-if="showCities" class="hero-cities-fold" :class="{ open: citiesOpen }">
+            <nav id="heroCities" class="hero-cities" :aria-label="tx('Choose your city')" :inert="!citiesOpen">
+              <NuxtLink v-for="region in regions" :key="region.slug" class="hero-city-btn" :to="localePath(regionPath('home', region.slug))" @click="saveRegion(region.slug)">
+                {{ bi(region.name) }}
+              </NuxtLink>
+            </nav>
+          </div>
           <p class="sub">{{ c("hero.sub") }}</p>
           <!-- 首屏底部的 AI 入口：点开右下角同一个对话窗；离开首屏后才出现右下角悬浮按钮。文字与悬浮按钮共用 CMS「全站通用」的 aiChat.button -->
           <button v-if="siteOn('aiChat')" type="button" class="hero-ask" @click="aiOpenRequest++">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
             <span>{{ site("aiChat.button") }}</span>
           </button>
+        </div>
+      </section>
+
+      <section v-if="on('about')" id="about" :class="band('about')">
+        <div class="wrap">
+          <div class="about-split">
+            <div class="about-copy">
+              <div class="section-head">
+                <p class="eyebrow"><span class="idx">{{ no("about") }}</span> {{ c("about.eyebrow") }}</p>
+                <h2 v-html="ch('about.title')" />
+                <p class="lede"><span v-if="c('about.tag')" class="about-tag">{{ c("about.tag") }}</span> {{ c("about.lede") }}</p>
+              </div>
+              <NuxtLink class="btn btn-outline on-paper m-hide" :to="localePath(regionPath('about', props.region))">{{ c("about.cta") }}</NuxtLink>
+            </div>
+            <div ref="statGrid" class="stat-grid2">
+              <div v-for="index in list('about.stats')" :key="index" class="stat-item">
+                <div class="num" style="color: #000000">
+                  <span class="accent" style="color: #000000">{{ shown[index] }}</span><span style="color: #000000">+</span>
+                </div>
+                <div class="pill">{{ c(`about.stats.${index}.label`) }}</div>
+                <p class="desc">{{ c(`about.stats.${index}.desc`) }}</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -69,30 +105,6 @@
           </div>
           <div class="ls-more">
             <NuxtLink class="btn btn-outline on-paper" :to="localePath(regionPath('listings', props.region))">{{ c("listings.cta") }}</NuxtLink>
-          </div>
-        </div>
-      </section>
-
-      <section v-if="on('about')" id="about" :class="band('about')">
-        <div class="wrap">
-          <div class="about-split">
-            <div class="about-copy">
-              <div class="section-head">
-                <p class="eyebrow"><span class="idx">{{ no("about") }}</span> {{ c("about.eyebrow") }}</p>
-                <h2 v-html="ch('about.title')" />
-                <p class="lede"><span v-if="c('about.tag')" class="about-tag">{{ c("about.tag") }}</span> {{ c("about.lede") }}</p>
-              </div>
-              <NuxtLink class="btn btn-outline on-paper m-hide" :to="localePath(regionPath('about', props.region))">{{ c("about.cta") }}</NuxtLink>
-            </div>
-            <div ref="statGrid" class="stat-grid2">
-              <div v-for="index in list('about.stats')" :key="index" class="stat-item">
-                <div class="num" style="color: #000000">
-                  <span class="accent" style="color: #000000">{{ shown[index] }}</span><span style="color: #000000">+</span>
-                </div>
-                <div class="pill">{{ c(`about.stats.${index}.label`) }}</div>
-                <p class="desc">{{ c(`about.stats.${index}.desc`) }}</p>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -170,7 +182,7 @@ import "~/assets/css/pages/home.css";
 import "~/assets/css/pages/home.extra.css";
 import type { Region } from "~~/shared/types/api";
 
-const { bi } = useTx();
+const { bi, tx } = useTx();
 const localePath = useLocalePath();
 /**
  * 首页。不带地区是全站首页（/），带地区是该地区的首页（/{region}）。
@@ -184,7 +196,7 @@ const { c: site, on: siteOn } = await useSite();
 // ---- 内容 ----
 
 /** 首屏之后的区块，按页面上的先后顺序；没有楼盘时该区块不展示 */
-const BLOCKS = ["listings", "about", "help", "locations", "cta"] as const;
+const BLOCKS = ["about", "listings", "help", "locations", "cta"] as const;
 type Block = (typeof BLOCKS)[number];
 const blockShown = (key: Block) => on(key) && (key !== "listings" || buildings.value.length > 0);
 /** 区块序号：按实际展示的区块从 01 起编号，隐藏的不占号 */
@@ -212,6 +224,32 @@ const heroLayout = computed(() => HERO_LAYOUTS.find(layout => layout === raw<str
 const statValues = computed(() => list("about.stats").map(index => Number(raw(`about.stats.${index}.value`)) || 0));
 
 const regions = await useRegions();
+
+/**
+ * 首屏标题：CMS 里 hero.cityTitle 带一个 {city}（例如「Find Your Place in {city}.」）时，
+ * 全站首页把 {city} 换成 hero.cityAll（如「the City」）并在标题下面列出各城市的按钮，地区首页换成地区名。
+ * 没填 cityTitle 或写法不对时用原来的 hero.title。
+ */
+const regionName = computed(() => {
+  const region = props.region ? regions.value?.find(item => item.slug === props.region) : undefined;
+  return region ? bi(region.name) : "";
+});
+const cityTitle = computed(() => {
+  const parts = ch("hero.cityTitle").split("{city}");
+  return parts.length === 2 && (regionName.value || c("hero.cityAll")) ? (parts as [string, string]) : null;
+});
+const showCities = computed(() => Boolean(cityTitle.value && !regionName.value && regions.value?.length));
+/** 标题里的「the City」展开 / 收起下面的城市按钮；按 Esc 收起 */
+const citiesOpen = ref(false);
+function onCitiesKey(event: KeyboardEvent) {
+  if (event.key === "Escape") citiesOpen.value = false;
+}
+watch(citiesOpen, open => {
+  if (!import.meta.client) return;
+  if (open) document.addEventListener("keydown", onCitiesKey);
+  else document.removeEventListener("keydown", onCitiesKey);
+});
+onBeforeUnmount(() => document.removeEventListener("keydown", onCitiesKey));
 // 精选区展示独家楼盘（楼盘实体）；地区首页只展示本地区的，最多三栋
 const { c: lc, on: lOn } = await usePageContent("listings", props.region);
 const topBuildings = await useBuildingCards({ region: props.region, limit: 3 });

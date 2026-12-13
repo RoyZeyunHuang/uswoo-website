@@ -15,4 +15,5 @@ export default {
   "Type your question…": "输入你的问题…",
   Send: "发送",
   "Image credit": "图片署名",
+  "Choose your city": "选择城市",
 } as Record<string, string>;
