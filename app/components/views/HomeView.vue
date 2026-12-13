@@ -44,6 +44,30 @@
         </div>
       </section>
 
+      <section v-if="on('about')" id="about" :class="band('about')">
+        <div class="wrap">
+          <div class="about-split">
+            <div class="about-copy">
+              <div class="section-head">
+                <p class="eyebrow"><span class="idx">{{ no("about") }}</span> {{ c("about.eyebrow") }}</p>
+                <h2 v-html="ch('about.title')" />
+                <p class="lede"><span v-if="c('about.tag')" class="about-tag">{{ c("about.tag") }}</span> {{ c("about.lede") }}</p>
+              </div>
+              <NuxtLink class="btn btn-outline on-paper m-hide" :to="localePath(regionPath('about', props.region))">{{ c("about.cta") }}</NuxtLink>
+            </div>
+            <div ref="statGrid" class="stat-grid2">
+              <div v-for="index in list('about.stats')" :key="index" class="stat-item">
+                <div class="num" style="color: #000000">
+                  <span class="accent" style="color: #000000">{{ shown[index] }}</span><span style="color: #000000">+</span>
+                </div>
+                <div class="pill">{{ c(`about.stats.${index}.label`) }}</div>
+                <p class="desc">{{ c(`about.stats.${index}.desc`) }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section v-if="on('listings') && buildings.length" id="listings" :class="band('listings')">
         <div class="wrap">
           <div class="section-head centered">
@@ -69,30 +93,6 @@
           </div>
           <div class="ls-more">
             <NuxtLink class="btn btn-outline on-paper" :to="localePath(regionPath('listings', props.region))">{{ c("listings.cta") }}</NuxtLink>
-          </div>
-        </div>
-      </section>
-
-      <section v-if="on('about')" id="about" :class="band('about')">
-        <div class="wrap">
-          <div class="about-split">
-            <div class="about-copy">
-              <div class="section-head">
-                <p class="eyebrow"><span class="idx">{{ no("about") }}</span> {{ c("about.eyebrow") }}</p>
-                <h2 v-html="ch('about.title')" />
-                <p class="lede"><span v-if="c('about.tag')" class="about-tag">{{ c("about.tag") }}</span> {{ c("about.lede") }}</p>
-              </div>
-              <NuxtLink class="btn btn-outline on-paper m-hide" :to="localePath(regionPath('about', props.region))">{{ c("about.cta") }}</NuxtLink>
-            </div>
-            <div ref="statGrid" class="stat-grid2">
-              <div v-for="index in list('about.stats')" :key="index" class="stat-item">
-                <div class="num" style="color: #000000">
-                  <span class="accent" style="color: #000000">{{ shown[index] }}</span><span style="color: #000000">+</span>
-                </div>
-                <div class="pill">{{ c(`about.stats.${index}.label`) }}</div>
-                <p class="desc">{{ c(`about.stats.${index}.desc`) }}</p>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -184,7 +184,7 @@ const { c: site, on: siteOn } = await useSite();
 // ---- 内容 ----
 
 /** 首屏之后的区块，按页面上的先后顺序；没有楼盘时该区块不展示 */
-const BLOCKS = ["listings", "about", "help", "locations", "cta"] as const;
+const BLOCKS = ["about", "listings", "help", "locations", "cta"] as const;
 type Block = (typeof BLOCKS)[number];
 const blockShown = (key: Block) => on(key) && (key !== "listings" || buildings.value.length > 0);
 /** 区块序号：按实际展示的区块从 01 起编号，隐藏的不占号 */
