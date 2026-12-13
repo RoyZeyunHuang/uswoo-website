@@ -323,3 +323,13 @@ button { touch-action: manipulation; }
 @media (min-width: 761px) and (max-width: 1150px) {
   .pg .nav nav.links a.nav-wide-only { display: none; }
 }
+
+/* 导航栏固定 73px 高（内容 72px + 1px 底边）。各页面的首屏都按这个高度往上拉（margin-top:-73px、100svh - 73px），
+   而导航里的汉堡按钮（44px）、地区按钮加上上下各 18px 内边距会把它撑到 79–81px，首屏顶部就露出几像素白边。
+   这里改成固定高度、内容垂直居中，比到处改 73 更稳。 */
+.pg header.nav .nav-inner {
+  box-sizing: border-box;
+  height: 72px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
