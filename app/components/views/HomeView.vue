@@ -269,6 +269,17 @@ const locationCards = computed(() =>
     .filter(region => region.image)
 );
 
+/*
+ * 地区卡片上的城市全名用打字机字体：英文 Courier Prime，中文站酷小薇（复古印刷宋体），都是 OFL 可商用。
+ * 只用在这几个城市名上，所以用 Google Fonts 的 text= 只取用到的字（城市名来自 CMS，新增城市自动带上），中文字体也只有几 KB。
+ */
+const typewriterFontHref = computed(() => {
+  const names = (regions.value ?? []).flatMap(region => [region.name.en, region.name.en.toUpperCase(), region.name.zh ?? ""]);
+  const text = [...new Set(names.join(""))].sort().join("");
+  return text ? `https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=ZCOOL+XiaoWei&display=swap&text=${encodeURIComponent(text)}` : "";
+});
+useHead(() => ({ link: typewriterFontHref.value ? [{ rel: "stylesheet", href: typewriterFontHref.value }] : [] }));
+
 const absoluteUrl = useAbsoluteUrl();
 usePageSeo(() => ({
   title: c("seo.title"),

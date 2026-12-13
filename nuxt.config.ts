@@ -4,7 +4,7 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   modules: ["@nuxtjs/i18n"],
 
-  css: ["~/assets/css/base.css", "~/assets/css/chrome.css", "~/assets/css/mobile-type.css"],
+  css: ["~/assets/css/base.css", "~/assets/css/chrome.css", "~/assets/css/section-head.css", "~/assets/css/mobile-type.css"],
 
   runtimeConfig: {
     apiBaseServer: "",
