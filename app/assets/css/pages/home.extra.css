@@ -520,29 +520,24 @@ html[data-lang="zh"] .pg-home .hero h1.city-title .m-br { display: inline; }
 }
 
 /*
- * 手机上原来是黑白交替、没有图片的胶囊按钮，和电脑版的城市照片卡片割裂，纯黑也太重。
- * 改成两列图片方块：同一张城市照片、底部渐变压暗，城市全名在左上、缩写在左下，和电脑版是同一套卡片；
- * 城市数为单数时最后一张占满一行。
+ * 手机沿用中屏（≤860px）的两列照片卡片：home.css 里手机另有一套黑白胶囊样式（由设计稿生成，不手改），
+ * 这里把它还原成中屏的样子，不再给手机单独写版式。
  */
 @media (max-width: 560px) {
   .pg-home .locations-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    flex-direction: row;
+    flex-wrap: wrap;
     gap: 10px;
   }
   .pg-home .location-card,
   .pg-home .location-card:nth-child(even),
   .pg-home .band-raised .location-card:nth-child(even) {
+    flex: 1 1 calc(50% - 5px);
     width: auto;
-    height: auto;
-    aspect-ratio: 4 / 5;
+    height: 200px;
     border: 0;
     border-radius: 14px;
     background: var(--paper-raised);
-  }
-  .pg-home .location-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    aspect-ratio: 2 / 1;
   }
   .pg-home .location-card::after {
     content: none;
@@ -551,12 +546,6 @@ html[data-lang="zh"] .pg-home .hero h1.city-title .m-br { display: inline; }
   .pg-home .location-code {
     display: block;
   }
-  /* 原来的整片黑色遮罩换成上下两头的渐变，照片主体保持原色，文字仍然看得清 */
-  .pg-home .location-dark-overlay {
-    display: block;
-    opacity: 1;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 34%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.5) 100%);
-  }
   .pg-home .location-card .location-label,
   .pg-home .location-card:nth-child(even) .location-label {
     top: 14px;
@@ -564,13 +553,26 @@ html[data-lang="zh"] .pg-home .hero h1.city-title .m-br { display: inline; }
     right: 14px;
     transform: none;
     color: #fff;
-    line-height: 1.25;
   }
+}
+
+/*
+ * 中屏和手机上卡片不压暗（遮罩透明度为 0），城市名直接落在照片上，亮天空、桅杆这类细节上看不清：
+ * 顶部加一道渐变托底，文字阴影加重。
+ */
+@media (max-width: 860px) {
+  .pg-home .location-card .location-dark-overlay {
+    display: block;
+    opacity: 1;
+    z-index: 3;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 32%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.35) 100%);
+  }
+  .pg-home .location-card .location-label,
   .pg-home .location-card .location-code {
-    left: 12px;
-    bottom: 6px;
-    font-size: 2.6rem;
-    color: #fff;
+    z-index: 4;
+  }
+  .pg-home .location-card .location-label {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 2px 12px rgba(0, 0, 0, 0.55);
   }
 }
 
