@@ -236,3 +236,171 @@ html.m-reveal .pg-home #locations .location-card.m-in:nth-child(6) {
   .pg.pg-home .about-copy .section-head h2 { font-size: clamp(2rem, 3vw, 2.6rem); white-space: nowrap; }
   .pg.pg-home .about-copy .section-head .lede { max-width: none; }
 }
+
+/* ---- 首屏「harbor」版式（CMS 里 hero.layout，目前只给波士顿开；默认的视频版式样式在 home.css） ----
+   几何关系移植自设计原型，全部按首屏容器（.hero-bg，container-type:size）的宽高 w、h 算：
+     L  海岸线高度 = 0.66h
+     W  照片宽度   = max(w, min(1.24w, 3.16h), k·h)，k 随宽高比在 2.58（竖屏）~2.72（横屏）之间
+     X  照片左边   = 把照片中轴（横屏 46.5%、竖屏 41.4%）对准屏幕中线，且不露出照片两侧
+     Y  照片顶边   = L − 0.165W（照片 82.5% 处是水面）
+   脚本读取照片的实际位置来对齐海面，所以这里改公式不用同步改脚本。 */
+.pg-home .harbor {
+  --k: 2.72;
+  --f: 0.465;
+  --b: 0.05;
+  --w: 100cqw;
+  --h: 100cqh;
+  --L: calc(0.66 * var(--h));
+  --W: max(var(--w), min(1.24 * var(--w), 3.16 * var(--h)), var(--k) * var(--h));
+  --X: clamp(var(--w) - var(--W), var(--w) / 2 - var(--W) * var(--f), 0px);
+  --Y: calc(var(--L) - 0.165 * var(--W));
+  /* 字号与基线：字落在楼顶上方、横向居中，下半截藏在楼后。
+     原型没有导航栏；这里再限制字号，让字的顶边（约 0.74em）始终在导航栏（73px）下方，矮屏上不会顶到导航 */
+  --base: calc(var(--Y) + var(--b) * var(--W));
+  --fs: min(0.199 * var(--w), 0.358 * var(--h), max(0.125 * var(--h), (var(--Y) + 0.05 * var(--W) - 0.06 * var(--h)) / 0.74), (var(--base) - 92px) / 0.74);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0b4a6e;
+}
+@container (max-aspect-ratio: 13/10) { .pg-home .harbor { --k: 2.67; } }
+@container (max-aspect-ratio: 1/1) { .pg-home .harbor { --k: 2.63; } }
+@container (max-aspect-ratio: 3/4) { .pg-home .harbor { --k: 2.6; } }
+@container (max-aspect-ratio: 11/20) { .pg-home .harbor { --k: 2.58; } }
+@container (orientation: portrait) { .pg-home .harbor { --f: 0.414; --b: 0.043; } }
+
+.pg-home .harbor-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--L);
+  background: linear-gradient(180deg, #436d9e 0, #95b3cb calc(0.54 * 0.84 * var(--L)), #ffdab1 calc(0.84 * var(--L)));
+}
+
+/* USWOO 字样：与纽约版式相同的字体、字重、颜色、字距和逐个升起的节奏，只是位置跟着这张照片走。
+   容器底边就是海岸线，字升起前藏在楼后，任何时候都不会露在海面上 */
+.pg-home .harbor-type {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--L);
+  overflow: hidden;
+  font-family: "Poppins", sans-serif;
+  font-weight: 200;
+  font-size: var(--fs);
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.93);
+  text-align: center;
+  white-space: nowrap;
+}
+.pg-home .harbor-type span {
+  display: inline-block;
+  /* Poppins 的基线在 1em 行高的 0.85em 处，把基线放到 --base */
+  margin-top: calc(var(--base) - 0.85 * var(--fs));
+  opacity: 0;
+  animation: harbor-letter-rise 1.05s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+.pg-home .harbor-type span:last-child { margin-right: -0.05em; }
+.pg-home .harbor-type span:nth-child(1) { animation-delay: 0.2s; }
+.pg-home .harbor-type span:nth-child(2) { animation-delay: 0.35s; }
+.pg-home .harbor-type span:nth-child(3) { animation-delay: 0.5s; }
+.pg-home .harbor-type span:nth-child(4) { animation-delay: 0.65s; }
+.pg-home .harbor-type span:nth-child(5) { animation-delay: 0.8s; }
+@keyframes harbor-letter-rise {
+  from { transform: translateY(0.6em); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* 海面动画就绪前（或设备不支持 WebGL 时）照片以下的海水 */
+.pg-home .harbor-water-fill {
+  position: absolute;
+  inset: var(--L) 0 0;
+  background: linear-gradient(180deg, #2a6589, #05446a);
+}
+
+/* 城市照片：先显示服务端输出的低清图（模糊），高清图加载完淡入盖上 */
+.pg-home .harbor-city {
+  position: absolute;
+  left: var(--X);
+  top: var(--Y);
+  width: var(--W);
+  height: calc(var(--W) / 5);
+  max-width: none;
+  /* 照片最下面一截渐隐进海水，不留硬边 */
+  -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent);
+  mask-image: linear-gradient(180deg, #000 88%, transparent);
+}
+.pg-home .harbor-city--lo { filter: blur(3px); }
+.pg-home .harbor-city--hi { opacity: 0; transition: opacity 0.6s ease; }
+.pg-home .harbor-city--hi.is-ready { opacity: 1; }
+
+.pg-home .harbor-sea {
+  position: absolute;
+  left: 0;
+  top: var(--L);
+  width: 100%;
+  height: calc(var(--h) - var(--L));
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.pg-home .harbor-sea.is-ready { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-home .harbor-type span { animation: none; opacity: 1; }
+  .pg-home .harbor-city--hi,
+  .pg-home .harbor-sea { transition: none; }
+}
+
+/* ---- 首屏照片署名：右下角一行小字，点开原地弹出小卡片（不是对话框，不加遮罩） ---- */
+.pg-home .hero-credit {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.pg-home .hero-credit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.7);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.pg-home .hero-credit-btn:hover,
+.pg-home .hero-credit.open .hero-credit-btn { color: #fff; }
+.pg-home .hero-credit-btn svg { width: 14px; height: 14px; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
+.pg-home .hero-credit-card {
+  max-width: min(320px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(16, 34, 54, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: left;
+}
+.pg-home .hero-credit-card strong { display: block; color: #fff; font-weight: 600; }
+.pg-home .hero-credit-card p { margin: 6px 0 0; }
+.pg-home .hero-credit-card a { color: #ffe3be; text-decoration: underline; text-underline-offset: 2px; }
+/* 手机上只留图标，点开再看全文 */
+@media (max-width: 760px) {
+  .pg-home .hero-credit { right: 10px; bottom: 8px; }
+  .pg-home .hero-credit-short { display: none; }
+  .pg-home .hero-credit-btn svg { width: 16px; height: 16px; }
+}
