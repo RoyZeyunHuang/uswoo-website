@@ -152,7 +152,7 @@
               <button type="button" class="bd-pop-x" :aria-label="tx('Close')" @click="panel = null">×</button>
               <template v-if="panel === 'qr'">
                 <h3>{{ c("building.contact") }}</h3>
-                <ContactQr />
+                <ContactQr :region="building.region" />
               </template>
               <template v-else>
                 <h3>{{ c("building.tour") }}</h3>
@@ -210,7 +210,7 @@
               </div>
               <aside class="bd-contact-side">
                 <h3>{{ c("building.contact") }}</h3>
-                <ContactQr />
+                <ContactQr :region="building.region" />
                 <h3>{{ c("building.tour") }}</h3>
                 <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value" @click="trackContact('tel', subject, building.region)">{{ contact.phone.value }}</a></p>
                 <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value" @click="trackContact('email', subject, building.region)">{{ contact.email.value }}</a></p>
@@ -293,7 +293,8 @@ const { tx, bi } = useTx();
 // 用到 useRoute、useTx，要在第一个 await 之前调用
 const { trackContact } = useLeads();
 const { c, list, on } = await usePageContent("listings");
-const contact = await useContactInfo();
+// 楼盘页网址不带地区，联系电话、二维码按这栋楼所在的地区取
+const contact = await useContactInfo(props.building.region);
 
 const { text, cover } = await useBuildingFields();
 const name = computed(() => text(props.building, "name"));
@@ -563,12 +564,24 @@ const layoutSource = computed(() =>
     ? (props.building.units ?? []).map(unit => ({ type: unit.type, bedrooms: unit.bedrooms, bathrooms: unit.bathrooms, sqftMin: unit.sqft, sqftMax: unit.sqft }))
     : props.building.plans
 );
+/**
+ * 户型范围用行内通用的简写，中英文都不翻译：0 卧是 Studio，其余写成“卧室数b卫生间数b”（如 3b2b），
+ * 取最小和最大的户型连成“Studio – 3b2b”
+ */
+const layoutCode = (bedrooms: number, bathrooms: number | null) =>
+  bedrooms === 0 ? "Studio" : `${bedrooms}b${bathrooms ? bathrooms : ""}${bathrooms ? "b" : ""}`;
 const layoutRange = computed(() => {
-  const typed = layoutSource.value.filter(item => bi(item.type));
-  if (!typed.length) return "";
-  const sorted = [...typed].sort((a, b) => (a.bedrooms ?? 99) - (b.bedrooms ?? 99));
-  const first = bi(sorted[0]!.type);
-  const last = bi(sorted[sorted.length - 1]!.type);
+  const items = layoutSource.value.filter((item): item is typeof item & { bedrooms: number } => typeof item.bedrooms === "number");
+  if (!items.length) return "";
+  const minBeds = Math.min(...items.map(item => item.bedrooms));
+  const maxBeds = Math.max(...items.map(item => item.bedrooms));
+  // 同样卧室数的户型里，卫生间取最少（最小一端）和最多（最大一端）
+  const baths = (beds: number, pick: (...n: number[]) => number) => {
+    const values = items.filter(item => item.bedrooms === beds).map(item => item.bathrooms).filter((n): n is number => typeof n === "number" && n > 0);
+    return values.length ? pick(...values) : null;
+  };
+  const first = layoutCode(minBeds, baths(minBeds, Math.min));
+  const last = layoutCode(maxBeds, baths(maxBeds, Math.max));
   return first === last ? first : `${first} – ${last}`;
 });
 const bathRange = computed(() => {

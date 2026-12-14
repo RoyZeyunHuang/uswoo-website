@@ -5,10 +5,12 @@
  *
  * global: true —— 不管当前在哪个地区都取全站默认。站点名称、favicon、默认分享图不随地区变化
  * （app.vue 用它取 favicon，同时让 usePageSeo 读的 "page:site:" 这份数据在地区页上也存在）。
+ *
+ * region —— 指定取哪个地区的版本。楼盘页、房源详情页的网址不带地区，但联系电话、二维码要用这栋楼所在地区的。
  */
-export function useSite(options: { global?: boolean } = {}) {
+export function useSite(options: { global?: boolean; region?: string } = {}) {
   const route = useRoute();
-  const param = route.params.region;
+  const param = options.region || route.params.region;
   // 与导航里记住地区时用的格式一致；地区是否真实存在由各页面的 useRegion 先行校验（不存在即 404）
   const region = !options.global && typeof param === "string" && /^[a-z-]{2,40}$/.test(param) ? param : undefined;
   return usePageContent("site", region);

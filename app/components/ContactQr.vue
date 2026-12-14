@@ -10,8 +10,10 @@
 
 <script setup lang="ts">
 // 联系二维码：图片和说明在 CMS「全站通用」的 contact.qrs 里；地区页取该地区自己的（没单独设置就用全站默认）
+// region：网址不带地区的页面（楼盘页、房源详情页）传楼盘或房源所在的地区
+const props = defineProps<{ region?: string }>();
 const { tx } = useTx();
-const { c, img, list } = await useSite();
+const { c, img, list } = await useSite({ region: props.region });
 </script>
 
 <style scoped>
