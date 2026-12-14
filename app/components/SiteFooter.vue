@@ -67,7 +67,13 @@
           {{ c("footer.care.text") }}<a :href="`mailto:${careEmail}`" @click="trackContact('email', null, routeRegion ?? undefined)">{{ careEmail }}</a>
         </p>
       </div>
-      <p v-for="i in list('footer.legal')" :key="i" class="footer-legal">{{ c(`footer.legal.${i}`) }}</p>
+      <!-- 法律声明：和客户关怀同宽；右侧是公平住房标识（窄屏时移到声明下方） -->
+      <div class="footer-legal-block">
+        <div class="footer-legal-text">
+          <p v-for="i in list('footer.legal')" :key="i" class="footer-legal">{{ c(`footer.legal.${i}`) }}</p>
+        </div>
+        <EqualHousingLogo class="footer-eho" />
+      </div>
       <div class="footer-word">
         <div class="wm">{{ c("brand.wordmark") }}</div>
       </div>
@@ -164,7 +170,7 @@ const qrcode = computed(() => on("footer.qrcode") && Boolean(img("footer.qrcode.
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  max-width: 760px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 24px 0 4px;
   color: rgba(255, 255, 255, 0.86);
@@ -180,8 +186,21 @@ const qrcode = computed(() => on("footer.qrcode") && Boolean(img("footer.qrcode.
   overflow-wrap: anywhere;
 }
 .footer-care a:hover { color: #fff; }
-.pg .footer-care + .footer-legal { padding-top: 14px; }
+/* 法律声明原本限宽 760px（各页样式表里），整段很长时显得窄而高，放宽到和页脚内容区一致 */
+.footer-legal-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.footer-legal-text { flex: 1; min-width: 0; }
+.pg .footer-legal-block .footer-legal { max-width: none; margin: 0; }
+.pg .footer-care + .footer-legal-block .footer-legal:first-child { padding-top: 14px; }
+.footer-eho { flex: none; width: 64px; height: auto; margin-top: 18px; color: rgba(255, 255, 255, 0.55); }
 @media (max-width: 760px) {
   .footer-care p { font-size: 13px; }
+  .footer-legal-block { flex-direction: column; gap: 16px; }
+  .footer-eho { width: 52px; margin-top: 0; }
 }
 </style>
