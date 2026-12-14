@@ -589,12 +589,12 @@ const overview = computed(() =>
   [
     { key: "price", label: c("building.startingAt"), value: startingPrice.value ? `$${startingPrice.value.toLocaleString("en-US")}${c("detail.perMonth")}` : "" },
     { key: "location", label: c("building.facts.location"), value: locationText.value || regionName.value },
-    { key: "area", label: tx("Neighborhood"), value: props.building.area },
-    { key: "layouts", label: tx("Layouts"), value: layoutRange.value },
-    { key: "baths", label: c("detail.facts.bathrooms"), value: bathRange.value },
-    { key: "size", label: c("detail.facts.size"), value: sizeRange.value },
-    { key: "available", label: tx("Available units"), value: availableCount.value ? tx("{n} available").replace("{n}", String(availableCount.value)) : "" },
-    { key: "developer", label: tx("Developer"), value: props.building.developer?.name ?? "" },
+    { key: "area", label: c("building.facts.neighborhood"), value: props.building.area },
+    { key: "layouts", label: c("building.facts.layouts"), value: layoutRange.value },
+    { key: "baths", label: c("building.facts.bathrooms"), value: bathRange.value },
+    { key: "size", label: c("building.facts.size"), value: sizeRange.value },
+    { key: "available", label: c("building.facts.available"), value: availableCount.value ? c("building.facts.availableCount").replace("{n}", String(availableCount.value)) : "" },
+    { key: "developer", label: c("building.facts.developer"), value: props.building.developer?.name ?? "" },
     { key: "year", label: c("building.facts.yearBuilt"), value: yearBuilt.value ? String(yearBuilt.value) : "" },
     { key: "partnership", label: c("building.facts.partnership"), value: tag.value }
   ].filter(row => row.value)
