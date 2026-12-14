@@ -1,6 +1,6 @@
 <template>
   <!-- 没有设计稿：导航、页脚、基础排版沿用联系页的样式表（pg-contact），本页样式在 careers.extra.css -->
-  <div class="pg pg-contact pg-careers">
+  <div ref="root" class="pg pg-contact pg-careers">
     <SiteHeader active="careers" :scrolled="true" />
 
     <main id="top">
@@ -15,7 +15,7 @@
         </div>
       </section>
 
-      <section v-if="on('why')" id="why" class="cr-band band-paper">
+      <section v-if="on('why')" id="why" class="cr-band" :class="band('why')">
         <div class="wrap">
           <div class="cr-head">
             <p class="eyebrow"><span class="idx">{{ no("why") }}</span> {{ c("why.eyebrow") }}</p>
@@ -31,7 +31,7 @@
         </div>
       </section>
 
-      <section v-if="on('openings')" id="openings" class="cr-band band-raised">
+      <section v-if="on('openings')" id="openings" class="cr-band" :class="band('openings')">
         <div class="wrap">
           <div class="cr-head">
             <p class="eyebrow"><span class="idx">{{ no("openings") }}</span> {{ c("openings.eyebrow") }}</p>
@@ -71,7 +71,7 @@
         </div>
       </section>
 
-      <section v-if="on('office')" id="office" class="cr-band band-paper">
+      <section v-if="on('office')" id="office" class="cr-band" :class="band('office')">
         <div class="wrap cr-office">
           <div class="cr-office-media"><SlotImage :src="img('office.image')" :radius="14" alt="" /></div>
           <div>
@@ -82,7 +82,7 @@
         </div>
       </section>
 
-      <section v-if="on('apply')" id="apply" class="cr-band band-raised">
+      <section v-if="on('apply')" id="apply" class="cr-band" :class="band('apply')">
         <div class="wrap cr-apply">
           <div class="cr-head">
             <p class="eyebrow"><span class="idx">{{ no("apply") }}</span> {{ c("apply.eyebrow") }}</p>
@@ -162,7 +162,58 @@ const { data: listing } = await useAsyncData(`careers:${props.region ?? ""}`, ()
   api<CareersListing>("/careers", { query: props.region ? { region: props.region } : {} }).catch(() => null)
 );
 
-const no = useBlockNumbers(["why", "openings", "office", "apply"] as const, on);
+const BLOCKS = ["why", "openings", "office", "apply"] as const;
+const no = useBlockNumbers(BLOCKS, on);
+/** 区块底色按实际展示的顺序白底、浅灰底交替（隐藏了某个区块也不会出现两块同色、只靠分割线隔开） */
+function band(key: (typeof BLOCKS)[number]): string {
+  const index = BLOCKS.filter(block => on(block)).indexOf(key);
+  return index % 2 === 0 ? "band-paper" : "band-raised";
+}
+
+// ---- 滚动出现的动效 ----
+// 内容照常在服务端输出；浏览器里再给首屏以下的元素加上“待出现”的样式，滚到时淡入上移。
+// 系统设置了减少动效时不做。
+const root = ref<HTMLElement | null>(null);
+let reveal: IntersectionObserver | null = null;
+onMounted(() => {
+  const scope = root.value;
+  if (!scope || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // [选择器, 动效, 起始延迟]；同一组里的元素依次错开 0.1 秒
+  const groups: [string, string, number][] = [
+    [".cr-head .eyebrow, .cr-office .eyebrow", "rv-rise", 0],
+    [".cr-head h2, .cr-office h2", "rv-rise", 0.08],
+    [".cr-head .cr-lede, .cr-office .cr-lede", "rv-rise", 0.16],
+    [".cr-why-item", "rv-lift", 0.1],
+    [".cr-cities", "rv-rise", 0.1],
+    [".cr-dept", "rv-rise", 0.1],
+    [".cr-office-media", "rv-wipe", 0],
+    [".cr-form > .cr-field, .cr-form > .cr-submit", "rv-rise", 0.05]
+  ];
+  const targets: HTMLElement[] = [];
+  for (const [selector, kind, base] of groups) {
+    // 按所在区块分别计数，每个区块里的错开都从头开始
+    const counters = new Map<Element | null, number>();
+    scope.querySelectorAll<HTMLElement>(selector).forEach((element) => {
+      const section = element.closest("section");
+      const n = counters.get(section) ?? 0;
+      counters.set(section, n + 1);
+      element.classList.add("rv", kind);
+      element.style.setProperty("--d", `${base + Math.min(n, 6) * 0.1}s`);
+      targets.push(element);
+    });
+  }
+  reveal = new IntersectionObserver(
+    entries =>
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("in");
+        reveal?.unobserve(entry.target);
+      }),
+    { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+  );
+  targets.forEach(element => reveal!.observe(element));
+});
+onBeforeUnmount(() => reveal?.disconnect());
 
 // ---- 职位 ----
 
