@@ -152,7 +152,7 @@
               <button type="button" class="bd-pop-x" :aria-label="tx('Close')" @click="panel = null">×</button>
               <template v-if="panel === 'qr'">
                 <h3>{{ c("building.contact") }}</h3>
-                <ContactQr />
+                <ContactQr :region="building.region" />
               </template>
               <template v-else>
                 <h3>{{ c("building.tour") }}</h3>
@@ -210,7 +210,7 @@
               </div>
               <aside class="bd-contact-side">
                 <h3>{{ c("building.contact") }}</h3>
-                <ContactQr />
+                <ContactQr :region="building.region" />
                 <h3>{{ c("building.tour") }}</h3>
                 <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value" @click="trackContact('tel', subject, building.region)">{{ contact.phone.value }}</a></p>
                 <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value" @click="trackContact('email', subject, building.region)">{{ contact.email.value }}</a></p>
@@ -293,7 +293,8 @@ const { tx, bi } = useTx();
 // 用到 useRoute、useTx，要在第一个 await 之前调用
 const { trackContact } = useLeads();
 const { c, list, on } = await usePageContent("listings");
-const contact = await useContactInfo();
+// 楼盘页网址不带地区，联系电话、二维码按这栋楼所在的地区取
+const contact = await useContactInfo(props.building.region);
 
 const { text, cover } = await useBuildingFields();
 const name = computed(() => text(props.building, "name"));

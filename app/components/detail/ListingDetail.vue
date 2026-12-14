@@ -72,7 +72,7 @@
             </div>
             <aside class="bd-contact-side">
               <h3>{{ c("building.contact") }}</h3>
-              <ContactQr />
+              <ContactQr :region="listing.region" />
               <h3>{{ c("building.tour") }}</h3>
               <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value" @click="trackContact('tel', subject, listing.region)">{{ contact.phone.value }}</a></p>
               <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value" @click="trackContact('email', subject, listing.region)">{{ contact.email.value }}</a></p>
@@ -105,17 +105,18 @@ import "~/assets/css/pages/listing-detail.css";
 import type { Listing } from "~~/shared/types/api";
 
 /** 房源详情。原站没有这个页面，版式沿用房源列表页的字体、颜色与圆角。 */
+const props = defineProps<{ listing: Listing; /** 草稿预览：不收录 */ preview?: boolean }>();
 const { tx, bi, isZh } = useTx();
 // 用到 useRoute、useTx，要在第一个 await 之前调用
 const { trackContact } = useLeads();
-const contact = await useContactInfo();
+// 房源详情页网址不带地区，联系电话、二维码按房源所在的地区取
+const contact = await useContactInfo(props.listing.region);
 const localePath = useLocalePath();
 const absoluteUrl = useAbsoluteUrl();
 const regions = await useRegions();
 const { c } = await usePageContent("listings");
 const site = await useSite();
 
-const props = defineProps<{ listing: Listing; /** 草稿预览：不收录 */ preview?: boolean }>();
 const listing = computed(() => props.listing);
 const id = computed(() => String(props.listing.id));
 const leased = computed(() => listing.value.status === "leased");
