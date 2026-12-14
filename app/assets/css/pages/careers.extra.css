@@ -88,10 +88,11 @@
 .pg-careers .band-paper {
   background: var(--paper);
 }
+/* 区块之间只靠底色区分，不画分割线（contact.css 的 band-raised 带上下边线，这里去掉） */
 .pg-careers .band-raised {
   background: var(--paper-raised);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border-top: 0;
+  border-bottom: 0;
 }
 .pg-careers .cr-lede {
   color: var(--ink-soft);
@@ -458,5 +459,148 @@
   .pg-careers .cr-office,
   .pg-careers .cr-form {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---- 动效 ---- */
+
+/* 首屏：照片从略微放大缓慢推远，文字依次上浮出现（纯 CSS，进页面就播放） */
+@keyframes cr-hero-zoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+@keyframes cr-rise-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.pg-careers .cr-hero-img {
+  animation: cr-hero-zoom 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* backwards：播完就松开，不压住按钮自己的悬停效果 */
+.pg-careers .cr-hero-inner > * {
+  animation: cr-rise-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.pg-careers .cr-hero-inner > :nth-child(1) { animation-delay: 0.15s; }
+.pg-careers .cr-hero-inner > :nth-child(2) { animation-delay: 0.27s; }
+.pg-careers .cr-hero-inner > :nth-child(3) { animation-delay: 0.39s; }
+.pg-careers .cr-hero-inner > :nth-child(4) { animation-delay: 0.51s; }
+
+/* 滚动出现：.rv 由页面脚本在浏览器里加上，滚到时再加 .in */
+.pg-careers .rv {
+  opacity: 0;
+  transition:
+    opacity 0.7s ease var(--d, 0s),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s),
+    clip-path 1s cubic-bezier(0.6, 0, 0.2, 1) var(--d, 0s);
+}
+.pg-careers .rv-rise { transform: translateY(22px); }
+.pg-careers .rv-lift { transform: translateY(36px) scale(0.97); }
+.pg-careers .rv-wipe { opacity: 1; clip-path: inset(0 100% 0 0); }
+.pg-careers .rv.in {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0);
+}
+
+/* 为什么加入：悬停时图片上浮、轻微放大（卡片本身的位移留给滚动出现的动效） */
+.pg-careers .cr-why-media {
+  overflow: hidden;
+  border-radius: 12px;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease;
+}
+.pg-careers .cr-why-media img {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pg-careers .cr-why-item:hover .cr-why-media {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 30px rgba(15, 15, 15, 0.12);
+}
+.pg-careers .cr-why-item:hover .cr-why-media img {
+  transform: scale(1.05);
+}
+
+/* 在招职位：悬停时标题右移、出现浅粉底；加号转成减号；展开的内容淡入下滑 */
+.pg-careers .cr-role summary {
+  position: relative;
+  transition: padding 0.25s ease;
+}
+.pg-careers .cr-role summary::before {
+  content: "";
+  position: absolute;
+  inset: 4px -14px;
+  border-radius: 10px;
+  background: var(--pink-tint);
+  opacity: 0;
+  transform: scaleX(0.98);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: -1;
+}
+.pg-careers .cr-role summary:hover::before {
+  opacity: 0.45;
+  transform: none;
+}
+.pg-careers .cr-role { position: relative; z-index: 0; }
+.pg-careers .cr-role-title {
+  transition: color 0.2s ease, transform 0.25s ease;
+}
+.pg-careers .cr-role summary:hover .cr-role-title {
+  transform: translateX(6px);
+}
+.pg-careers .cr-role-toggle {
+  transition: transform 0.3s ease, color 0.2s ease;
+}
+.pg-careers .cr-role[open] .cr-role-toggle {
+  transform: rotate(180deg);
+  color: var(--pink);
+}
+@keyframes cr-open {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+.pg-careers .cr-role[open] .cr-role-body {
+  animation: cr-open 0.35s ease both;
+}
+
+/* 城市切换的小按钮 */
+.pg-careers .cr-pill {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.pg-careers .cr-pill:not(.on):hover {
+  border-color: var(--ink-soft);
+  color: var(--ink);
+}
+
+/* 申请表：输入框聚焦时下划线从左往右变粉 */
+.pg-careers .cr-field input,
+.pg-careers .cr-field textarea,
+.pg-careers .cr-field select {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.pg-careers .cr-field input:focus,
+.pg-careers .cr-field textarea:focus,
+.pg-careers .cr-field select:focus {
+  box-shadow: 0 1px 0 0 var(--pink);
+}
+
+/* 主按钮悬停轻微上浮 */
+.pg-careers .btn-pink {
+  transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.pg-careers .btn-pink:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(252, 141, 148, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-careers .cr-hero-img,
+  .pg-careers .cr-hero-inner > *,
+  .pg-careers .cr-role[open] .cr-role-body {
+    animation: none;
+  }
+  .pg-careers .cr-why-item:hover .cr-why-media,
+  .pg-careers .cr-why-item:hover .cr-why-media img,
+  .pg-careers .cr-role summary:hover .cr-role-title,
+  .pg-careers .btn-pink:not(:disabled):hover {
+    transform: none;
   }
 }

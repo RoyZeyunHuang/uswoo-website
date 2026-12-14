@@ -509,41 +509,62 @@
   }
 }
 
-/* 楼盘页概览（桌面与平板）：要点卡片网格；手机版沿用上面 600px 以下的圆角列表 */
+/*
+ * 楼盘页概览（桌面与平板）：一整块圆角面板，里面按行排要点，项与项之间用细线隔开。
+ * 不再一项一张卡片：要点多了（七八项）时卡片会挤得很窄、数值折行。手机版沿用上面 600px 以下的圆角列表
+ */
 @media (min-width: 601px) {
   .pg.pg-building.pg-listing-detail .ld-overview dl {
+    --ov-cols: 2;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 16px;
-    margin-top: 24px;
-    border-top: 0;
+    grid-template-columns: repeat(var(--ov-cols), minmax(0, 1fr));
+    gap: 0;
+    margin-top: 20px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+    overflow: hidden;
   }
   .pg.pg-building.pg-listing-detail .ld-overview dl > div {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 24px 26px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: #fff;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    gap: 6px;
+    min-width: 0;
+    padding: 20px 24px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
   }
-  .pg.pg-building.pg-listing-detail .ld-overview dl > div:hover {
-    border-color: var(--ink-soft);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
-  }
+  /* 第一行不要上边线，每行第一项不要左边线（按列数算） */
+  .pg.pg-building.pg-listing-detail .ld-overview dl > div:nth-child(-n + 2) { border-top: 0; }
+  .pg.pg-building.pg-listing-detail .ld-overview dl > div:nth-child(2n + 1) { border-left: 0; }
   .pg.pg-building.pg-listing-detail .ld-overview dt {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ink-soft);
   }
   .pg.pg-building.pg-listing-detail .ld-overview dd {
-    font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+    margin: 0;
+    font-size: 1.15rem;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.3;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
+}
+@media (min-width: 1000px) {
+  .pg.pg-building.pg-listing-detail .ld-overview dl { --ov-cols: 4; }
+  .pg.pg-building.pg-listing-detail .ld-overview dl > div:nth-child(-n + 4) { border-top: 0; }
+  .pg.pg-building.pg-listing-detail .ld-overview dl > div:nth-child(2n + 1) { border-left: 1px solid var(--line); }
+  .pg.pg-building.pg-listing-detail .ld-overview dl > div:nth-child(4n + 1) { border-left: 0; }
+  .pg.pg-building.pg-listing-detail .ld-overview dl > div:nth-child(n + 5) { border-top: 1px solid var(--line); }
 }
 
 /* 概览里的楼盘介绍：和上面的要点卡片隔开一段，小标题比分区标题小一号 */
