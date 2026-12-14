@@ -101,13 +101,14 @@
                 <span />
               </div>
               <ul>
-                <li v-for="row in visibleUnits" :key="row.index" class="bd-un-row">
+                <li v-for="row in visibleUnits" :key="row.index" class="bd-un-row" :class="{ 'bd-un-dhide': row.desktopHidden, 'bd-un-mhide': row.mobileHidden }">
                   <span v-for="col in unitColumns" :key="col.key" :class="`bd-un-${col.kind}`" :data-label="col.label">{{ col.key === "unit" ? mk(unitCell(row.unit, col), `units.${row.index}`) : unitCell(row.unit, col) }}</span>
                   <button type="button" class="bd-pl-btn" @click="unit_ = row.unit">{{ tx("Floor plan") }}</button>
                 </li>
               </ul>
             </div>
-            <button v-if="filteredUnits.length > UNITS_SHOWN" type="button" class="bd-pr-more" :aria-expanded="showAllUnits" @click="showAllUnits = !showAllUnits">
+            <!-- 桌面超过 12 套、手机任一户型超过 3 套才有这个按钮；只在其中一端需要时，另一端用样式藏起来 -->
+            <button v-if="moreOnDesktop || moreOnMobile" type="button" class="bd-pr-more" :class="{ 'bd-un-dhide': !moreOnDesktop, 'bd-un-mhide': !moreOnMobile }" :aria-expanded="showAllUnits" @click="showAllUnits = !showAllUnits">
               {{ showAllUnits ? tx("Show fewer") : tx("Show all {n} units").replace("{n}", String(filteredUnits.length)) }}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" :style="{ transform: showAllUnits ? 'rotate(180deg)' : undefined }"><path d="m6 9 6 6 6-6" /></svg>
             </button>
@@ -428,7 +429,28 @@ const filteredUnits = computed(() => {
   // 没有价格的排最后
   return [...rows].sort((a, b) => (a.unit.price === null ? 1 : b.unit.price === null ? -1 : (a.unit.price - b.unit.price) * factor));
 });
-const visibleUnits = computed(() => (showAllUnits.value ? filteredUnits.value : filteredUnits.value.slice(0, UNITS_SHOWN)));
+/** 手机版每种户型先显示前几套，避免一屏全是单元 */
+const UNITS_PER_TYPE_MOBILE = 3;
+/**
+ * 收起时：桌面显示前 12 套，手机每种户型显示前 3 套。
+ * 服务端不知道屏幕宽度，所以两端要显示的行都输出，各自多出来的行用样式在对应宽度下隐藏
+ */
+const unitVisibility = computed(() => {
+  const seen = new Map<string, number>();
+  return filteredUnits.value.map((row, order) => {
+    const type = bi(row.unit.type);
+    const n = (seen.get(type) ?? 0) + 1;
+    seen.set(type, n);
+    return { ...row, desktopHidden: order >= UNITS_SHOWN, mobileHidden: n > UNITS_PER_TYPE_MOBILE };
+  });
+});
+const moreOnDesktop = computed(() => unitVisibility.value.some(row => row.desktopHidden));
+const moreOnMobile = computed(() => unitVisibility.value.some(row => row.mobileHidden));
+const visibleUnits = computed(() =>
+  showAllUnits.value
+    ? unitVisibility.value.map(row => ({ ...row, desktopHidden: false, mobileHidden: false }))
+    : unitVisibility.value.filter(row => !row.desktopHidden || !row.mobileHidden)
+);
 function selectUnitTab(key: string) {
   unitTab.value = key;
   showAllUnits.value = false;
@@ -525,11 +547,54 @@ const HI_CITY_ICONS = [
   hiIcon('<path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1zM17 19c0 1.5-2 2-5 2"/>')
 ];
 
-// 概览：四张要点卡片（起租价、位置、建成年份、合作方式），没填的不显示。楼盘名已经是页面标题，不再重复
+/** 城市：从地址里取（“街道, 城市, 州 邮编”的倒数第二段）；和所在地区同名时用地区的中英文名，取不到就用地区名 */
+const cityName = computed(() => {
+  const parts = (props.building.address ?? "").split(",").map(part => part.trim()).filter(Boolean);
+  const fromAddress = parts.length >= 3 ? parts[parts.length - 2] : "";
+  const region = regions.value.find(entry => entry.slug === props.building.region);
+  if (!fromAddress || (region && fromAddress.toLowerCase() === (region.name.en ?? "").toLowerCase())) return regionName.value || fromAddress;
+  return fromAddress;
+});
+const locationText = computed(() => [cityName.value, text(props.building, "state")].filter(Boolean).join(", "));
+
+/** 户型、卫浴、面积的范围：逐套展示时按单元算，否则按户型算 */
+const layoutSource = computed(() =>
+  showUnits.value
+    ? (props.building.units ?? []).map(unit => ({ type: unit.type, bedrooms: unit.bedrooms, bathrooms: unit.bathrooms, sqftMin: unit.sqft, sqftMax: unit.sqft }))
+    : props.building.plans
+);
+const layoutRange = computed(() => {
+  const typed = layoutSource.value.filter(item => bi(item.type));
+  if (!typed.length) return "";
+  const sorted = [...typed].sort((a, b) => (a.bedrooms ?? 99) - (b.bedrooms ?? 99));
+  const first = bi(sorted[0]!.type);
+  const last = bi(sorted[sorted.length - 1]!.type);
+  return first === last ? first : `${first} – ${last}`;
+});
+const bathRange = computed(() => {
+  const values = layoutSource.value.map(item => item.bathrooms).filter((n): n is number => typeof n === "number" && n > 0);
+  return values.length ? rangeText(Math.min(...values), Math.max(...values)) : "";
+});
+const sizeRange = computed(() => {
+  const values = layoutSource.value.flatMap(item => [item.sqftMin, item.sqftMax]).filter((n): n is number => typeof n === "number" && n > 0);
+  return values.length ? `${rangeText(Math.min(...values), Math.max(...values))} ${tx("sq.ft.")}` : "";
+});
+/** 在租套数：逐套展示时是单元总数，否则把同步户型的可租套数加起来 */
+const availableCount = computed(() =>
+  showUnits.value ? props.building.unitsTotal : props.building.plans.reduce((sum, plan) => sum + (plan.availableCount ?? 0), 0)
+);
+
+// 概览：要点卡片（起租价、位置、街区、户型、卫浴、面积、在租套数、建成年份、开发商、合作方式），没填的不显示。楼盘名已经是页面标题，不再重复
 const overview = computed(() =>
   [
     { key: "price", label: c("building.startingAt"), value: startingPrice.value ? `$${startingPrice.value.toLocaleString("en-US")}${c("detail.perMonth")}` : "" },
-    { key: "location", label: c("building.facts.location"), value: text(props.building, "state") || regionName.value },
+    { key: "location", label: c("building.facts.location"), value: locationText.value || regionName.value },
+    { key: "area", label: tx("Neighborhood"), value: props.building.area },
+    { key: "layouts", label: tx("Layouts"), value: layoutRange.value },
+    { key: "baths", label: c("detail.facts.bathrooms"), value: bathRange.value },
+    { key: "size", label: c("detail.facts.size"), value: sizeRange.value },
+    { key: "available", label: tx("Available units"), value: availableCount.value ? tx("{n} available").replace("{n}", String(availableCount.value)) : "" },
+    { key: "developer", label: tx("Developer"), value: props.building.developer?.name ?? "" },
     { key: "year", label: c("building.facts.yearBuilt"), value: yearBuilt.value ? String(yearBuilt.value) : "" },
     { key: "partnership", label: c("building.facts.partnership"), value: tag.value }
   ].filter(row => row.value)
