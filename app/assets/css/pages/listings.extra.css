@@ -1553,3 +1553,11 @@
   border-radius: 16px;
   background: #f6f5f3;
 }
+
+/* 逐套展示的收起：桌面只藏第 12 套以后的，手机只藏每种户型第 3 套以后的（两端的行都由服务端输出） */
+@media (min-width: 721px) {
+  .pg.pg-building .bd-units .bd-un-dhide { display: none; }
+}
+@media (max-width: 720px) {
+  .pg.pg-building .bd-units .bd-un-mhide { display: none; }
+}
