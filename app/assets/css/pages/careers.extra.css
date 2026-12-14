@@ -234,9 +234,6 @@
   font-size: 1.15rem;
   font-weight: 600;
 }
-.pg-careers .cr-role summary:hover .cr-role-title {
-  color: var(--pink);
-}
 /* 加号，展开后变减号 */
 .pg-careers .cr-role-toggle {
   position: relative;
@@ -519,33 +516,7 @@
   transform: scale(1.05);
 }
 
-/* 在招职位：悬停时标题右移、出现浅粉底；加号转成减号；展开的内容淡入下滑 */
-.pg-careers .cr-role summary {
-  position: relative;
-  transition: padding 0.25s ease;
-}
-.pg-careers .cr-role summary::before {
-  content: "";
-  position: absolute;
-  inset: 4px -14px;
-  border-radius: 10px;
-  background: var(--pink-tint);
-  opacity: 0;
-  transform: scaleX(0.98);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  z-index: -1;
-}
-.pg-careers .cr-role summary:hover::before {
-  opacity: 0.45;
-  transform: none;
-}
-.pg-careers .cr-role { position: relative; z-index: 0; }
-.pg-careers .cr-role-title {
-  transition: color 0.2s ease, transform 0.25s ease;
-}
-.pg-careers .cr-role summary:hover .cr-role-title {
-  transform: translateX(6px);
-}
+/* 在招职位：悬停时不变色、不加底色；加号转成减号，展开的内容淡入下滑 */
 .pg-careers .cr-role-toggle {
   transition: transform 0.3s ease, color 0.2s ease;
 }
@@ -599,7 +570,6 @@
   }
   .pg-careers .cr-why-item:hover .cr-why-media,
   .pg-careers .cr-why-item:hover .cr-why-media img,
-  .pg-careers .cr-role summary:hover .cr-role-title,
   .pg-careers .btn-pink:not(:disabled):hover {
     transform: none;
   }
