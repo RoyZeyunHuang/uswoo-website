@@ -184,6 +184,30 @@
   left: clamp(16px, 2.4vw, 32px) !important;
   bottom: clamp(16px, 2.4vw, 32px) !important;
 }
+/* 手机上这个按钮没有底色、只有箭头（chrome.css），固定深色在页脚等深色区块上看不见。
+   箭头改由 ::before 画：取箭头下方的背景，模糊、去色、反相后把对比拉满，浅底得到黑色、深底得到白色，
+   再裁成箭头形状。不用 mix-blend-mode: difference，因为它在中灰的照片上反色后仍是中灰，看不见。
+   按钮自身半透明时 ::before 取不到背景，所以这里不做透明度过渡，显隐靠 visibility 和位移 */
+@media (max-width: 560px) {
+  @supports ((backdrop-filter: invert(1)) or (-webkit-backdrop-filter: invert(1))) and ((mask-size: 26px) or (-webkit-mask-size: 26px)) {
+    .uswoo-btt {
+      --btt-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5 12l7-7 7 7'/%3E%3C/svg%3E");
+      opacity: 1 !important;
+    }
+    .uswoo-btt::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      -webkit-backdrop-filter: blur(8px) grayscale(1) invert(1) contrast(50);
+      backdrop-filter: blur(8px) grayscale(1) invert(1) contrast(50);
+      -webkit-mask: var(--btt-arrow) center / 26px 26px no-repeat;
+      mask: var(--btt-arrow) center / 26px 26px no-repeat;
+    }
+    .uswoo-btt svg {
+      visibility: hidden;
+    }
+  }
+}
 @media (max-width: 600px) {
   .ai-fab span {
     display: none;
