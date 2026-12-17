@@ -20,7 +20,7 @@
           <div v-if="photos.length" class="ld-mosaic" :class="{ single: photos.length === 1 }" :data-count="Math.min(photos.length, 5)" role="group" :aria-label="name">
             <button v-for="(photo, index) in shown" :key="photo" type="button" class="ld-tile" :class="{ main: index === 0 }" :aria-label="tx('Show photo {n}').replace('{n}', String(index + 1))" @click="openViewer(index)">
               <ProgressiveImage :src="photo" :max-width="index === 0 ? 1600 : 960" sizes="(max-width: 860px) 100vw, 50vw" :alt="`${name} ${index + 1}`" :loading="index === 0 ? 'eager' : 'lazy'" />
-              <span v-if="index === 0 && tag" class="ls-tag">{{ tag }}</span>
+              <TagPills v-if="index === 0" :text="tag" />
               <!-- 手机上只显示一张大图，用这个按钮提示可以点开看全部照片（桌面上隐藏） -->
               <span v-if="index === 0 && photos.length > 1" class="bd-photos-btn">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
@@ -37,7 +37,7 @@
                 <ProgressiveImage :src="photo" :max-width="1600" :alt="`${name} ${index + 1}`" :loading="index === 0 ? 'eager' : 'lazy'" draggable="false" />
               </button>
             </div>
-            <span v-if="tag" class="ls-tag">{{ tag }}</span>
+            <TagPills :text="tag" />
             <span v-if="photos.length > 1" class="bd-swipe-count" aria-live="polite">{{ swipeIndex + 1 }} / {{ photos.length }}</span>
           </div>
 
@@ -261,7 +261,7 @@
               <NuxtLink v-for="item in others" :key="item.slug" class="ls-dev-card" :to="localePath(`/listings/building/${item.slug}`)">
                 <div class="ls-dev-media">
                   <ProgressiveImage v-if="cover(item)" :src="cover(item)" :alt="text(item, 'name')" :max-width="960" :object-position="item.position" loading="lazy" />
-                  <span v-if="text(item, 'tag')" class="ls-tag">{{ text(item, "tag") }}</span>
+                  <TagPills :text="text(item, 'tag')" />
                 </div>
                 <div class="ls-dev-body">
                   <div>

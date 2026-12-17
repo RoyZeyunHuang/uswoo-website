@@ -261,7 +261,7 @@ export const NJ_BUILDINGS: LicBuilding[] = [
   {
     ...base,
     slug: "twenty50-by-windsor",
-    name: "Twenty50 by Windsor",
+    name: "Twenty50 by Windsor Apartments",
     area: "Fort Lee",
     address: "2050 Central Road",
     zip: "07024",

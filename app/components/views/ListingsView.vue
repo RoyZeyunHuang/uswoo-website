@@ -163,7 +163,7 @@
                   <ProgressiveImage v-else-if="cover(item)" :src="cover(item)" :alt="text(item, 'name')" :max-width="960" :object-position="item.position" loading="lazy" />
                   <span v-else class="ls-dev-ph" aria-hidden="true">{{ text(item, "name") }}</span>
                   <span v-if="group.key === 'popular'" class="ls-tag">#{{ group.items.indexOf(item) + 1 }}</span>
-                  <span v-else-if="text(item, 'tag')" class="ls-tag">{{ text(item, "tag") }}</span>
+                  <TagPills v-else :text="text(item, 'tag')" />
                 </div>
                 <div class="ls-dev-body">
                   <div>
