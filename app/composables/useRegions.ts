@@ -4,6 +4,7 @@ import type { Region } from "~~/shared/types/api";
 const REGIONAL = { home: "", services: "services", "city-guide": "city-guide", listings: "listings", press: "press", partners: "partners", about: "about", contact: "contact", careers: "careers" } as const;
 const AGGREGATE = { home: "/", services: "/services", "city-guide": "/city-guides", listings: "/listings", press: "/press", partners: "/partners", about: "/about", contact: "/contact", careers: "/careers" } as const;
 export type RegionalPage = keyof typeof REGIONAL;
+export const REGIONAL_PAGES = Object.keys(REGIONAL) as RegionalPage[];
 
 /** 不含语言前缀的路径：给了地区就是 /{region}/xxx，没给就是汇总页 */
 export function regionPath(page: RegionalPage, region?: string | null): string {

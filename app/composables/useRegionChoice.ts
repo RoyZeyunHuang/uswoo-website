@@ -38,6 +38,33 @@ export function saveRegion(slug: string | null) {
   write(REGION_KEY, slug && SLUG.test(slug) ? slug : ALL);
 }
 
+/**
+ * 页面一打开（还没画出任何内容）就按记住的地区跳转的内联脚本，放在 <head> 里同步执行。
+ * 为什么不能只靠 useRegionAutoSelect：服务端输出的永远是全站版，等页面脚本加载、挂载后再跳转，
+ * 访客会先看到一屏全站版（比如房源页的城市筛选）再被换掉。这里在浏览器解析到 <head> 时就用 location.replace 跳走，
+ * 全站版不会被画出来。只处理不带地区的汇总页，文章、详情页和已带地区的网址不动。
+ * 读取的存储键和合法地区必须与上面的规则保持一致。
+ */
+export function regionRedirectScript(slugs: string[]): string {
+  // 汇总页路径 → 带地区的路径（{r} 换成地区）；中文版在 /zh 下，前缀由脚本自己拆出来
+  const table = Object.fromEntries(REGIONAL_PAGES.map(page => [regionPath(page), regionPath(page, "{r}")]));
+  const json = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
+  return (
+    `(function(){try{` +
+    // CMS 编辑器里内嵌的预览不跳
+    `if(window.self!==window.top)return;` +
+    `var r=localStorage.getItem(${json(REGION_KEY)});` +
+    `if(!r||${json(slugs)}.indexOf(r)<0)return;` +
+    `var p=location.pathname,z="";` +
+    `if(p==="/zh"||p.indexOf("/zh/")===0){z="/zh";p=p.slice(3)||"/"}` +
+    `if(p.length>1&&p.charAt(p.length-1)==="/")p=p.slice(0,-1);` +
+    `var t=${json(table)}[p];` +
+    `if(!t)return;` +
+    `location.replace(z+t.replace("{r}",r)+location.search+location.hash)` +
+    `}catch(e){}})()`
+  );
+}
+
 /** 在 app.vue 里调用一次：进站和每次站内跳转后，按上面的规则把访客带到他的地区 */
 export function useRegionAutoSelect(regions: Ref<{ slug: string }[]>) {
   const route = useRoute();
