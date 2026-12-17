@@ -1,0 +1,63 @@
+/* 法律条款页（服务条款、隐私政策、Cookie 政策、短信政策）的样式。没有设计稿，手工维护；导航、页脚、基础排版来自 contact.css。 */
+.pg.pg-legal .lg-layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 720px);
+  gap: clamp(32px, 6vw, 96px);
+  padding-top: clamp(40px, 6vw, 80px);
+  padding-bottom: clamp(56px, 8vw, 112px);
+}
+.pg.pg-legal .lg-nav {
+  position: sticky;
+  top: 104px;
+  align-self: start;
+  display: grid;
+  gap: 4px;
+}
+.pg.pg-legal .lg-nav a {
+  padding: 8px 0 8px 14px;
+  border-left: 2px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+.pg.pg-legal .lg-nav a:hover { color: var(--ink); }
+.pg.pg-legal .lg-nav a.on {
+  border-left-color: var(--pink);
+  color: var(--ink);
+  font-weight: 600;
+}
+.pg.pg-legal .lg-doc h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.15;
+}
+.pg.pg-legal .lg-doc .lg-date {
+  margin: 12px 0 28px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+.pg.pg-legal .lg-doc section { padding: 0; scroll-margin-top: 96px; }
+.pg.pg-legal .lg-doc h2 {
+  margin: 36px 0 10px;
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+.pg.pg-legal .lg-doc p { margin: 0 0 14px; line-height: 1.75; }
+.pg.pg-legal .lg-doc ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+.pg.pg-legal .lg-doc li::marker { color: var(--pink); }
+.pg.pg-legal .lg-doc p a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+
+/* 窄屏：四份条款的切换放到正文上方，两列排开，不做横向滑动 */
+@media (max-width: 860px) {
+  .pg.pg-legal .lg-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 28px; }
+  .pg.pg-legal .lg-nav { position: static; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
+}
+@media print {
+  .pg.pg-legal .lg-nav { display: none; }
+}

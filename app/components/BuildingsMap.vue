@@ -11,7 +11,7 @@
       <button type="button" class="bmap-card-x" :aria-label="tx('Close')" @click="close">×</button>
       <NuxtLink v-if="card" :to="localePath(`/listings/building/${card.slug}`)" class="bmap-card-link">
         <div class="bmap-card-media">
-          <img v-if="card.cover?.url" :src="card.cover.url" :alt="bi(card.name)" :style="card.coverPosition ? { objectPosition: card.coverPosition } : undefined" />
+          <ProgressiveImage :src="card.cover?.url" :alt="bi(card.name)" :width="720" :object-position="card.coverPosition || undefined" />
         </div>
         <div class="bmap-card-body">
           <h3>{{ bi(card.name) }}</h3>
@@ -20,7 +20,16 @@
           <span class="bmap-card-cta">{{ tx("View building") }} <span aria-hidden="true">→</span></span>
         </div>
       </NuxtLink>
-      <div v-else class="bmap-card-body bmap-card-loading">{{ selected.name }}</div>
+      <!-- 资料还没取到：先按成品的样子占好位置，卡片不会忽然变高 -->
+      <div v-else class="bmap-card-link" aria-busy="true">
+        <div class="bmap-card-media"><ProgressiveImage loading :width="720" /></div>
+        <div class="bmap-card-body">
+          <h3>{{ selected.name }}</h3>
+          <p><span class="bmap-card-sk">&nbsp;</span></p>
+          <p v-if="selected.price" class="bmap-card-price">{{ tx("From {price}/mo").replace("{price}", mapPrice(selected.price)) }}</p>
+          <span class="bmap-card-cta">{{ tx("Loading…") }}</span>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -55,7 +64,7 @@ const failed = ref(false);
 const loading = ref(false);
 const total = ref(0);
 const shown = ref(0);
-const selected = ref<{ slug: string; name: string } | null>(null);
+const selected = ref<{ slug: string; name: string; price: number | null } | null>(null);
 const card = ref<BuildingCard | null>(null);
 
 let lib: Mapbox | null = null;
@@ -147,7 +156,7 @@ const loadSoon = () => {
 watch(() => JSON.stringify(props.filters), loadSoon);
 
 async function open(point: MapPoint) {
-  selected.value = { slug: point.slug, name: nameOf(point) };
+  selected.value = { slug: point.slug, name: nameOf(point), price: point.price };
   card.value = null;
   highlight();
   const [item] = await fetchBuildingCards(api, [point.slug]).catch(() => []);
@@ -218,17 +227,16 @@ onBeforeUnmount(() => {
 .bmap :deep(.bmap-pin-dot) { width: 14px; height: 14px; padding: 0; border: 2px solid #fff; background: #f0707a; }
 .bmap :deep(.bmap-pin-dot.on) { background: #141414; }
 .bmap-card { position: absolute; left: 16px; bottom: 16px; width: 300px; max-width: calc(100% - 32px); border-radius: 14px; background: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2); overflow: hidden; z-index: 3; }
-.bmap-card-x { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); font-size: 18px; line-height: 1; cursor: pointer; z-index: 1; }
+.bmap-card-x { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); font-size: 18px; line-height: 1; cursor: pointer; z-index: 2; }
 .bmap-card-link { display: block; color: inherit; text-decoration: none; }
 .bmap-card-media { aspect-ratio: 16 / 9; background: #ece9e5; }
-.bmap-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .bmap-card-body { padding: 12px 14px 14px; }
 .bmap-card-body h3 { margin: 0 0 2px; font-size: 16px; color: #141414; }
 .bmap-card-body p { margin: 0; font-size: 13px; color: #656260; }
 .bmap-card-price { margin-top: 6px !important; }
 .bmap-card-price { color: #f0707a !important; font-weight: 700; font-size: 14px !important; }
 .bmap-card-cta { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; color: #141414; }
-.bmap-card-loading { color: #8a8682; font-size: 14px; }
+.bmap-card-sk { display: inline-block; width: 45%; line-height: 1; border-radius: 4px; background: #ece9e5; }
 @media (max-width: 768px) {
   .bmap { height: 64vh; min-height: 360px; border-radius: 12px; }
   .bmap-card { left: 10px; right: 10px; bottom: 10px; width: auto; display: block; }

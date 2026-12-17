@@ -117,10 +117,16 @@
             </button>
           </div>
           </div>
-          <!-- 城市下面的二级筛选：街区列表在该地区的 CMS 设置 filters.areaOrder 里（目前纽约、洛杉矶有）；灰色底槽里的分段切换，选中的是白色滑块（再点已选中的取消） -->
-          <div v-if="areaOptions.length" class="ls-seg" role="group" :aria-label="tx('Filter by area')">
-            <button type="button" :class="{ on: !area }" @click="area = ''">{{ tx("All areas") }}</button>
-            <button v-for="opt in areaOptions" :key="opt" type="button" :class="{ on: area === opt, split: areaSplit.includes(opt) }" @click="area = area === opt ? '' : opt">{{ opt }}</button>
+          <!-- 城市下面的二级筛选：街区列表在该地区的 CMS 设置 filters.areaOrder 里（目前纽约、洛杉矶有）；选中的是粉色滑块（再点已选中的取消）。街区多（波士顿三十个）一行放不下时，右边的按钮往下展开成多行 -->
+          <div v-if="areaOptions.length" ref="segEl" class="ls-seg" :class="{ open: segOpen }" role="group" :aria-label="tx('Filter by area')">
+            <div id="ls-areas" ref="segTrack" class="ls-seg-track" :style="segOpen ? { maxHeight: `${segHeight}px` } : undefined" @focusin="onSegFocus">
+              <button type="button" :class="{ on: !area }" @click="area = ''">{{ tx("All areas") }}</button>
+              <button v-for="opt in segOptions" :key="opt" type="button" :data-area="opt" :class="{ on: area === opt, split: areaSplit.includes(opt) && opt !== segPinned }" @click="area = area === opt ? '' : opt">{{ opt }}</button>
+            </div>
+            <button v-if="segOverflow" type="button" class="ls-seg-more" aria-controls="ls-areas" :aria-expanded="segOpen" @click="segOpen = !segOpen">
+              {{ segOpen ? tx("Show less") : tx("More areas") }}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
           </div>
           </div>
         </div>
@@ -342,6 +348,59 @@ const resetFilters = () => {
 const areaOptions = computed(() => filterAreas.value.map(item => item.name.en));
 const areaSplit = computed(() => filterAreas.value.filter(item => item.groupBreak).map(item => item.name.en));
 const area = ref("");
+
+// 街区那一行的展开与收起。能放下几个由浏览器量出来；服务端先按个数估计要不要「更多」按钮，免得挂载后跳一下
+const SEG_GUESS = 10;
+const segEl = ref<HTMLElement | null>(null);
+const segTrack = ref<HTMLElement | null>(null);
+const segOpen = ref(false);
+const segOverflow = ref(areaOptions.value.length > SEG_GUESS);
+const segHeight = ref(0);
+/** 收起时第一行放得下的街区数（按原来的顺序） */
+const segFit = ref(Infinity);
+/** 收起时选中的街区在第一行之外，就把它提到最前面，访客始终看得到自己选了什么 */
+const segPinned = computed(() => (!segOpen.value && area.value && areaOptions.value.indexOf(area.value) >= segFit.value ? area.value : ""));
+const segOptions = computed(() => (segPinned.value ? [segPinned.value, ...areaOptions.value.filter(opt => opt !== segPinned.value)] : areaOptions.value));
+function measureSeg() {
+  const track = segTrack.value;
+  const room = segEl.value?.parentElement?.clientWidth ?? 0;
+  // 手机上这一行不显示，量不到
+  if (!track || !room || !track.clientWidth) return;
+  const GAP = 2;
+  const widths = new Map([...track.querySelectorAll<HTMLElement>("button")].map(el => [el.dataset.area ?? "", el.offsetWidth + (el.dataset.area && areaSplit.value.includes(el.dataset.area) ? 12 : 0) + GAP]));
+  const all = [...widths.values()].reduce((sum, width) => sum + width, 0) - GAP;
+  segOverflow.value = all > room - 8;
+  if (!segOverflow.value) segOpen.value = false;
+  nextTick(() => {
+    let used = widths.get("") ?? 0;
+    let fit = 0;
+    for (const opt of areaOptions.value) {
+      used += widths.get(opt) ?? 0;
+      if (used - GAP > track.clientWidth) break;
+      fit++;
+    }
+    segFit.value = segOverflow.value ? fit : Infinity;
+    segHeight.value = track.scrollHeight;
+  });
+}
+// 键盘切换焦点走到收起的街区时自动展开，焦点不会落在看不见的地方
+function onSegFocus(event: FocusEvent) {
+  const track = segTrack.value;
+  if (track && !segOpen.value && (event.target as HTMLElement).offsetTop - track.offsetTop > 10) segOpen.value = true;
+}
+let segObserver: ResizeObserver | undefined;
+onMounted(() => {
+  measureSeg();
+  // 网页字体到了以后字宽会变
+  document.fonts?.ready.then(measureSeg);
+  if (segEl.value?.parentElement) {
+    segObserver = new ResizeObserver(measureSeg);
+    segObserver.observe(segEl.value.parentElement);
+  }
+});
+onBeforeUnmount(() => segObserver?.disconnect());
+watch([area, segOpen], () => nextTick(measureSeg));
+
 const priceFiltered = computed(() => priceMin.value > priceBounds.value[0] || priceMax.value < priceBounds.value[1]);
 /** 发给后端的筛选条件（不含页码）。起租价没有标价的楼盘不受价格筛选影响，卧室、卫生间是“至少”，设施每一项都要有 */
 const filterQuery = computed(() => ({

@@ -84,16 +84,9 @@
                 {{ c("quote.text") }}
               </p>
               <div class="wechat-cta">
-                <div class="wechat-qr">
-                  <img
-                    :src="img('quote.qr')"
-                    :alt="c('quote.qrAlt')"
-                    style="width: 100%; height: 100%; display: block; object-fit: contain"
-                  />
-                </div>
-                <div>
-                  <strong>{{ c("quote.wechat") }}</strong>
-                </div>
+                <!-- 二维码用全站通用的联系方式（各地区在 CMS 里可以单独设置），这一页不再单独存一份 -->
+                <strong>{{ c("quote.wechat") }}</strong>
+                <ContactQr :region="props.region" />
               </div>
             </div>
             <div class="testimonial-media">

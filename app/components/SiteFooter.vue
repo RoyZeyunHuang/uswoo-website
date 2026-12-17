@@ -71,6 +71,15 @@
       <div class="footer-legal-block">
         <div class="footer-legal-text">
           <p v-for="i in list('footer.legal')" :key="i" class="footer-legal">{{ c(`footer.legal.${i}`) }}</p>
+          <!-- 纽约州要求在网站上公示的文件，法规依据写在 app/utils/legalLinks.ts；不能隐藏 -->
+          <nav class="footer-policies footer-notices" :aria-label="tx('New York State notices')">
+            <span>{{ tx("New York State notices") }}</span>
+            <a v-for="notice in NY_NOTICES" :key="notice.url" :href="notice.url" target="_blank" rel="noopener noreferrer">{{ bi(notice.title) }}</a>
+          </nav>
+          <!-- 法律条款：链接在 app/utils/legalLinks.ts -->
+          <nav class="footer-policies" :aria-label="tx('Legal')">
+            <NuxtLink v-for="doc in LEGAL_LINKS" :key="doc.slug" :to="localePath(`/${doc.slug}`)">{{ bi(doc.title) }}</NuxtLink>
+          </nav>
         </div>
         <EqualHousingLogo class="footer-eho" />
       </div>
@@ -197,6 +206,12 @@ const qrcode = computed(() => on("footer.qrcode") && Boolean(img("footer.qrcode.
 .footer-legal-text { flex: 1; min-width: 0; }
 .pg .footer-legal-block .footer-legal { max-width: none; margin: 0; }
 .pg .footer-care + .footer-legal-block .footer-legal:first-child { padding-top: 14px; }
+.footer-policies { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-top: 14px; }
+.footer-policies a { padding: 4px 0; font-size: 13px; color: rgba(255, 255, 255, 0.82); text-decoration: none; }
+.footer-policies a:hover { color: #fc8d94; }
+/* 法规要求“醒目”：和条款链接同样的亮度，并加下划线与小标题，和上面的灰色声明区分开 */
+.footer-notices span { flex: none; width: 100%; padding-top: 4px; font-size: 13px; font-weight: 600; color: #fff; }
+.footer-notices a { text-decoration: underline; text-underline-offset: 3px; }
 .footer-eho { flex: none; width: 64px; height: auto; margin-top: 18px; color: rgba(255, 255, 255, 0.55); }
 @media (max-width: 760px) {
   .footer-care p { font-size: 13px; }

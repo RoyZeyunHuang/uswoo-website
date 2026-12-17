@@ -34,7 +34,11 @@ export default defineEventHandler(async event => {
     { path: "/careers", lastmod: data.pages.careers },
     { path: "/partners", lastmod: data.pages.partners },
     { path: "/press" },
-    { path: "/listings" }
+    { path: "/listings" },
+    { path: "/terms-of-service" },
+    { path: "/privacy-policy" },
+    { path: "/cookie-policy" },
+    { path: "/messaging-policy" }
   ];
   // 加入我们：只有本城市职位的地区页（scope=region）内容与汇总页不同，单独配置过内容的地区页也列入
   const careerScopes = await Promise.all(

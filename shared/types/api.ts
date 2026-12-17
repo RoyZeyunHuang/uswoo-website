@@ -167,6 +167,24 @@ export interface ContactEventInput {
   locale: "en" | "zh";
 }
 
+/** POST /visits 的请求体：访问记录。地址、浏览器和设备类型由后端从请求里取 */
+export interface VisitInput {
+  sourcePath: string;
+  region?: string;
+  sourceEnv: "staging" | "production";
+  locale: "en" | "zh";
+}
+
+/** POST /visit-locations 的请求体：访客允许定位后的大致位置（两位小数，约 1 公里） */
+export interface VisitLocationInput {
+  lat: number;
+  lng: number;
+  /** 匹配到的最近地区 */
+  region?: string;
+  sourceEnv: "staging" | "production";
+  locale: "en" | "zh";
+}
+
 // ---- 楼盘与其关联实体（GET /buildings、/areas、/amenities、/developers、/offices、/collections） ----
 
 /** 楼盘的一个户型：同步户型是价格、面积区间，手工户型的 room 是房号 */

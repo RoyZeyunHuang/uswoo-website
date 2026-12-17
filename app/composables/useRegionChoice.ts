@@ -43,6 +43,7 @@ export function useRegionAutoSelect(regions: Ref<{ slug: string }[]>) {
   const route = useRoute();
   const router = useRouter();
   const localePath = useLocalePath();
+  const recordLocation = useVisitLocation();
   const known = (slug: string | null): slug is string => Boolean(slug) && regions.value.some(region => region.slug === slug);
 
   /** 当前是不带地区的汇总页时，它对应的页面类型；带地区的页面、文章、详情页等返回 null */
@@ -60,8 +61,6 @@ export function useRegionAutoSelect(regions: Ref<{ slug: string }[]>) {
     write(GEO_ASKED_KEY, "1");
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        // 等定位的这段时间里访客可能已经自己选了
-        if (read(REGION_KEY)) return;
         const here: [number, number] = [position.coords.latitude, position.coords.longitude];
         let best: { slug: string; km: number } | null = null;
         for (const region of regions.value) {
@@ -70,7 +69,9 @@ export function useRegionAutoSelect(regions: Ref<{ slug: string }[]>) {
           const km = distanceKm(here, center);
           if (km <= REGION_RADIUS_KM && (!best || km < best.km)) best = { slug: region.slug, km };
         }
-        if (!best) return;
+        recordLocation(here[0], here[1], best?.slug ?? null);
+        // 等定位的这段时间里访客可能已经自己选了
+        if (!best || read(REGION_KEY)) return;
         saveRegion(best.slug);
         go(best.slug);
       },
