@@ -6,6 +6,8 @@ export interface ApiOptions {
   body?: Record<string, unknown>;
   headers?: Record<string, string>;
   timeout?: number;
+  /** 页面关掉后请求也继续发完，只用于不等结果的记录 */
+  keepalive?: boolean;
 }
 
 interface Envelope<T> {

@@ -11,6 +11,7 @@ export default {
   "Filter by city": "按城市筛选",
   "Filter by area": "按区域筛选",
   "All areas": "全部区域",
+  "More areas": "更多区域",
   "Area": "区域",
   Filters: "筛选",
   City: "城市",

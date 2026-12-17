@@ -19,6 +19,13 @@
 .pg.pg-services .testimonial-media .image-slot { position: absolute; inset: 0; }
 .pg.pg-services .testimonial-media .image-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+/* 引言卡片下方的联系二维码（<ContactQr />，微信和 WhatsApp 各一个）：标题在上，二维码并排在下 */
+.pg.pg-services .wechat-cta { flex-direction: column; align-items: flex-start; gap: 16px; }
+.pg.pg-services .wechat-cta .cqr { gap: 18px; }
+.pg.pg-services .wechat-cta .cqr img,
+.pg.pg-services .wechat-cta .cqr-ph { width: 110px; height: 110px; padding: 4px; box-sizing: border-box; border: 1px solid var(--line); background: #fff; object-fit: contain; }
+.pg.pg-services .wechat-cta .cqr .cqr-label { margin: 0; font-size: 0.8rem; color: var(--ink-soft); }
+
 /* ---- 流程四步（Find & Lease → Prepare & Set Up → Move In & Settle → Renew or Relocate）----
    一排四张等高的大图卡，左上角是大号步骤编号，标题压在图下方的暗色渐变上；中间两步是 USWOO 独有的服务，卡片更宽、带粉色标签并显示说明，两边两张窄卡只显示标题。只在 ≥861px 生效，窄屏保持原样 */
 .pg.pg-services .process-no,

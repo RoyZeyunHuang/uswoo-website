@@ -192,7 +192,7 @@
 
           <div id="bd-overview" class="ld-overview bd-section">
             <h2>{{ c("detail.overview") }}</h2>
-            <dl>
+            <dl :style="overviewGrid">
               <div v-for="row in overview" :key="row.key">
                 <dt>{{ row.label }}</dt>
                 <dd>{{ row.value }}</dd>
@@ -612,6 +612,17 @@ const overview = computed(() =>
     { key: "partnership", label: c("building.facts.partnership"), value: tag.value }
   ].filter(row => row.value)
 );
+
+/**
+ * 概览的列数：项数随楼盘资料多少变化，尽量排成整行（六项排 3 × 2，八项排 4 × 2）；
+ * 凑不齐时最后一项占满这一行剩下的格子，面板里不留缺了边线的空格。
+ */
+const overviewGrid = computed(() => {
+  const count = overview.value.length;
+  const columns = count <= 4 ? Math.max(count, 1) : count <= 6 || count === 9 ? 3 : 4;
+  const lastSpan = (cols: number) => ((cols - (count % cols)) % cols) + 1;
+  return { "--ov-wide": columns, "--ov-wide-last": lastSpan(columns), "--ov-mid-last": lastSpan(2) };
+});
 
 // 楼盘的价格、户型等目前还是占位资料，先不让搜索引擎收录
 usePageSeo(() => ({

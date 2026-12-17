@@ -16,6 +16,9 @@ const { epoch } = useCmsEdit();
 // 用路径而不是完整网址：只改 ?page= 这类参数（房源页翻页）时不重新挂载整个页面
 const pageKey = (route: { path: string }) => `${route.path}#${epoch.value}`;
 
+// 访问记录（市场分析用），要在第一个 await 之前调用
+useVisitLog();
+
 // 站点名称、favicon、默认分享图来自 CMS「新官网页面 → 全站通用」的全站默认版本（不随地区变化）；
 // 这里先取好，usePageSeo 直接读这份数据。导航、页脚在地区页上另取该地区的版本
 const { img: siteImage } = await useSite({ global: true });

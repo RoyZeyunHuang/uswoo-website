@@ -532,15 +532,15 @@
     gap: 6px;
     min-width: 0;
     padding: 20px 24px;
+    /* 每格只画上、左两条线，再往左上挪一像素：最外一圈的线被面板裁掉，里面的线不管几行几列都是完整的 */
+    margin: -1px 0 0 -1px;
     border: 0;
     border-top: 1px solid var(--line);
     border-left: 1px solid var(--line);
     border-radius: 0;
     background: none;
   }
-  /* 第一行不要上边线，每行第一项不要左边线（按列数算） */
-  .pg.pg-building.pg-listing-detail .ld-overview dl > div:nth-child(-n + 2) { border-top: 0; }
-  .pg.pg-building.pg-listing-detail .ld-overview dl > div:nth-child(2n + 1) { border-left: 0; }
+  .pg.pg-building.pg-listing-detail .ld-overview dl > div:last-child { grid-column-end: span var(--ov-mid-last, 1); }
   .pg.pg-building.pg-listing-detail .ld-overview dt {
     font-size: 0.72rem;
     font-weight: 600;
@@ -560,11 +560,8 @@
   }
 }
 @media (min-width: 1000px) {
-  .pg.pg-building.pg-listing-detail .ld-overview dl { --ov-cols: 4; }
-  .pg.pg-building.pg-listing-detail .ld-overview dl > div:nth-child(-n + 4) { border-top: 0; }
-  .pg.pg-building.pg-listing-detail .ld-overview dl > div:nth-child(2n + 1) { border-left: 1px solid var(--line); }
-  .pg.pg-building.pg-listing-detail .ld-overview dl > div:nth-child(4n + 1) { border-left: 0; }
-  .pg.pg-building.pg-listing-detail .ld-overview dl > div:nth-child(n + 5) { border-top: 1px solid var(--line); }
+  .pg.pg-building.pg-listing-detail .ld-overview dl { --ov-cols: var(--ov-wide, 4); }
+  .pg.pg-building.pg-listing-detail .ld-overview dl > div:last-child { grid-column-end: span var(--ov-wide-last, 1); }
 }
 
 /* 概览里的楼盘介绍：和上面的要点卡片隔开一段，小标题比分区标题小一号 */
@@ -1249,24 +1246,34 @@
 .pg.pg-listing-detail .bd-about-row .ld-desc h2 { margin: 0 0 14px; font-size: 20px; }
 .pg.pg-listing-detail .bd-about-row .ld-desc p { margin: 0; }
 
-/* ---- 城市下面的二级筛选（街区）：分段切换，白底细边框 + 粉色滑块；窄屏横向滑动 ---- */
+/* ---- 城市下面的二级筛选（街区）：分段切换，白底细边框 + 粉色滑块。
+   平时只占一行，放不下的整个收起来（折到下一行后被裁掉，不会切掉半个字），右边的按钮往下展开成多行平铺 ---- */
 .pg.pg-listings .ls-seg {
   display: flex;
+  align-items: flex-start;
   width: max-content;
   max-width: 100%;
   margin-top: 28px;
   padding: 4px;
-  gap: 2px;
-  border-radius: 999px;
+  border-radius: 24px;
   background: #fff;
   box-shadow: inset 0 0 0 1px rgba(15, 15, 15, 0.14);
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-.pg.pg-listings .ls-seg::-webkit-scrollbar { display: none; }
+.pg.pg-listings .ls-seg-track {
+  --seg-row: 38px;
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 2px;
+  min-width: 0;
+  max-height: var(--seg-row);
+  overflow: hidden;
+  transition: max-height 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
 .pg.pg-listings .ls-seg button {
   flex: none;
-  padding: 8px 18px;
+  height: 38px;
+  padding: 0 18px;
   border: 0;
   border-radius: 999px;
   background: none;
@@ -1286,6 +1293,23 @@
 }
 /* 纽约和新泽西之间留一点间隔 */
 .pg.pg-listings .ls-seg button.split { margin-left: 12px; }
+.pg.pg-listings .ls-seg .ls-seg-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  padding: 0 16px;
+  background: #f4f2ef;
+  color: var(--ink);
+  font-weight: 600;
+}
+.pg.pg-listings .ls-seg .ls-seg-more:hover { background: #eae7e2; }
+.pg.pg-listings .ls-seg-more svg { width: 16px; height: 16px; transition: transform 0.3s ease; }
+.pg.pg-listings .ls-seg.open .ls-seg-more svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .pg.pg-listings .ls-seg-track,
+  .pg.pg-listings .ls-seg-more svg { transition: none; }
+}
 
 /* 手机：街区筛选收进「Cities & filters」面板，页面上不再单独显示这一条（桌面不受影响） */
 @media (max-width: 600px) {
