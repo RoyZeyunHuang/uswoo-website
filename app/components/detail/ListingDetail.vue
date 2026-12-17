@@ -64,22 +64,29 @@
             </dl>
           </div>
 
-          <!-- 介绍（左）+ 联系方式（右），与楼盘页一致；联系方式在 CMS「全站通用」的 contact 里 -->
-          <div class="bd-about-row">
+          <!-- 介绍；联系方式在 CMS「全站通用」的 contact 里，卡片与楼盘页一致 -->
+          <div class="bd-about-row bd-about-solo">
             <div v-if="description" class="ld-desc">
               <h2>{{ c("detail.aboutTitle") }}</h2>
               <!-- 纯文字输出，换行靠样式保留 -->
               <p>{{ description }}</p>
             </div>
-            <aside class="bd-contact-side">
-              <h3>{{ c("building.contact") }}</h3>
-              <ContactQr :region="listing.region" />
+          </div>
+          <aside class="bd-contact-top">
+            <div class="bd-ct-info">
               <h3>{{ c("building.tour") }}</h3>
               <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value" @click="trackContact('tel', subject, listing.region)">{{ contact.phone.value }}</a></p>
               <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value" @click="trackContact('email', subject, listing.region)">{{ contact.email.value }}</a></p>
-              <button type="button" class="btn btn-pink bd-lead-btn" @click="leadOpen = true">{{ tx("Leave your details") }}</button>
-            </aside>
-          </div>
+            </div>
+            <div class="bd-ct-qr">
+              <ContactQr :region="listing.region" />
+            </div>
+            <div class="bd-ct-actions">
+              <button type="button" class="btn bd-ct-pink" @click="leadOpen = true">{{ c("building.tour") }}</button>
+              <button type="button" class="btn bd-ct-pink" @click="leadOpen = true">{{ c("building.contact") }}</button>
+            </div>
+          </aside>
+
           <LeadDialog v-model="leadOpen" source="listing" :title="tx('Leave your details')" :region="listing.region" :subject="subject" />
 
           <p class="ls-note">{{ c("disclaimer") }}</p>

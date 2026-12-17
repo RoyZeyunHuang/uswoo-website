@@ -64,7 +64,7 @@
             </div>
           </div>
 
-          <!-- 联系方式放在户型与价格上面：二维码、电话、邮箱直接展示，电脑版横排 -->
+          <!-- 联系方式放在户型与价格上面：电话、邮箱、二维码和两个按钮 -->
           <aside class="bd-contact-top">
             <div class="bd-ct-info">
               <h3>{{ c("building.tour") }}</h3>
@@ -75,8 +75,8 @@
               <ContactQr :region="building.region" />
             </div>
             <div class="bd-ct-actions">
-              <button type="button" class="btn bd-ct-solid" @click="panel = 'call'">{{ c("building.tour") }}</button>
-              <button type="button" class="btn bd-ct-ghost" @click="openQr">{{ c("building.contact") }}</button>
+              <button type="button" class="btn bd-ct-pink" @click="panel = 'call'">{{ c("building.tour") }}</button>
+              <button type="button" class="btn bd-ct-pink" @click="openQr">{{ c("building.contact") }}</button>
               <button type="button" class="bd-ct-link" @click="leadOpen = true">{{ tx("Leave your details") }}</button>
             </div>
           </aside>
@@ -216,7 +216,7 @@
               </div>
             </dl>
 
-            <!-- 楼盘介绍（左）+ 联系方式（右）：二维码、电话、邮箱直接展示（试排版） -->
+            <!-- 楼盘介绍 -->
             <div v-if="paragraphs.length" class="bd-about-row bd-about-solo">
               <div v-if="paragraphs.length" class="bd-about">
                 <h3>{{ c("building.descriptionTitle") }}</h3>
