@@ -438,7 +438,8 @@ export function createGuideMap(options: GuideMapOptions): GuideMapHandle {
       window.addEventListener("scroll", positionTip, { passive: true });
       window.addEventListener("resize", positionTip);
     }
-    tipEl.innerHTML = html;
+    tipEl.innerHTML = progressiveHtml(html, 640);
+    settleHtmlImages(tipEl);
     tipAnchor = { lngLat, gap: gap || 12 };
     positionTip();
     tipEl.classList.add("on");

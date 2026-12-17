@@ -492,7 +492,10 @@
 }
 .pg-careers .rv-rise { transform: translateY(22px); }
 .pg-careers .rv-lift { transform: translateY(36px) scale(0.97); }
-.pg-careers .rv-wipe { opacity: 1; clip-path: inset(0 100% 0 0); }
+/* 裁切放在里面的图片框上：加在被观察的元素自己身上时，它会被算成完全看不见，永远等不到 .in，照片就一直不出现 */
+.pg-careers .rv-wipe { opacity: 1; }
+.pg-careers .rv-wipe .image-slot { clip-path: inset(0 100% 0 0); transition: clip-path 1.1s cubic-bezier(0.77, 0, 0.18, 1); }
+.pg-careers .rv-wipe.in .image-slot { clip-path: inset(0); }
 .pg-careers .rv.in {
   opacity: 1;
   transform: none;

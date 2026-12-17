@@ -20,7 +20,7 @@
             </div>
           </div>
           <div class="split-hero-media">
-            <SlotImage :src="img('hero.image')" :alt="c('hero.imageAlt')" eager />
+            <SlotImage :src="img('hero.image')" :max-width="2400" sizes="100vw" :alt="c('hero.imageAlt')" eager />
           </div>
         </div>
       </section>
@@ -65,7 +65,7 @@
 
           <div class="essentials-grid-dark" data-io>
             <div v-for="index in list('beyond.cards')" :key="index" class="essential-card-dark" :style="{ '--i': essentialDelays[index] ?? 0 }">
-              <div class="essential-icon-upload"><SlotImage :src="img(`beyond.cards.${index}.icon`)" alt="" /></div>
+              <div class="essential-icon-upload"><SlotImage :src="img(`beyond.cards.${index}.icon`)" plain :max-width="160" alt="" /></div>
               <h3>{{ c(`beyond.cards.${index}.title`) }}</h3>
               <p>
                 {{ essentialText(index).body }}<span v-if="essentialText(index).stop" class="zh-stop">{{ essentialText(index).stop }}</span>

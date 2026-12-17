@@ -1,7 +1,7 @@
 <template>
   <NuxtLink class="ls-card" :class="{ 'is-leased': leased }" :data-city="listing.region" :to="localePath(`/listings/${listing.id}`)">
     <div class="ls-media">
-      <img :src="listing.cover?.url || ''" :alt="bi(listing.cover?.alt) || bi(listing.title)" loading="lazy" />
+      <ProgressiveImage :src="listing.cover?.url" :max-width="960" :alt="bi(listing.cover?.alt) || bi(listing.title)" loading="lazy" />
       <span v-if="listing.tag" class="ls-tag">{{ tx(listing.tag) }}</span>
       <span v-if="leased" class="ls-leased">{{ tx("Leased") }}</span>
     </div>

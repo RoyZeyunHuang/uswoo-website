@@ -333,3 +333,32 @@ button { touch-action: manipulation; }
   padding-top: 0;
   padding-bottom: 0;
 }
+
+/* 图片「加载动画 → 低清图 → 高清图」的底图（ProgressiveImage，写法见 app/utils/imageThumb.ts）。
+   背景第一层是低清图，第二层是扫光；扫光晚 0.25 秒才开始，很快就能出来的图不会闪一下。
+   aspect-ratio 只对没有固定高度的图起作用：加载前先占住大致的位置，加载后按图片自己的比例。 */
+.pimg:not([width]) { aspect-ratio: auto 3 / 2; }
+.pimg {
+  animation: pimg-sweep 1.3s ease-in-out 0.25s infinite;
+}
+
+/* 低清图放大后有马赛克，柔化一下；高清图到了由虚变实。页面样式里有的图自带滤镜，所以要 !important */
+img.pimg { filter: blur(8px) !important; }
+img.pimg-in { animation: pimg-in 0.3s ease-out; }
+@keyframes pimg-in { from { filter: blur(8px); } }
+
+.pimg-empty {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes pimg-sweep {
+  from { background-position: var(--pimg-pos, 50% 50%), 140% 0; }
+  to { background-position: var(--pimg-pos, 50% 50%), -40% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pimg,
+  img.pimg-in { animation: none; }
+}

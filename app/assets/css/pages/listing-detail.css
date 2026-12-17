@@ -259,7 +259,11 @@
   background: rgba(15, 15, 15, 0.92);
 }
 
+/* 宽度按图片比例算好（--vw 原图宽、--vr 宽高比，由页面给出），低清图显示时就是最终的大小 */
 .ld-viewer > img {
+  width: min(var(--vw, 100%), 100%, calc((100dvh - 112px) * var(--vr, 1.5)));
+  height: auto;
+  aspect-ratio: var(--vr, auto);
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
@@ -376,6 +380,7 @@
     padding: 18px 4px;
   }
 
+  .pg-listing-detail .ld-viewer,
   .ld-viewer {
     padding: 56px 12px;
   }

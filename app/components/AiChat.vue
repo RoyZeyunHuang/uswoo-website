@@ -43,7 +43,7 @@
             <ul class="ai-rail">
               <li v-for="card in cardsFor(m.slugs)" :key="card.slug">
                 <NuxtLink class="ai-card" :to="card.to">
-                  <span class="ai-card-img"><img v-if="card.image" :src="card.image" :alt="card.name" loading="lazy" decoding="async" /></span>
+                  <span class="ai-card-img"><ProgressiveImage v-if="card.image" :src="card.image" :max-width="640" :alt="card.name" loading="lazy" /></span>
                   <span class="ai-card-body">
                     <strong v-if="card.price">${{ money(card.price) }}+</strong>
                     <span class="ai-card-name">{{ card.name }}</span>

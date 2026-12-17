@@ -75,6 +75,7 @@ on("help")                    // 区块是否展示（CMS 里 help.show 不为 f
 - **页面切换**：数据包按页面单独加载，页面之间导航以下的内容淡入淡出，导航本身不动（`nuxt.config.ts` 的 `pageTransition`，样式在 `base.css`），等待时顶部有进度条。只换语言或地区（同一类页面）时不淡入淡出、不回到顶部，新内容到了直接换上（`app/plugins/page-switch.ts`）。导航下划线、联系页城市这类选中项用 `useSlideMark()` 从旧位置滑到新位置；新增这类选中样式时照此处理。页面根元素的第一个子元素是 `<SiteHeader>`。每个页面组件只能有一个根元素，否则过渡失效。链接在鼠标移上去或手指按下时才预取。只改 `?page=` 这类参数不会重新挂载页面，页面要自己监听参数变化。
 - **路由**：英文无前缀，中文在 `/zh`。分地区的页面在 `app/pages/[region]/`（地区首页是 `/{region}`），与不带地区的页面共用 `app/components/views/` 里的同一个组件。地区列表来自 `useRegions()`，不要在代码里写死地区。
 - **样式**：`app/assets/css/pages/<页面>.css` 由设计稿生成（`pnpm extract`），不要手改；补充样式写在同名的 `.extra.css`。所有选择器限定在 `.pg-<页面>` 之下。
+- **图片**：内容图片一律用 `<ProgressiveImage :src :max-width>`，按图片框裁切铺满的用 `<SlotImage>`（内部就是它），出现顺序是加载动画 → 低清图 → 高清图，取的是缩略图而不是原图；`max-width` 填页面上最大显示宽度的两倍。直接输出的 HTML（文章正文、地图卡片）用 `progressiveHtml()` 加 `settleHtmlImages()`。logo、图标、二维码继续用普通 `<img>`。
 - **SEO**：每个页面调用一次 `usePageSeo()`，标题、描述、关键词取自该页面在 CMS 里的 `seo` 字段。
 - **服务端渲染**：内容必须在服务端输出；`window`、`document` 只在 `onMounted` 里用。页面输出不能包含访客相关的内容（整页会被缓存）。
 - **注释**用简体中文，说明"为什么"。

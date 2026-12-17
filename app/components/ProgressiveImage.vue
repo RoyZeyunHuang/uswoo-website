@@ -1,48 +1,73 @@
 <template>
-  <div class="pimg" :class="{ busy: src ? !lowReady && !fullReady && !failed : loading }">
-    <!-- 低清图只有几 KB，先模糊地垫在下面；高清图到了再淡入盖住 -->
-    <img v-if="src && low !== src" v-show="lowReady" :key="`low-${src}`" class="pimg-low" :src="low" alt="" aria-hidden="true" :style="position" @load="lowReady = true" />
-    <img v-if="src && !failed" :key="`full-${src}`" class="pimg-full" :class="{ in: fullReady }" :src="full" :alt="alt" :style="position" @load="fullReady = true" @error="onError" />
-  </div>
+  <img
+    v-if="src"
+    :key="src"
+    ref="image"
+    :class="settled ? 'pimg-in' : 'pimg'"
+    :src="useOriginal ? src : thumbUrl(src, maxWidth)"
+    :srcset="srcset"
+    :sizes="srcset ? sizes : undefined"
+    :alt="alt"
+    :style="style"
+    decoding="async"
+    :onload="SHARPEN"
+    data-allow-mismatch="class"
+    @load="onLoad"
+    @error="onError"
+  />
+  <!-- 地址还没拿到（接口还在取）：先放一块带加载动画的底 -->
+  <span v-else class="pimg pimg-empty" :style="placeholderStyle('')" aria-hidden="true" />
 </template>
 
 <script setup lang="ts">
 /**
- * 分三步出现的图片：加载动画 → 模糊的低清图 → 高清图。铺满容器，容器自己定宽高。
- * 给浏览器里才出现的图片用（例如地图上点开的卡片）；服务端输出的图片用普通 <img>，否则要等脚本运行才显示。
- * src 还没拿到（接口还在取）时传 loading，先显示加载动画。
+ * 全站内容图片都用它：加载动画 → 低清图 → 高清图。宽高、裁切由所在页面的样式决定，和普通 <img> 完全一样。
+ *
+ * 低清图和加载动画画在 <img> 自己的背景上，所以服务端输出的页面不等脚本运行就能按这个顺序显示，也不多套一层元素。
+ * 高清图到了由虚变实，这一步用原生 onload 换类名，同样不等脚本（所以接管时类名可能已经变了，data-allow-mismatch 说明这是正常的）。
+ * 加载动画延迟一点才出现（见 base.css 的 .pimg），一下就能出来的小图不会闪。
+ * logo、图标、二维码这类小图或透明图继续用普通 <img>。
  */
-const props = defineProps<{ src?: string | null; alt?: string; loading?: boolean; /** 高清图的宽度（像素，按两倍屏算） */ width: number; /** 裁切位置 object-position */ objectPosition?: string }>();
+const props = withDefaults(defineProps<{
+  src?: string | null;
+  alt?: string;
+  /** 高清图最宽取多少像素：按页面上最大的显示宽度乘 2（两倍屏） */
+  maxWidth: number;
+  /** 最宽超过 960 的图按屏幕大小分档下载，这里写它在页面上占多宽（同 <img sizes>） */
+  sizes?: string;
+  /** 图片不裁切、完整显示时传 contain */
+  fit?: "cover" | "contain";
+  /** 裁切位置 object-position */
+  objectPosition?: string | null;
+}>(), { src: undefined, alt: "", sizes: "100vw", fit: "cover", objectPosition: undefined });
 
-const lowReady = ref(false);
-const fullReady = ref(false);
-const failed = ref(false);
+const image = ref<HTMLImageElement | null>(null);
+const settled = ref(false);
 // 缩略图取不到时改用原图
 const useOriginal = ref(false);
-const low = computed(() => thumbUrl(props.src ?? "", 48, 50));
-const full = computed(() => (useOriginal.value ? (props.src ?? "") : thumbUrl(props.src ?? "", props.width)));
-const position = computed(() => (props.objectPosition ? { objectPosition: props.objectPosition } : undefined));
+const srcset = computed(() => (props.src && !useOriginal.value ? thumbSrcset(props.src, props.maxWidth) : undefined));
+const style = computed(() => ({
+  ...(props.objectPosition ? { objectPosition: props.objectPosition } : {}),
+  ...(settled.value ? {} : placeholderStyle(props.src ?? "", props.fit, props.objectPosition || undefined))
+}));
 
-watch(() => props.src, () => {
-  lowReady.value = fullReady.value = failed.value = useOriginal.value = false;
-});
+async function onLoad() {
+  const src = props.src;
+  if (image.value) await whenPainted(image.value);
+  // 等待解码期间可能已经换成另一张图
+  if (src === props.src) settled.value = true;
+}
 function onError() {
-  if (!useOriginal.value && full.value !== props.src) useOriginal.value = true;
-  else failed.value = true;
+  if (!useOriginal.value && props.src && thumbUrl(props.src, props.maxWidth) !== props.src) useOriginal.value = true;
+  else settled.value = true;
 }
+/** 服务端输出的图片可能在脚本接管之前就加载完（或失败）了，那时不会再有 load / error 事件 */
+function check() {
+  const img = image.value;
+  if (img?.complete) img.naturalWidth ? void onLoad() : onError();
+}
+onMounted(check);
+watch(() => props.src, () => {
+  settled.value = useOriginal.value = false;
+}, { flush: "pre" });
 </script>
-
-<style scoped>
-.pimg { position: relative; width: 100%; height: 100%; overflow: hidden; background: #ece9e5; }
-.pimg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-/* 放大一点，模糊后的边缘不会露出底色 */
-.pimg-low { filter: blur(10px); transform: scale(1.1); }
-.pimg-full { opacity: 0; transition: opacity 0.35s ease; }
-.pimg-full.in { opacity: 1; }
-.pimg.busy::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%); transform: translateX(-100%); animation: pimg-sweep 1.2s ease-in-out infinite; }
-@keyframes pimg-sweep { to { transform: translateX(100%); } }
-@media (prefers-reduced-motion: reduce) {
-  .pimg.busy::after { animation: none; transform: none; opacity: 0.5; }
-  .pimg-full { transition: none; }
-}
-</style>

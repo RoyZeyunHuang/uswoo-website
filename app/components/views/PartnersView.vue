@@ -58,7 +58,7 @@
       <section v-if="on('hero')" id="heroSection" class="partners-hero">
         <div class="partners-hero-photo">
           <div class="partners-hero-bg" aria-hidden="true">
-            <SlotImage :src="img('hero.image')" alt="" />
+            <SlotImage :src="img('hero.image')" :max-width="2400" sizes="100vw" alt="" />
           </div>
           <div class="partners-hero-scrim" aria-hidden="true" />
 
@@ -110,7 +110,7 @@
           <div class="bento perf-bento">
             <div v-for="index in list('performance.cards')" :key="index" :class="['bento-card', `bento-${perfLayout(index)}`]">
               <template v-if="perfLayout(index) === 'a'">
-                <div class="photo"><img :src="img(`performance.cards.${index}.image`)" alt="" loading="lazy" /></div>
+                <div class="photo"><ProgressiveImage :src="img(`performance.cards.${index}.image`)" :max-width="1200" sizes="(max-width: 860px) 100vw, 50vw" loading="lazy" /></div>
                 <div>
                   <div class="num" :data-num="index">{{ shown[index] }}</div>
                   <span class="pill">{{ c(`performance.cards.${index}.label`) }}</span>
@@ -118,7 +118,7 @@
                 </div>
               </template>
               <template v-else-if="perfLayout(index) === 'b'">
-                <img :src="img(`performance.cards.${index}.image`)" alt="" loading="lazy" />
+                <ProgressiveImage :src="img(`performance.cards.${index}.image`)" :max-width="1200" sizes="(max-width: 860px) 100vw, 50vw" loading="lazy" />
                 <div class="inner">
                   <div class="num" :data-num="index">{{ shown[index] }}</div>
                   <span class="pill">{{ c(`performance.cards.${index}.label`) }}</span>
@@ -137,7 +137,7 @@
                   <span class="pill">{{ c(`performance.cards.${index}.label`) }}</span>
                   <p class="desc">{{ c(`performance.cards.${index}.desc`) }}</p>
                 </div>
-                <div class="photo"><img :src="img(`performance.cards.${index}.image`)" alt="" loading="lazy" /></div>
+                <div class="photo"><ProgressiveImage :src="img(`performance.cards.${index}.image`)" :max-width="1200" sizes="(max-width: 860px) 100vw, 50vw" loading="lazy" /></div>
               </template>
             </div>
           </div>

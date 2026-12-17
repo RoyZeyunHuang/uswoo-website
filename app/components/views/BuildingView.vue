@@ -19,7 +19,7 @@
           <!-- 相册：一张大图加最多四张小图，点任意一张打开全屏查看（版式与房源详情页一致） -->
           <div v-if="photos.length" class="ld-mosaic" :class="{ single: photos.length === 1 }" :data-count="Math.min(photos.length, 5)" role="group" :aria-label="name">
             <button v-for="(photo, index) in shown" :key="photo" type="button" class="ld-tile" :class="{ main: index === 0 }" :aria-label="tx('Show photo {n}').replace('{n}', String(index + 1))" @click="openViewer(index)">
-              <img :src="photo" :alt="`${name} ${index + 1}`" :loading="index === 0 ? 'eager' : 'lazy'" decoding="async" />
+              <ProgressiveImage :src="photo" :max-width="index === 0 ? 1600 : 960" sizes="(max-width: 860px) 100vw, 50vw" :alt="`${name} ${index + 1}`" :loading="index === 0 ? 'eager' : 'lazy'" />
               <span v-if="index === 0 && tag" class="ls-tag">{{ tag }}</span>
               <!-- 手机上只显示一张大图，用这个按钮提示可以点开看全部照片（桌面上隐藏） -->
               <span v-if="index === 0 && photos.length > 1" class="bd-photos-btn">
@@ -34,7 +34,7 @@
           <div v-if="photos.length" class="bd-swipe-wrap">
             <div class="bd-swipe" role="group" :aria-label="name" @scroll.passive="onSwipe">
               <button v-for="(photo, index) in photos" :key="photo" type="button" class="bd-swipe-slide" :aria-label="tx('Show photo {n}').replace('{n}', String(index + 1))" @click="openViewer(index)">
-                <img :src="photo" :alt="`${name} ${index + 1}`" :loading="index === 0 ? 'eager' : 'lazy'" decoding="async" draggable="false" />
+                <ProgressiveImage :src="photo" :max-width="1600" :alt="`${name} ${index + 1}`" :loading="index === 0 ? 'eager' : 'lazy'" draggable="false" />
               </button>
             </div>
             <span v-if="tag" class="ls-tag">{{ tag }}</span>
@@ -173,7 +173,7 @@
             <div class="bd-pop-card bd-plan-card" role="dialog" aria-modal="true">
               <button type="button" class="bd-pop-x" :aria-label="tx('Close')" @click="plan_ = null">×</button>
               <h3>{{ bi(plan_.type) }}<template v-if="plan_.room"> · {{ tx("Room") }} {{ plan_.room }}</template></h3>
-              <img v-if="plan_.image?.url" class="bd-plan-img" :src="plan_.image.url" :alt="bi(plan_.type)" />
+              <ProgressiveImage v-if="plan_.image?.url" class="bd-plan-img" :src="plan_.image.url" :max-width="1600" fit="contain" :width="plan_.image.width || undefined" :height="plan_.image.height || undefined" :alt="bi(plan_.type)" />
               <div v-else class="bd-plan-img" aria-hidden="true">{{ tx("Floor plan coming soon") }}</div>
               <p class="bd-plan-meta"><template v-if="rangeText(plan_.sqftMin, plan_.sqftMax)">{{ rangeText(plan_.sqftMin, plan_.sqftMax) }} {{ tx("sq.ft.") }}</template><template v-if="rangeText(plan_.sqftMin, plan_.sqftMax) && rangeText(plan_.priceMin, plan_.priceMax)"> · </template><template v-if="rangeText(plan_.priceMin, plan_.priceMax)">{{ rangeText(plan_.priceMin, plan_.priceMax, "$") }}{{ c("detail.perMonth") }}</template></p>
             </div>
@@ -184,7 +184,7 @@
             <div class="bd-pop-card bd-plan-card" role="dialog" aria-modal="true">
               <button type="button" class="bd-pop-x" :aria-label="tx('Close')" @click="unit_ = null">×</button>
               <h3>{{ tx("Apt") }} {{ unit_.unit }} · {{ bi(unit_.type) }}</h3>
-              <img v-if="unit_.image?.url" class="bd-plan-img" :src="unit_.image.url" :alt="`${tx('Apt')} ${unit_.unit}`" />
+              <ProgressiveImage v-if="unit_.image?.url" class="bd-plan-img" :src="unit_.image.url" :max-width="1600" fit="contain" :width="unit_.image.width || undefined" :height="unit_.image.height || undefined" :alt="`${tx('Apt')} ${unit_.unit}`" />
               <div v-else class="bd-plan-img" aria-hidden="true">{{ tx("Floor plan coming soon") }}</div>
               <p class="bd-plan-meta"><template v-if="unit_.sqft">{{ unit_.sqft.toLocaleString("en-US") }} {{ tx("sq.ft.") }}</template><template v-if="unit_.sqft && unit_.price"> · </template><template v-if="unit_.price">${{ unit_.price.toLocaleString("en-US") }}{{ c("detail.perMonth") }}</template></p>
             </div>
@@ -251,7 +251,7 @@
             <div class="ls-dev-grid">
               <NuxtLink v-for="item in others" :key="item.slug" class="ls-dev-card" :to="localePath(`/listings/building/${item.slug}`)">
                 <div class="ls-dev-media">
-                  <img v-if="cover(item)" :src="cover(item)" :alt="text(item, 'name')" :style="item.position ? { objectPosition: item.position } : undefined" loading="lazy" />
+                  <ProgressiveImage v-if="cover(item)" :src="cover(item)" :alt="text(item, 'name')" :max-width="960" :object-position="item.position" loading="lazy" />
                   <span v-if="text(item, 'tag')" class="ls-tag">{{ text(item, "tag") }}</span>
                 </div>
                 <div class="ls-dev-body">
@@ -272,7 +272,7 @@
     <div v-if="viewer !== null" class="ld-viewer" role="dialog" aria-modal="true" :aria-label="name" @click.self="closeViewer">
       <button type="button" class="ld-viewer-close" :aria-label="tx('Close')" @click="closeViewer">×</button>
       <button v-if="photos.length > 1" type="button" class="ld-arrow prev" :aria-label="tx('Previous photo')" @click="step(-1)">‹</button>
-      <img :src="photos[viewer]" :alt="name" />
+      <ProgressiveImage :src="photos[viewer]" :max-width="2400" fit="contain" :alt="name" :style="viewerSize(viewerMedia)" />
       <button v-if="photos.length > 1" type="button" class="ld-arrow next" :aria-label="tx('Next photo')" @click="step(1)">›</button>
       <span class="ld-count" aria-live="polite">{{ viewer + 1 }} / {{ photos.length }}</span>
     </div>
@@ -356,6 +356,11 @@ function onSwipe(event: Event) {
 }
 const openViewer = (index: number) => (viewer.value = index);
 const closeViewer = () => (viewer.value = null);
+/** 全屏查看的这张图的原始尺寸，用来在加载前就占好位置 */
+const viewerMedia = computed(() => {
+  const url = viewer.value === null ? "" : photos.value[viewer.value]?.split("#")[0];
+  return [props.building.cover, ...props.building.gallery].find(media => media?.url === url);
+});
 function step(delta: number) {
   const count = photos.value.length;
   if (count > 1 && viewer.value !== null) viewer.value = (viewer.value + delta + count) % count;
