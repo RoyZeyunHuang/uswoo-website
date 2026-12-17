@@ -10,14 +10,15 @@
           <!-- 相册：一张大图加最多四张小图，点任意一张打开全屏查看 -->
           <div class="ld-mosaic" :class="{ single: photos.length === 1 }" :data-count="Math.min(photos.length, 5)" role="group" :aria-label="c('detail.photos')">
             <button v-for="(photo, index) in shown" :key="photo.url" type="button" class="ld-tile" :class="{ main: index === 0 }" :aria-label="tx('Show photo {n}').replace('{n}', String(index + 1))" @click="openViewer(index)">
-              <img
+              <ProgressiveImage
                 :src="photo.url"
+                :max-width="index === 0 ? 1600 : 960"
+                sizes="(max-width: 860px) 100vw, 50vw"
                 :alt="bi(photo.alt) || `${title} ${index + 1}`"
                 :width="photo.width || undefined"
                 :height="photo.height || undefined"
                 :loading="index === 0 ? 'eager' : 'lazy'"
                 :fetchpriority="index === 0 ? 'high' : undefined"
-                decoding="async"
               />
               <span v-if="index === 0 && listing.tag" class="ls-tag">{{ tx(listing.tag) }}</span>
               <span v-if="index === 0 && leased" class="ld-leased">{{ tx("Leased") }}</span>
@@ -90,7 +91,7 @@
     <div v-if="viewer !== null" class="ld-viewer" role="dialog" aria-modal="true" :aria-label="c('detail.photos')" @click.self="closeViewer">
       <button type="button" class="ld-viewer-close" :aria-label="tx('Close')" @click="closeViewer">×</button>
       <button v-if="photos.length > 1" type="button" class="ld-arrow prev" :aria-label="tx('Previous photo')" @click="step(-1)">‹</button>
-      <img :src="photos[viewer]?.url" :alt="bi(photos[viewer]?.alt) || title" />
+      <ProgressiveImage :src="photos[viewer]?.url" :max-width="2400" fit="contain" :alt="bi(photos[viewer]?.alt) || title" :style="viewerSize(photos[viewer])" />
       <button v-if="photos.length > 1" type="button" class="ld-arrow next" :aria-label="tx('Next photo')" @click="step(1)">›</button>
       <span class="ld-count" aria-live="polite">{{ viewer + 1 }} / {{ photos.length }}</span>
     </div>

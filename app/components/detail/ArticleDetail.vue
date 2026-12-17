@@ -21,12 +21,12 @@
 
         <div v-if="showCover" class="story-hero">
           <div class="story-hero-media">
-            <SlotImage :src="post.cover?.url" :radius="18" :alt="bi(post.cover?.alt) || bi(post.title)" eager />
+            <SlotImage :src="post.cover?.url" :radius="18" :max-width="2400" sizes="(max-width: 1200px) 100vw, 1200px" :alt="bi(post.cover?.alt) || bi(post.title)" eager />
           </div>
         </div>
 
         <!-- 正文是 CMS 里编辑的 HTML，后端已按白名单清洗过 -->
-        <div class="story-narrow story-body article-body" v-html="body" />
+        <div ref="bodyEl" class="story-narrow story-body article-body" v-html="bodyHtml" />
       </article>
 
       <section v-if="related.length" id="more-stories" class="more-stories">
@@ -38,7 +38,7 @@
           <div class="story-grid" :class="`cols-${Math.min(related.length, 3)}`">
             <component :is="item.externalUrl ? 'a' : NuxtLink" v-for="item in related" :key="item.id" class="media-card story-card" v-bind="linkAttrs(item)">
               <div class="media-card-media">
-                <SlotImage :src="item.cover?.url" :radius="8" :alt="bi(item.cover?.alt) || bi(item.title)" />
+                <SlotImage :src="item.cover?.url" :radius="8" :max-width="960" :alt="bi(item.cover?.alt) || bi(item.title)" />
               </div>
               <div class="media-card-body">
                 <h3>{{ bi(item.title) }}</h3>
@@ -73,6 +73,11 @@ const props = defineProps<{ post: PostDetail; /** 草稿预览：不收录、不
 const post = computed(() => props.post);
 const isStory = computed(() => post.value.type === "story");
 const body = computed(() => bi(post.value.body));
+/** 正文里的图片也按「加载动画 → 低清 → 高清」出现 */
+const bodyEl = ref<HTMLElement | null>(null);
+const bodyHtml = computed(() => progressiveHtml(body.value, 1600));
+onMounted(() => bodyEl.value && settleHtmlImages(bodyEl.value));
+watch(bodyHtml, () => bodyEl.value && settleHtmlImages(bodyEl.value), { flush: "post" });
 const related = computed(() => post.value.related ?? []);
 
 /** 栏目名：故事是「Renter Stories」；报道显示来源，没填来源就是自家公告 */

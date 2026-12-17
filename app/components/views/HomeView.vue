@@ -91,7 +91,7 @@
           <div class="ls-grid ls-grid-bd">
             <NuxtLink v-for="item in buildings" :key="item.slug" class="ls-card" :to="localePath(`/listings/building/${item.slug}`)">
               <div class="ls-media">
-                <img :src="cover(item)" :alt="item.name.en" :style="item.position ? { objectPosition: item.position } : undefined" loading="lazy" />
+                <ProgressiveImage :src="cover(item)" :alt="item.name.en" :max-width="960" :object-position="item.position" loading="lazy" />
                 <span v-if="bi(item.tag)" class="ls-tag">{{ bi(item.tag) }}</span>
               </div>
               <div class="ls-body">

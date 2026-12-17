@@ -1,11 +1,10 @@
 <template>
-  <!-- 没有设计稿：导航、页脚、基础排版沿用联系页的样式表（pg-contact），本页样式在 careers.extra.css -->
   <div ref="root" class="pg pg-contact pg-careers">
     <SiteHeader active="careers" :scrolled="true" />
 
     <main id="top">
       <section v-if="on('hero')" class="cr-hero">
-        <img class="cr-hero-img" :src="img('hero.image')" alt="" decoding="async" />
+        <ProgressiveImage class="cr-hero-img" :src="img('hero.image')" :max-width="2400" />
         <div class="cr-hero-scrim" aria-hidden="true" />
         <div class="wrap cr-hero-inner">
           <p class="eyebrow">{{ c("hero.eyebrow") }}</p>
@@ -142,6 +141,8 @@
 </template>
 
 <script setup lang="ts">
+// 没有设计稿：导航、页脚、基础排版沿用联系页的样式表（pg-contact），本页样式在 careers.extra.css。
+// 这段说明不能写在模板的根元素旁边：开发模式下注释也算一个节点，页面就不是单一根元素，切换过渡会失效、页面变空白
 import "~/assets/css/pages/contact.css";
 import "~/assets/css/pages/careers.extra.css";
 import type { CareerDepartment, CareerPosition, CareerResumeUpload, CareersListing } from "~~/shared/types/api";

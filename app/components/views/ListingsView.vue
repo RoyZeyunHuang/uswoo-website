@@ -159,8 +159,8 @@
             <div v-else class="ls-dev-grid">
               <NuxtLink v-for="item in group.items" :key="item.slug" class="ls-dev-card" :to="localePath(`/listings/building/${item.slug}`)">
                 <div class="ls-dev-media">
-                  <video v-if="modelRoomVideo(item)" :src="modelRoomVideo(item)" :poster="cover(item)" autoplay muted loop playsinline preload="metadata" />
-                  <img v-else-if="cover(item)" :src="cover(item)" :alt="text(item, 'name')" :style="item.position ? { objectPosition: item.position } : undefined" loading="lazy" />
+                  <video v-if="modelRoomVideo(item)" :src="modelRoomVideo(item)" :poster="thumbUrl(cover(item), 960)" autoplay muted loop playsinline preload="metadata" />
+                  <ProgressiveImage v-else-if="cover(item)" :src="cover(item)" :alt="text(item, 'name')" :max-width="960" :object-position="item.position" loading="lazy" />
                   <span v-else class="ls-dev-ph" aria-hidden="true">{{ text(item, "name") }}</span>
                   <span v-if="group.key === 'popular'" class="ls-tag">#{{ group.items.indexOf(item) + 1 }}</span>
                   <span v-else-if="text(item, 'tag')" class="ls-tag">{{ text(item, "tag") }}</span>

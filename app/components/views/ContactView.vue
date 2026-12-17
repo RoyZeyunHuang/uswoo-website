@@ -5,7 +5,7 @@
     <main id="top">
       <!-- hero（照片 + 标题）与 form 可以分别隐藏；照片不在时版式改成单栏，见 contact.extra.css -->
       <section v-if="on('hero') || on('form')" class="contact" :class="{ 'contact-solo': !on('hero') }">
-        <div v-if="on('hero')" class="contact-photo"><img :src="img('hero.image')" alt="" /></div>
+        <div v-if="on('hero')" class="contact-photo"><ProgressiveImage :src="img('hero.image')" :max-width="1600" sizes="(max-width: 860px) 100vw, 55vw" /></div>
         <div class="contact-pane">
           <!-- 地区选择：每个城市有自己的联系页（电话、二维码、配图可以各不相同），放在最醒目的位置 -->
           <nav v-if="regions.length > 1" ref="regionNav" class="contact-regions" :aria-label="tx('Choose your city')">

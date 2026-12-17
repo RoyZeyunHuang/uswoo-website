@@ -13,7 +13,7 @@
           <div class="press-grid" :class="{ solo: !latest.length }">
             <component :is="linkTag(lead)" class="press-feature" v-bind="linkAttrs(lead)">
               <div class="press-feature-media">
-                <SlotImage :src="lead.cover?.url" :radius="14" :alt="coverAlt(lead)" eager />
+                <SlotImage :src="lead.cover?.url" :radius="14" :max-width="1600" :alt="coverAlt(lead)" eager />
               </div>
               <div class="press-feature-body">
                 <div class="press-feature-meta">
@@ -35,7 +35,7 @@
                       <template v-if="post.publishedAt"><span>·</span><span>{{ formatDate(post.publishedAt) }}</span></template>
                     </div>
                   </div>
-                  <div v-if="post.cover" class="press-side-media"><SlotImage :src="post.cover.url" :radius="10" :alt="coverAlt(post)" /></div>
+                  <div v-if="post.cover" class="press-side-media"><SlotImage :src="post.cover.url" :radius="10" :max-width="640" :alt="coverAlt(post)" /></div>
                 </component>
               </div>
             </div>
@@ -55,7 +55,7 @@
           <div class="story-grid">
             <component :is="linkTag(post)" v-for="post in stories" :key="post.id" class="media-card story-card" v-bind="linkAttrs(post)">
               <div class="media-card-media">
-                <SlotImage :src="post.cover?.url" :radius="8" :alt="coverAlt(post)" />
+                <SlotImage :src="post.cover?.url" :radius="8" :max-width="960" :alt="coverAlt(post)" />
               </div>
               <div class="media-card-body">
                 <h3>{{ bi(post.title) }}</h3>

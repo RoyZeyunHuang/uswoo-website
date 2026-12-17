@@ -11,7 +11,7 @@
             <p class="lede">{{ c("lead.lede") }}</p>
           </div>
           <div class="cg-lead-media">
-            <img :src="img('lead.image')" :alt="c('lead.image.alt')" loading="lazy" />
+            <ProgressiveImage :src="img('lead.image')" :max-width="2400" :alt="c('lead.image.alt')" loading="lazy" />
           </div>
         </div>
       </section>
@@ -163,7 +163,7 @@
 
             <div v-if="areas.length" ref="areaGrid" class="cg-area-grid">
               <article v-for="(area, index) in areas" :key="index" class="cg-area" :class="{ in: cardsIn[index] }" :style="{ '--i': index % 3 }" :data-card="index">
-                <div class="art"><img :src="area.image?.url" :alt="bi(area.name)" /></div>
+                <div class="art"><ProgressiveImage :src="area.image?.url" :max-width="960" :alt="bi(area.name)" loading="lazy" /></div>
                 <div class="body">
                   <h3>{{ bi(area.name) }}</h3>
                   <p class="cg-full">{{ bi(area.text) }}</p>
@@ -180,7 +180,7 @@
                 :style="{ '--i': areas.length % 3 }"
                 :data-card="areas.length"
               >
-                <div class="art"><img :src="closing.image?.url" alt="" /></div>
+                <div class="art"><ProgressiveImage :src="closing.image?.url" :max-width="960" loading="lazy" /></div>
                 <div class="body">
                   <h3>{{ bi(closing.title) || c("closing.title") }}</h3>
                   <p class="cg-full">{{ bi(closing.text) }}</p>

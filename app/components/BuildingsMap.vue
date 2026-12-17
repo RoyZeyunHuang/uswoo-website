@@ -11,7 +11,7 @@
       <button type="button" class="bmap-card-x" :aria-label="tx('Close')" @click="close">×</button>
       <NuxtLink v-if="card" :to="localePath(`/listings/building/${card.slug}`)" class="bmap-card-link">
         <div class="bmap-card-media">
-          <ProgressiveImage :src="card.cover?.url" :alt="bi(card.name)" :width="720" :object-position="card.coverPosition || undefined" />
+          <ProgressiveImage :src="card.cover?.url" :alt="bi(card.name)" :max-width="720" :object-position="card.coverPosition" />
         </div>
         <div class="bmap-card-body">
           <h3>{{ bi(card.name) }}</h3>
@@ -22,7 +22,7 @@
       </NuxtLink>
       <!-- 资料还没取到：先按成品的样子占好位置，卡片不会忽然变高 -->
       <div v-else class="bmap-card-link" aria-busy="true">
-        <div class="bmap-card-media"><ProgressiveImage loading :width="720" /></div>
+        <div class="bmap-card-media"><ProgressiveImage :max-width="720" /></div>
         <div class="bmap-card-body">
           <h3>{{ selected.name }}</h3>
           <p><span class="bmap-card-sk">&nbsp;</span></p>
@@ -230,6 +230,7 @@ onBeforeUnmount(() => {
 .bmap-card-x { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); font-size: 18px; line-height: 1; cursor: pointer; z-index: 2; }
 .bmap-card-link { display: block; color: inherit; text-decoration: none; }
 .bmap-card-media { aspect-ratio: 16 / 9; background: #ece9e5; }
+.bmap-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .bmap-card-body { padding: 12px 14px 14px; }
 .bmap-card-body h3 { margin: 0 0 2px; font-size: 16px; color: #141414; }
 .bmap-card-body p { margin: 0; font-size: 13px; color: #656260; }

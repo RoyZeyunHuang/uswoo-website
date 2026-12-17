@@ -7,8 +7,8 @@
       <section v-if="on('hero')" id="heroSection" ref="hero" class="about-hero">
         <div class="about-hero-bg" aria-hidden="true">
           <div ref="heroSlides" class="hero-slides">
-            <div class="hero-slide"><img :src="img('hero.images.0')" alt="" decoding="async" /></div>
-            <div class="hero-slide"><img :src="img('hero.images.1')" alt="" decoding="async" /></div>
+            <div class="hero-slide"><ProgressiveImage :src="img('hero.images.0')" :max-width="2400" object-position="50% 38%" /></div>
+            <div class="hero-slide"><ProgressiveImage :src="img('hero.images.1')" :max-width="2400" object-position="50% 38%" /></div>
           </div>
         </div>
         <div class="about-hero-scrim" aria-hidden="true" />
@@ -72,7 +72,7 @@
 
           <div class="story-wrap">
             <div class="story-media-wide">
-              <SlotImage :src="img('story.image')" :alt="c('story.imageAlt')" />
+              <SlotImage :src="img('story.image')" :max-width="2400" sizes="100vw" :alt="c('story.imageAlt')" />
             </div>
           </div>
 
