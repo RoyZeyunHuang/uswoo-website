@@ -193,7 +193,7 @@ const PRIVACY: LegalDoc = {
           list: [
             ["Server records: IP address, browser and device type, pages requested, and the date and time. We use these to run and protect the website and to study demand and market trends.", "服务器记录：IP 地址、浏览器和设备类型、访问的页面以及日期和时间，用于运行和保护网站，以及分析需求和市场趋势。"],
             ["Contact clicks: when someone clicks a phone number, email address or QR code, we record the action, the page, the related building, and the date and time. We do not attach your name or contact details.", "联系方式点击：有人点击电话、邮箱或二维码时，我们会记录该动作、所在页面、相关楼盘以及日期和时间，不附带您的姓名或联系方式。"],
-            ["Location: on your first visit your browser may ask to share your location. If you allow it, your browser compares it with our city list to choose the nearest city. We then save an approximate location, rounded to about one kilometer (0.6 mile), with the nearest city and the date and time, to study where our visitors are looking for homes. Your exact coordinates are not sent to us, and the saved location is not linked to your name, contact details or IP address. You can decline and choose a city yourself.", "位置：首次访问时，浏览器可能询问是否共享位置。如您允许，浏览器会在您的设备上将位置与我们的城市列表比对，选出最近的城市。我们随后会保存一个大致位置（精确到约一公里）、最近的城市以及日期和时间，用于了解访客在哪些地方找房。您的精确坐标不会发送给我们，所保存的位置也不与您的姓名、联系方式或 IP 地址关联。您可以拒绝，并自行选择城市。"]
+            ["Location: on your first visit your browser may ask to share your location. If you allow it, your browser compares it with our city list to choose the nearest city. We then save an approximate location, rounded to about one kilometer (0.6 mile), with the nearest city and the date and time, to study where our visitors are looking for homes. Your exact coordinates are not sent to us, and the saved location is not linked to your name, contact details or IP address. You can decline and choose a city yourself. If you have already allowed location for this site, we may compare it again on later visits, for example to suggest switching when you seem to be in a different city from the one we remembered; that comparison happens in your browser and does not save a location.", "位置：首次访问时，浏览器可能询问是否共享位置。如您允许，浏览器会在您的设备上将位置与我们的城市列表比对，选出最近的城市。我们随后会保存一个大致位置（精确到约一公里）、最近的城市以及日期和时间，用于了解访客在哪些地方找房。您的精确坐标不会发送给我们，所保存的位置也不与您的姓名、联系方式或 IP 地址关联。您可以拒绝，并自行选择城市。如您已经允许本网站使用位置，之后访问时我们可能再次比对，例如发现您所在的城市与我们记住的不一致时，建议您切换；这种比对在您的浏览器中完成，不会保存位置。"]
           ]
         },
         ["Our Cookie Policy explains what is stored in your browser.", "《Cookie 政策》说明了浏览器中会保存哪些内容。"]
@@ -320,14 +320,16 @@ const COOKIES: LegalDoc = {
     {
       title: ["What we use", "我们使用什么"],
       blocks: [
-        ["The public website does not currently set its own cookies, and does not use advertising or analytics cookies. It saves two preferences in local storage:", "公开网站目前不设置自己的 Cookie，也不使用广告或统计分析类 Cookie。它只在本地存储中保存两项偏好："],
+        ["The public website does not currently set its own cookies, and does not use advertising or analytics cookies. It saves a few preferences in local storage:", "公开网站目前不设置自己的 Cookie，也不使用广告或统计分析类 Cookie。它只在本地存储中保存几项偏好："],
         {
           list: [
             ["uswoo_region: the city you last viewed or chose, so that pages open in that city next time.", "uswoo_region：您上次浏览或选择的城市，以便下次打开页面时直接进入该城市。"],
+            ["uswoo_region_at: the time uswoo_region was saved, so that it can expire after 3 days.", "uswoo_region_at：上一项的保存时间，用于 3 天后让它失效。"],
+            ["uswoo_region_skip: if you close our suggestion to switch city, the suggested city and the time, so that we do not suggest it again for 3 days.", "uswoo_region_skip：您关闭“建议切换城市”的提示后，记录被建议的城市和时间，3 天内不再提示该城市。"],
             ["uswoo_region_geo: a note that we have already asked about your location, so that we do not ask again. It does not contain your location.", "uswoo_region_geo：记录我们已询问过位置权限，避免重复询问；其中不包含您的位置。"]
           ]
         },
-        ["These have no expiry date and stay until you clear them.", "这两项没有到期时间，会一直保留到您清除为止。"],
+        ["The first three expire on their own after 3 days without a new choice or visit to a city page. The last one has no expiry date and stays until you clear it.", "前三项在 3 天内没有新的选择或浏览城市页面后会自动失效；最后一项没有到期时间，会一直保留到您清除为止。"],
         ["We also keep records of page visits on our servers. They do not use cookies or local storage; our Privacy Policy explains them.", "我们还会在服务器上保存页面访问记录。这些记录不使用 Cookie 或本地存储，具体见《隐私政策》。"]
       ]
     },
