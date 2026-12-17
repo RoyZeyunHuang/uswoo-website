@@ -24,9 +24,12 @@ useVisitLog();
 const { img: siteImage } = await useSite({ global: true });
 
 // 把访客带到他的地区：记住的地区自动进入，新访客按浏览器定位选一次（规则见 useRegionChoice）
-useRegionAutoSelect(await useRegions());
+const regions = await useRegions();
+useRegionAutoSelect(regions);
 
 useHead({
+  // 有记忆时在画出任何内容之前就跳到对应地区（站内点击由 middleware/region.global.ts 负责），免得先闪一下全站版
+  script: [{ innerHTML: regionRedirectScript(regions.value.map(region => region.slug)), tagPosition: "head", tagPriority: "critical" }],
   // data-lang 供沿用自原站的样式使用（html[data-lang="zh"] …）
   htmlAttrs: { lang: () => head.value.htmlAttrs?.lang ?? "en", "data-lang": () => locale.value },
   // canonical 由各页面的 usePageSeo 输出（地区页回退到全站默认时要指向汇总页），这里只保留 hreflang
