@@ -45,3 +45,31 @@ header.nav.menu-open .wordmark{color:var(--ink,#0F0F0F) !important}
 @media (prefers-reduced-motion:reduce){.uswoo-btt{transition:none}
 }
 
+
+/* 地区提示（RegionHint.vue）：页面底部居中的小条，下拉向上展开；手机上铺满宽度 */
+.uswoo-region-hint{--rh-right:0px;position:fixed;left:calc((100vw - var(--rh-right)) / 2);bottom:clamp(16px,2.4vw,32px);transform:translateX(-50%);z-index:70;max-width:calc(100vw - var(--rh-right) - 208px);display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:22px;transition:left .25s ease,max-width .25s ease;background:#0F0F0F;color:#fff;font-size:14px;line-height:1.4;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.uswoo-region-hint .rh-text{margin:0}
+.uswoo-region-hint .rh-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:transparent;color:#fff;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s ease,border-color .2s ease,color .2s ease}
+.uswoo-region-hint .rh-btn:hover{border-color:#FC8D94;color:#FC8D94}
+.uswoo-region-hint .rh-primary{background:#FC8D94;border-color:#FC8D94;color:#0F0F0F}
+.uswoo-region-hint .rh-primary:hover{background:#fff;border-color:#fff;color:#0F0F0F}
+.uswoo-region-hint .rh-btn svg{transition:transform .2s ease}
+.uswoo-region-hint .rh-more{position:relative}
+.uswoo-region-hint .rh-more.open .rh-btn svg{transform:rotate(180deg)}
+.uswoo-region-hint .rh-menu{position:absolute;right:0;bottom:calc(100% + 10px);min-width:160px;padding:6px;border-radius:14px;background:#fff;color:#0F0F0F;box-shadow:0 10px 30px rgba(0,0,0,.22);display:none;flex-direction:column}
+.uswoo-region-hint .rh-more.open .rh-menu{display:flex}
+.uswoo-region-hint .rh-menu button{white-space:nowrap;padding:9px 12px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.uswoo-region-hint .rh-menu button:hover{background:#f3f3f3}
+.uswoo-region-hint .rh-close{display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.7);cursor:pointer}
+.uswoo-region-hint .rh-close:hover{color:#fff;background:rgba(255,255,255,.14)}
+.uswoo-region-hint button:focus-visible{outline:2px solid #FC8D94;outline-offset:2px}
+.region-hint-enter-active,.region-hint-leave-active{transition:opacity .25s ease,transform .25s ease}
+.region-hint-enter-from,.region-hint-leave-to{opacity:0;transform:translate(-50%,12px)}
+/* 左下角是返回顶部、右下角是 AI 助手按钮，提示条在中间的空白里；桌面上 AI 面板展开（右侧 420px）时再往左让开 */
+@media (min-width:1024px){html:has(.ai-chat.open) .uswoo-region-hint{--rh-right:420px}
+}
+@media (max-width:560px){.uswoo-region-hint{left:16px;right:16px;bottom:72px;transform:none;max-width:none;border-radius:18px;font-size:13px}
+.region-hint-enter-from,.region-hint-leave-to{transform:translateY(12px)}
+}
+@media (prefers-reduced-motion:reduce){.region-hint-enter-active,.region-hint-leave-active{transition:none}
+}
