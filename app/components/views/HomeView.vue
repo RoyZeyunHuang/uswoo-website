@@ -39,7 +39,7 @@
             <span v-html="cityTitle[0]" /><template v-if="regionName">{{ regionName }}</template><button v-else-if="showCities" type="button" class="city-word" :class="{ open: citiesOpen }" aria-controls="heroCities" :aria-expanded="citiesOpen" @click="citiesOpen = !citiesOpen">{{ c("hero.cityAll") }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button><template v-else>{{ c("hero.cityAll") }}</template><span v-html="cityTitle[1]" />
           </h1>
           <h1 v-else v-html="ch('hero.title')" />
-          <!-- 城市按钮默认收起，点「the City」从标题下方展开；链接一直在服务端输出里，搜索引擎能找到各地区首页 -->
+          <!-- 城市按钮默认展开，点「the City」收起；链接一直在服务端输出里，搜索引擎能找到各地区首页 -->
           <div v-if="showCities" class="hero-cities-fold" :class="{ open: citiesOpen }">
             <nav id="heroCities" class="hero-cities" :aria-label="tx('Choose your city')" :inert="!citiesOpen">
               <NuxtLink v-for="region in regions" :key="region.slug" class="hero-city-btn" :to="localePath(regionPath('home', region.slug))" @click="saveRegion(region.slug)">
@@ -239,17 +239,8 @@ const cityTitle = computed(() => {
   return parts.length === 2 && (regionName.value || c("hero.cityAll")) ? (parts as [string, string]) : null;
 });
 const showCities = computed(() => Boolean(cityTitle.value && !regionName.value && regions.value?.length));
-/** 标题里的「the City」展开 / 收起下面的城市按钮；按 Esc 收起 */
-const citiesOpen = ref(false);
-function onCitiesKey(event: KeyboardEvent) {
-  if (event.key === "Escape") citiesOpen.value = false;
-}
-watch(citiesOpen, open => {
-  if (!import.meta.client) return;
-  if (open) document.addEventListener("keydown", onCitiesKey);
-  else document.removeEventListener("keydown", onCitiesKey);
-});
-onBeforeUnmount(() => document.removeEventListener("keydown", onCitiesKey));
+/** 城市按钮默认展开：还没选地区的访客一进来就能看到有哪些城市。点标题里的「the City」可以收起、再展开 */
+const citiesOpen = ref(true);
 // 精选区展示独家楼盘（楼盘实体）；地区首页只展示本地区的，最多三栋
 const { c: lc, on: lOn } = await usePageContent("listings", props.region);
 const topBuildings = await useBuildingCards({ region: props.region, limit: 3 });

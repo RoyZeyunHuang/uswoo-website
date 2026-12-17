@@ -405,6 +405,11 @@ html.m-reveal .pg-home #locations .location-card.m-in:nth-child(6) {
   .pg-home .hero-credit-btn svg { width: 16px; height: 16px; }
 }
 
+/* 首屏副标题：电脑版比设计稿大一号，压在照片上更清楚；手机版仍用 home.css 里的字号 */
+@media (min-width: 861px) {
+  .pg.pg-home .hero .sub { margin-top: 18px; font-size: clamp(1.25rem, 1.65vw, 1.4rem); line-height: 1.55; }
+}
+
 /* ---- 全站首页：标题正下方一排城市按钮（白色描边胶囊，半透明底；悬停变实心白） ---- */
 .pg-home .hero-cities {
   display: flex;
@@ -436,6 +441,10 @@ html.m-reveal .pg-home #locations .location-card.m-in:nth-child(6) {
   box-shadow: inset 0 0 0 1px #fff;
   color: #0f0f0f;
   text-shadow: none;
+}
+/* 电脑版默认展开，放宽到六个城市能排成一行，不让最后一个单独掉到第二行 */
+@media (min-width: 861px) {
+  .pg-home .hero-cities { max-width: 900px; }
 }
 @media (max-width: 760px) {
   .pg-home .hero-cities { gap: 6px 8px; margin-top: 14px; padding: 0 12px; }
