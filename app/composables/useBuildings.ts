@@ -85,7 +85,9 @@ export async function fetchBuildingBrowse(api: Api, query: BuildingBrowseQuery):
     if (price && ((query.priceMin && price < query.priceMin) || (query.priceMax && price > query.priceMax))) return false;
     return (card.maxBeds ?? 0) >= (query.beds ?? 0) && (card.maxBaths ?? 0) >= (query.baths ?? 0);
   }).map(item => licToCard(item));
-  const list = [...base.collection.list, ...matched];
+  // 公寓合集按 2026 年佣金排名排序（临时，见 nyRank2026.ts）；表里没有的排最后，稳定排序保持原来的先后
+  const rank = (item: { slug: string }) => NY_RANK_2026[item.slug] ?? Infinity;
+  const list = [...base.collection.list, ...matched].sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) < rank(b) ? -1 : 1));
   return {
     ...base,
     total: base.total + matched.length,

@@ -1606,3 +1606,22 @@
 @media (max-width: 720px) {
   .pg.pg-building .bd-units .bd-un-mhide { display: none; }
 }
+
+/* 楼盘页、房源详情页：联系卡（浅灰底）。左边电话邮箱，右边二维码，下面两个粉色按钮；介绍单独占满一行 */
+.pg:is(.pg-building, .pg-listing-detail) .bd-about-solo { grid-template-columns: 1fr; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-top { margin: 24px 0 0; padding: 24px 28px; background: #f5f4f2; border-radius: 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 40px; align-items: center; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-ct-info { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 56px; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-top h3 { grid-column: 1 / -1; margin: 0 0 14px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #77726c; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-top p { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.25; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-top p small { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: #77726c; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-contact-top p a { color: #1a1a1a; text-decoration: none; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-ct-qr .cqr { margin: 0; gap: 12px; flex-wrap: nowrap; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-ct-qr .cqr img, .pg:is(.pg-building, .pg-listing-detail) .bd-ct-qr .cqr-ph { width: 96px; height: 96px; background: #fff; padding: 5px; box-sizing: border-box; border-radius: 8px; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-ct-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-ct-pink { background: #f59aa2; border: 1px solid #f59aa2; color: #fff; cursor: pointer; }
+.pg:is(.pg-building, .pg-listing-detail) .bd-ct-link { background: none; border: 0; padding: 0 8px; font-size: 14px; color: #5e5a55; text-decoration: underline; cursor: pointer; }
+@media (max-width: 767px) {
+  .pg:is(.pg-building, .pg-listing-detail) .bd-contact-top { grid-template-columns: 1fr; padding: 20px; }
+  .pg:is(.pg-building, .pg-listing-detail) .bd-ct-info { grid-template-columns: 1fr; gap: 14px; }
+  .pg:is(.pg-building, .pg-listing-detail) .bd-ct-actions .btn { flex: 1; }
+}

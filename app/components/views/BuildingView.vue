@@ -64,6 +64,23 @@
             </div>
           </div>
 
+          <!-- 联系方式放在户型与价格上面：电话、邮箱、二维码和两个按钮 -->
+          <aside class="bd-contact-top">
+            <div class="bd-ct-info">
+              <h3>{{ c("building.tour") }}</h3>
+              <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value" @click="trackContact('tel', subject, building.region)">{{ contact.phone.value }}</a></p>
+              <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value" @click="trackContact('email', subject, building.region)">{{ contact.email.value }}</a></p>
+            </div>
+            <div class="bd-ct-qr">
+              <ContactQr :region="building.region" />
+            </div>
+            <div class="bd-ct-actions">
+              <button type="button" class="btn bd-ct-pink" @click="panel = 'call'">{{ c("building.tour") }}</button>
+              <button type="button" class="btn bd-ct-pink" @click="openQr">{{ c("building.contact") }}</button>
+              <button type="button" class="bd-ct-link" @click="leadOpen = true">{{ tx("Leave your details") }}</button>
+            </div>
+          </aside>
+
           <!-- 户型与价格：一种户型一行（户型、面积、租金、户型图按钮），数据来自楼盘实体的户型 -->
           <section v-if="!showUnits && allPlans.length" class="bd-prices-sec">
           <h2>{{ c("building.plansTitle") }}</h2>
@@ -199,8 +216,8 @@
               </div>
             </dl>
 
-            <!-- 楼盘介绍（左）+ 联系方式（右）：二维码、电话、邮箱直接展示（试排版） -->
-            <div class="bd-about-row">
+            <!-- 楼盘介绍 -->
+            <div v-if="paragraphs.length" class="bd-about-row bd-about-solo">
               <div v-if="paragraphs.length" class="bd-about">
                 <h3>{{ c("building.descriptionTitle") }}</h3>
                 <div class="bd-prose" :class="{ clamped: longText && !expanded }">
@@ -208,14 +225,6 @@
                 </div>
                 <button v-if="longText" type="button" class="bd-more-btn" :aria-expanded="expanded" @click="expanded = !expanded">{{ expanded ? tx("Show less") : tx("Read more") }}</button>
               </div>
-              <aside class="bd-contact-side">
-                <h3>{{ c("building.contact") }}</h3>
-                <ContactQr :region="building.region" />
-                <h3>{{ c("building.tour") }}</h3>
-                <p v-if="contact.phone.value"><small>{{ tx("Phone") }}</small><a :href="contact.tel.value" @click="trackContact('tel', subject, building.region)">{{ contact.phone.value }}</a></p>
-                <p v-if="contact.email.value"><small>{{ tx("Email") }}</small><a :href="contact.mailto.value" @click="trackContact('email', subject, building.region)">{{ contact.email.value }}</a></p>
-                <button type="button" class="btn btn-pink bd-lead-btn" @click="leadOpen = true">{{ tx("Leave your details") }}</button>
-              </aside>
             </div>
           </div>
 
