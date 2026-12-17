@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "uswoo-nuxt",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["dev", "--port", "3210"],
+      "runtimeExecutable": "/Users/mkt-monica/.nvm/versions/node/v22.23.2/bin/corepack",
+      "runtimeArgs": ["pnpm", "dev", "--port", "3210"],
       "port": 3210
     }
   ]
