@@ -101,6 +101,11 @@ function pickRegion(slug: string | null) {
   saveRegion(slug);
 }
 
+// 地区提示里点了「切换」或改选城市后，文章、详情页这类不带地区的页面也要让导航跟上
+watch(useRegionHint(), () => {
+  lastRegion.value = routeRegion.value ?? savedRegion();
+});
+
 onMounted(() => {
   // 网址里有地区就以它为准（并由 useRegionChoice 记下），否则用记住的选择
   lastRegion.value = routeRegion.value ?? savedRegion();

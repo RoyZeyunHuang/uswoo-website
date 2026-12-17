@@ -16,4 +16,8 @@ export default {
   Send: "发送",
   "Image credit": "图片署名",
   "Choose your city": "选择城市",
+  "We've switched you to {city}. Not right?": "已为你切换到 {city}，不是？",
+  "You seem to be in {city}. Switch?": "你好像在 {city}，需要切换吗？",
+  Switch: "切换",
+  "Other cities": "切换其他",
 } as Record<string, string>;

@@ -3,6 +3,7 @@
   <NuxtLoadingIndicator color="var(--pink, #e6007e)" :height="2" :throttle="150" />
   <NuxtPage :page-key="pageKey" />
   <BackToTop />
+  <RegionHint :regions="regions" />
   <AiChat />
 </template>
 
