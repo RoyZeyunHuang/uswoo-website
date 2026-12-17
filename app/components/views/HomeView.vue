@@ -92,7 +92,7 @@
             <NuxtLink v-for="item in buildings" :key="item.slug" class="ls-card" :to="localePath(`/listings/building/${item.slug}`)">
               <div class="ls-media">
                 <ProgressiveImage :src="cover(item)" :alt="item.name.en" :max-width="960" :object-position="item.position" loading="lazy" />
-                <span v-if="bi(item.tag)" class="ls-tag">{{ bi(item.tag) }}</span>
+                <TagPills :text="bi(item.tag)" />
               </div>
               <div class="ls-body">
                 <div v-if="item.startingPrice" class="ls-price">

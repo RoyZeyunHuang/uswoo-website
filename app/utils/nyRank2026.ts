@@ -27,3 +27,13 @@ export const NY_RANK_2026: Record<string, number> = {
   "skyline-tower": 79,
   "eagle-lofts": 5
 };
+
+/** 写在代码里、但属于 Only at USWOO（Preferred Partner）的楼盘，见 useBuildings.ts；迁进 CMS 后删掉 */
+export const PREFERRED_CODE_SLUGS = ["fiat-house", "twenty50-by-windsor"];
+
+/** Only at USWOO 的展示顺序（2026-12-17 名单）；FIAT House、Twenty50 要夹在后端那批中间，所以在这里统一排 */
+export const ONLY_AT_USWOO_ORDER = [
+  "forten-at-columbia", "icross-lic", "25-van-reipen", "8-homestead-place",
+  "43-cottage", "1440-amsterdam-ave", "fiat-house", "twenty50-by-windsor", "singh-tower", "ivy-tower",
+  "miramar-lot21", "the-greyson", "505-summit", "303-first-street", "eagle-loft-1", "eagle-lofts-2"
+];
